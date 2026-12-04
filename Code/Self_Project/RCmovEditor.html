@@ -87,6 +87,10 @@ h4{font-size:12px;color:var(--mu);margin:12px 0 6px;font-weight:700}
 .wmgrid i{display:flex;align-items:center;justify-content:center;border-radius:5px;cursor:pointer;background:#1a1a20;font-style:normal;font-size:11px;color:var(--mu)}
 .wmgrid i:hover{background:#26303a}.wmgrid i.on{background:var(--ac);color:#00121a;font-weight:700}
 #ltabs .tab{font-size:12px;padding:9px 0}
+.cvbtn{display:flex;align-items:center;gap:4px;cursor:pointer;background:#0b0b0f;border:1px solid var(--ac);border-radius:6px;padding:2px 6px 2px 2px;width:fit-content;max-width:100%;font-size:11px;color:var(--ac);font-weight:700}
+.cvbtn:hover{background:#0b3a35}.cvbtn img{width:40px;height:24px;object-fit:cover;border-radius:4px;display:block}.cvbtn b{width:40px;height:24px;display:flex;align-items:center;justify-content:center;background:#1c1c22;border-radius:4px;font-size:15px}
+#cvCanvas{width:100%;background:#000;border-radius:10px;display:block}
+.cvgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}@media (max-width:900px){.cvgrid{grid-template-columns:1fr}}
 #ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;z-index:8;pointer-events:none;margin-left:-1px}
 #ph i{position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #fff}
 details{background:var(--p2);border:1px solid var(--bd);border-radius:9px;margin-bottom:8px}
@@ -141,8 +145,9 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <button id="bNew" title="開新專案">🆕 <span class="hidem">新專案</span></button>
  <label><button onclick="this.nextElementSibling.click()">📂 <span class="hidem">開啟專案</span></button><input type="file" id="fProj" accept=".json,application/json" hidden></label>
  <button id="bSave" title="下載 .json 專案檔（備份/換電腦用）">💾 <span class="hidem">下載專案檔</span></button>
+ <button id="bCmp" title="在維持畫質的情況下縮小影片檔案">🗜 <span class="hidem">壓縮影片</span></button>
  <button id="bShot" title="匯出目前畫面為 PNG（可當封面）">🖼 <span class="hidem">截圖</span></button>
- <button id="bHelp">❓ <span class="hidem">教學</span></button><a href="https://youtu.be/gEiZoap_YRE" target="_blank" rel="noopener" title="YouTube 教學影片" style="color:inherit;text-decoration:none"><button>🎬 <span class="hidem">教學影片</span></button></a>
+ <button id="bHelp">❓ <span class="hidem">教學</span></button><a href="https://youtu.be/89kXXsll-6E" target="_blank" rel="noopener" title="YouTube 教學影片" style="color:inherit;text-decoration:none"><button>🎬 <span class="hidem">教學影片</span></button></a>
  <button class="pri" id="bExport">⬇ 匯出影片</button>
 </header>
 <main>
@@ -219,7 +224,7 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
 </main>
 <section id="tl">
  <div id="tlbar">
-  <button id="tSplit" title="分割 S">✂ 分割</button><button id="tDup" title="複製 Ctrl+D">⧉ 複製</button><button id="tDel" class="dn" title="刪除 Delete">🗑</button>
+  <button id="tSplit" title="分割 S">✂ 分割</button><button id="tCopy" title="複製 Ctrl+C">📋 複製</button><button id="tPaste" title="貼上到播放頭 Ctrl+V">📥 貼上</button><button id="tDup" title="再製一份（接在後面）Ctrl+D">⧉ 再製</button><button id="tDel" class="dn" title="刪除 Delete">🗑</button>
   <button id="tKf" title="在播放頭加/刪關鍵幀 K">◆ 關鍵幀</button><button id="tRev" title="把選取的影片/音訊片段倒著播放 R">⏪ 倒轉</button>
   <button id="tAddV">＋ 畫面軌</button><button id="tAddA">＋ 音軌</button>
   <button id="tSnap" class="on" title="吸附對齊">🧲 吸附</button><button id="tMulti" title="多選模式（手機/平板用）；電腦可直接按住 Ctrl 或 Shift 點選，或在空白處拖曳框選">☑ 多選</button><button id="tAll" title="全選 Ctrl+A">全選</button><span id="selInfo" style="color:var(--ac);white-space:nowrap"></span>
@@ -234,7 +239,7 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <div class="fld"><label>匯出方式</label><select id="exMode" style="flex:1"><option value="fast">⚡ 快速算圖（推薦，比影片長度快很多）</option><option value="rt">🎥 即時錄製（相容模式）</option></select></div>
  <div class="fld"><label>解析度</label><select id="exRes"><option value="0.6667">720p（檔案小）</option><option value="1" selected>1080p（推薦）</option><option value="2">4K（很慢，需好電腦）</option></select></div>
  <div class="fld"><label>幀率</label><select id="exFps"><option>24</option><option selected>30</option><option>60</option></select></div>
- <div class="fld"><label>畫質</label><select id="exQ"><option value="0.07">標準</option><option value="0.12" selected>高</option><option value="0.2">最高</option></select></div>
+ <div class="fld"><label>畫質</label><select id="exQ"><option value="0.045">精簡（檔案小）</option><option value="0.07">標準</option><option value="0.12" selected>高</option><option value="0.2">最高</option></select></div>
  <div class="fld"><label>格式</label><span id="exFmt"></span></div>
  <div class="tip" id="exTip"></div>
  <div class="bar"><i id="exBar"></i></div><div id="exInfo" style="color:var(--mu);min-height:20px"></div>
@@ -243,15 +248,18 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
 
 <div class="modal hide" id="helpModal"><div class="box">
  <h3>📘 RCmovEditor・快速教學</h3>
- <a href="https://youtu.be/gEiZoap_YRE" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;background:var(--p2);border:1px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:12px;color:var(--tx);text-decoration:none">
+ <a href="https://youtu.be/89kXXsll-6E" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;background:var(--p2);border:1px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:12px;color:var(--tx);text-decoration:none">
   <span style="position:relative;flex:none;width:160px;height:90px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1a2a3a,#0b0b0f)"><img src="https://img.youtube.com/vi/89kXXsll-6E/mqdefault.jpg" alt="" style="width:160px;height:90px;object-fit:cover;display:block" onerror="this.remove()"><b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;text-shadow:0 2px 8px #000">▶</b></span>
-  <span><b style="color:var(--ac);font-size:15px">🎬 觀看教學影片</b><br><small style="color:var(--mu)">完整操作示範（YouTube）<br>https://youtu.be/gEiZoap_YRE</small></span></a>
+  <span><b style="color:var(--ac);font-size:15px">🎬 觀看教學影片</b><br><small style="color:var(--mu)">完整操作示範（YouTube）<br>https://youtu.be/89kXXsll-6E</small></span></a>
  <p><b>1. 基本流程</b>：素材分頁匯入檔案 → 按 ＋ 放到時間軸 → 在時間軸拖曳排列 → 加文字/字幕/特效 → 右上「匯出影片」。</p>
  <p><b>2. 軌道（多軌時間軸）</b>：越上面的軌道會蓋在越上層。主軌放影片、疊加軌放 Logo/子母畫面、文字軌放標題。</p>
  <p><b>3. 關鍵幀（最重要！）</b>：關鍵幀 = 在某個時間點「記住」位置、大小、旋轉、透明度。<br>例：在 0 秒按 ◆ 記錄「在左邊」，移動播放頭到 2 秒，把物件拖到右邊（會自動新增第 2 個關鍵幀），播放時電腦會自動算出中間的移動過程（這叫「插值」）。曲線可選「緩入緩出」讓動作更自然。</p>
  <p><b>4. 轉場</b>：選取第二段片段 → 轉場分頁點一種效果。兩段要在同一軌道、頭尾相接。</p>
  <p><b>5. AI 去背</b>：選取影片/圖片 → 右側「AI 去背」選「AI 人像」（適合人物），商品圖可用「AI 物件去背」，綠幕素材選「綠幕」。第一次會下載 AI 模型，需要網路。</p>
- <p><b>6. 快捷鍵</b>：<kbd>空白</kbd> 播放 ・ <kbd>S</kbd> 分割 ・ <kbd>Delete</kbd> 刪除 ・ <kbd>K</kbd> 關鍵幀 ・ <kbd>←</kbd><kbd>→</kbd> 逐格（加 Shift 一秒）・ <kbd>Ctrl+Z</kbd> 復原 ・ <kbd>Ctrl+D</kbd> 複製 ・ 預覽畫面滾輪 = 縮放</p>
+ <p><b>6. 快捷鍵</b>：<kbd>Ctrl+C</kbd> 複製 ・ <kbd>Ctrl+X</kbd> 剪下 ・ <kbd>Ctrl+V</kbd> 貼上到播放頭（截圖也能直接貼進來）・ <kbd>空白</kbd> 播放 ・ <kbd>S</kbd> 分割 ・ <kbd>Delete</kbd> 刪除 ・ <kbd>K</kbd> 關鍵幀 ・ <kbd>←</kbd><kbd>→</kbd> 逐格（加 Shift 一秒）・ <kbd>Ctrl+Z</kbd> 復原 ・ <kbd>Ctrl+D</kbd> 複製 ・ 預覽畫面滾輪 = 縮放</p>
+ <p><b>影片壓縮</b>：右上「🗜 壓縮影片」→ 選影片 → 選壓縮程度（高畫質／平衡／小檔案／指定大小）→ 開始壓縮。可以下載，或讓專案直接改用壓縮檔。匯出影片時畫質也可選「精簡」。</p>
+ <p><b>軌道按鈕</b>：👁 只隱藏畫面（聲音照樣播放）、🔊 只控制聲音。</p>
+ <p><b>封面</b>：時間軸主軌最左邊的「封面」按鈕 → 選影片的一格（或上傳圖片）→ 選版型、打標題 →「儲存封面」。可下載 PNG，也能在匯出時放在第 1 格讓平台抓成縮圖。</p>
  <p><b>浮水印</b>：左側「浮水印」分頁 → 選文字或 Logo 圖片 → 點九宮格選位置（或平鋪防盜、四角輪流移動）→ 調大小、透明度 →「套用浮水印」。會自動延伸到整支影片，設定也會記住。</p>
  <p><b>時間軸小技巧</b>：拖曳片段到時間軸左右邊緣，時間軸會自動捲動。在軌道的<b>空白處按右鍵</b>→「刪除這段空白」，右邊的片段會自動往前補齊；在片段上按右鍵有分割、複製、倒轉、刪除並補齊等快捷功能（手機長按）。</p>
  <p><b>倒轉播放</b>：選取影片或音訊片段 → 按時間軸上的「⏪ 倒轉」（或 <kbd>R</kbd>），會產生一支倒放版素材並自動替換；再按一次就還原。可以多選一起倒轉。</p>
@@ -273,6 +281,44 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
 </div></div>
 <input type="file" id="fRelinkOne" accept="video/*,image/*,audio/*" hidden>
 <div class="modal hide" id="busyModal"><div class="box"><h3 id="busyT">處理中…</h3><div class="bar"><i id="busyBar"></i></div><div id="busyInfo" style="color:var(--mu);min-height:20px"></div><div class="btnrow" style="justify-content:flex-end"><button id="busyCancel">取消</button></div></div></div>
+<div class="modal hide" id="coverModal"><div class="box" style="width:min(1040px,100%)">
+ <h3>🖼 製作封面</h3>
+ <div class="cvgrid">
+  <div>
+   <canvas id="cvCanvas"></canvas>
+   <div class="btnrow"><button data-cvsrc="frame">🎞 從影片選一格</button><button data-cvsrc="image">🖼 使用圖片</button><label><button onclick="this.nextElementSibling.click()">⬆ 上傳封面圖</button><input type="file" id="cvUp" accept="image/*" hidden></label></div>
+   <div class="fld" id="cvFrameRow"><label>選擇畫面</label><input type="range" id="cvT" min="0" max="10" step="0.01" style="flex:1"><span id="cvTV" style="width:62px;font-family:monospace"></span></div>
+   <div class="fld" id="cvImgRow"><label>圖片</label><select id="cvImg" style="flex:1"></select></div>
+  </div>
+  <div>
+   <h4 style="margin-top:0">版型</h4><div class="grid2" id="cvLayouts"></div>
+   <h4>標題</h4><textarea id="cvTitle" rows="2"></textarea>
+   <div class="fld"><label>副標 / 標籤</label><input id="cvSub" style="flex:1"></div>
+   <h4>標題樣式</h4><div class="grid" id="cvStyles"></div>
+   <div class="fld"><label>標題大小</label><input type="range" id="cvSize" min="40" max="300"></div>
+   <div class="fld"><label>背景變暗</label><input type="range" id="cvDim" min="0" max="80"></div>
+   <label style="display:flex;gap:6px;align-items:flex-start;margin-top:8px;line-height:1.5"><input type="checkbox" id="cvFirst" style="margin-top:3px;flex:none"><span>匯出影片時，把封面放在<b>第 1 格</b>（YouTube、IG、FB 會自動抓第一格當縮圖）</span></label>
+  </div>
+ </div>
+ <div class="btnrow" style="justify-content:flex-end;margin-top:12px"><button id="cvDel" class="dn">移除封面</button><button id="cvPng">⬇ 下載封面 PNG</button><button id="cvClose">取消</button><button class="pri" id="cvSave">✅ 儲存封面</button></div>
+</div></div>
+<div class="modal hide" id="cmpModal"><div class="box" style="width:min(580px,100%)">
+ <h3>🗜 影片壓縮（維持畫質）</h3>
+ <div class="fld"><label>影片</label><select id="cmpSrc" style="flex:1"></select></div>
+ <label class="drop" style="padding:8px;margin:4px 0">⬆ 或上傳一支影片來壓縮（MP4 / MOV）<input type="file" id="cmpUp" accept="video/*" hidden></label>
+ <div id="cmpInfo" class="tip"></div>
+ <h4>壓縮程度</h4>
+ <div class="grid2" id="cmpModes">
+  <div class="chip" data-cm="high">🔍 高畫質<br><small style="color:var(--mu)">幾乎看不出差別</small></div>
+  <div class="chip" data-cm="bal">⚖ 平衡（推薦）<br><small style="color:var(--mu)">畫質清楚、檔案明顯變小</small></div>
+  <div class="chip" data-cm="small">📦 小檔案<br><small style="color:var(--mu)">適合傳 LINE、Email</small></div>
+  <div class="chip" data-cm="size">🎯 指定大小<br><small style="color:var(--mu)">輸入想要的 MB 數</small></div>
+ </div>
+ <div class="fld" id="cmpSizeRow"><label>目標大小</label><input type="number" id="cmpMB" min="1" step="1" style="flex:1">MB</div>
+ <div class="fld"><label>解析度</label><select id="cmpRes" style="flex:1"><option value="0">維持原解析度（推薦）</option><option value="1080">最高 1080p</option><option value="720">最高 720p（檔案更小）</option></select></div>
+ <div class="bar"><i id="cmpBar"></i></div><div id="cmpMsg" style="color:var(--mu);min-height:20px;line-height:1.6"></div>
+ <div class="btnrow" style="justify-content:flex-end"><button id="cmpClose">關閉</button><button id="cmpDl" style="display:none">⬇ 下載壓縮檔</button><button id="cmpReplace" style="display:none">🔁 專案改用壓縮後的檔案</button><button class="pri" id="cmpGo">開始壓縮</button></div>
+</div></div>
 <div id="toast"></div><div id="pool"></div>
 <input type="file" id="fRelink" multiple accept="video/*,image/*,audio/*" hidden>
 
@@ -357,9 +403,9 @@ function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;
 
 /* ========== 復原 / 重做 ========== */
 const HIST=[],REDO=[];let lastSnap='';
-const snapState=()=>JSON.stringify({tracks:S.tracks,clips:S.clips,w:S.w,h:S.h});
+const snapState=()=>JSON.stringify({tracks:S.tracks,clips:S.clips,w:S.w,h:S.h,cover:S.cover||null});
 function commit(){syncWM();const s=snapState();if(s===lastSnap)return;if(lastSnap)HIST.push(lastSnap);if(HIST.length>120)HIST.shift();lastSnap=s;REDO.length=0;autosave()}
-function restore(s){const o=JSON.parse(s);S.tracks=o.tracks;S.clips=o.clips;if(o.w!==S.w||o.h!==S.h)setRatio(o.w,o.h,true);if(!selClip())S.sel=null;renderAll()}
+function restore(s){const o=JSON.parse(s);S.tracks=o.tracks;S.clips=o.clips;S.cover=o.cover||null;if(o.w!==S.w||o.h!==S.h)setRatio(o.w,o.h,true);if(!selClip())S.sel=null;renderAll()}
 function undo(){if(!HIST.length)return toast('沒有可以復原的步驟');REDO.push(lastSnap);lastSnap=HIST.pop();restore(lastSnap)}
 function redo(){if(!REDO.length)return;HIST.push(lastSnap);lastSnap=REDO.pop();restore(lastSnap)}
 
@@ -398,12 +444,12 @@ function connectAudio(e){if(e._g||!AC)return;try{const s=AC.createMediaElementSo
 let HELD=new Set();
 function syncMedia(t){
  for(const c of S.clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const e=getEl(c);if(!e)continue;const tr=trackOf(c);
-  const active=t>=c.start&&t<c.start+c.dur&&!(tr&&tr.hidden&&c.kind==='video');const held=HELD.has(c.id);
+  const active=t>=c.start&&t<c.start+c.dur;/* 隱藏(👁)只影響畫面，聲音由靜音(🔊)控制 */const held=HELD.has(c.id);
   let want=held?c.inPoint+c.dur*c.speed-0.04:c.inPoint+(t-c.start)*c.speed;const lt=t-c.start;
   let vol=c.volume*(tr&&tr.muted?0:1);if(c.fadeIn>0)vol*=clamp(lt/c.fadeIn,0,1);if(c.fadeOut>0)vol*=clamp((c.dur-lt)/c.fadeOut,0,1);
   if(e._g)e._g.gain.value=vol;else e.volume=clamp(vol,0,1);
   if(active&&S.playing){if(e.playbackRate!==c.speed)e.playbackRate=c.speed;
-   if(e.paused){if(Math.abs(e.currentTime-want)>.05)e.currentTime=want;e.play().catch(()=>{})}
+   if(e.paused&&!e.ended){if(Math.abs(e.currentTime-want)>.05)e.currentTime=want;e.play().catch(()=>{})}
    else if(Math.abs(e.currentTime-want)>.3)e.currentTime=want}
   else{if(!e.paused)e.pause();
    if((active||held)&&!e.seeking&&Math.abs(e.currentTime-want)>.03)e.currentTime=want;
@@ -609,7 +655,8 @@ function clipHTML(c){const m=S.media[c.mediaId],w=Math.max(4,c.dur*S.zoom);
  return`<div class="clip k-${c.kind}${c.sub?' sub':''}${S.msel.has(c.id)?' sel':''}" data-id="${c.id}" style="left:${c.start*S.zoom}px;width:${w}px;${bg}">${c.trans.type!=='none'?`<i class="trm" style="width:${c.trans.dur*S.zoom}px"></i>`:''}<span class="cl">${label}</span>${bd?`<span class="bd">${bd}</span>`:''}${kfs}<i class="hl"></i><i class="hr"></i></div>`}
 function renderTimeline(){const inner=$('#tlinner'),total=Math.max(projDur()+20,30),LW=total*S.zoom;
  let h=`<div class="row ruler"><div class="th" style="color:var(--mu)">軌道</div><div class="lane" id="ruler" style="width:${LW}px">${ticks(total)}</div></div>`;
- for(const tr of S.tracks){h+=`<div class="row ${tr.type==='a'?'arow':''}"><div class="th"><span class="tn">${tr.type==='a'?'♪':'▣'} ${esc(tr.name)}</span><span class="tb">${tr.type==='v'?`<b data-tact="hide" data-t="${tr.id}" title="隱藏">${tr.hidden?'🙈':'👁'}</b>`:''}<b data-tact="mute" data-t="${tr.id}" title="靜音">${tr.muted?'🔇':'🔊'}</b><b data-tact="del" data-t="${tr.id}" title="刪除軌道">✕</b></span></div><div class="lane" data-track="${tr.id}" style="width:${LW}px">`;
+ const cvm=S.cover&&S.media[S.cover.imgId];
+ for(const tr of S.tracks){h+=`<div class="row ${tr.type==='a'?'arow':''}"><div class="th">${tr.id==='t_main'?`<div class="cvbtn" data-cover title="製作 / 編輯封面">${cvm&&cvm.thumb?`<img src="${cvm.thumb}">`:'<b>＋</b>'}<span>封面</span></div>`:`<span class="tn">${tr.type==='a'?'♪':'▣'} ${esc(tr.name)}</span>`}<span class="tb">${tr.type==='v'?`<b data-tact="hide" data-t="${tr.id}" title="隱藏">${tr.hidden?'🙈':'👁'}</b>`:''}<b data-tact="mute" data-t="${tr.id}" title="靜音">${tr.muted?'🔇':'🔊'}</b><b data-tact="del" data-t="${tr.id}" title="刪除軌道">✕</b></span></div><div class="lane" data-track="${tr.id}" style="width:${LW}px">`;
   for(const c of S.clips)if(c.trackId===tr.id)h+=clipHTML(c);h+=`</div></div>`}
  h+=`<div id="ph"><i></i></div>`;inner.innerHTML=h;inner.style.width=(TH()+LW)+'px';placePH();renderSubList();for(const id of [...S.msel])if(!clipById(id))S.msel.delete(id);const si=$('#selInfo');if(si)si.textContent=S.msel.size>1?`已選 ${S.msel.size} 個`:''}
 function placePH(){const p=$('#ph');if(p)p.style.left=(TH()+S.time*S.zoom)+'px'}
@@ -620,7 +667,7 @@ function maxDurOf(c){const m=S.media[c.mediaId];if((c.kind==='video'||c.kind==='
 function seekX(e){const r=$('#ruler').getBoundingClientRect();seek((e.clientX-r.left)/S.zoom)}
 let td=null,MULTI=false;const tli=$('#tlinner');
 const modKey=e=>e.ctrlKey||e.metaKey||e.shiftKey||MULTI;
-tli.addEventListener('pointerdown',e=>{clearGapHov();if(e.button!==0)return;hideCtx();const kd=e.target.closest('.kfd');if(kd){seek(+kd.dataset.t);return}
+tli.addEventListener('pointerdown',e=>{clearGapHov();if(e.button!==0)return;hideCtx();if(e.target.closest('[data-cover]')){openCover();return}const kd=e.target.closest('.kfd');if(kd){seek(+kd.dataset.t);return}
  const ta=e.target.closest('[data-tact]');if(ta){trackAct(ta.dataset.tact,ta.dataset.t);return}
  const ce=e.target.closest('.clip');
  if(ce){const c=clipById(ce.dataset.id);let collapse=false;
@@ -700,7 +747,7 @@ function rippleDelete(){const cs=sels();if(!cs.length)return;cs.sort((p,q)=>q.st
 tli.addEventListener('contextmenu',e=>{e.preventDefault();clearGapHov();const r=$('#ruler').getBoundingClientRect(),t=Math.max(0,(e.clientX-r.left)/S.zoom);
  const ce=e.target.closest('.clip');
  if(ce){const id=ce.dataset.id;if(!S.msel.has(id))select(id);const cs=sels(),n=cs.length,av=cs.some(c=>c.kind==='video'||c.kind==='audio'),inside=cs.some(c=>S.time-c.start>.05&&c.start+c.dur-S.time>.05);
-  showCtx(e.clientX,e.clientY,[{label:`✂ 在播放頭分割${n>1?`（${n} 個）`:''}`,dis:!inside,fn:split},{label:'⧉ 複製',fn:dup},{label:'⏪ 倒轉 / 還原',dis:!av,fn:reverseClips},'-',
+  showCtx(e.clientX,e.clientY,[{label:`✂ 在播放頭分割${n>1?`（${n} 個）`:''}`,dis:!inside,fn:split},{label:'📋 複製　Ctrl+C',fn:()=>copySel(false)},{label:'✂ 剪下　Ctrl+X',fn:()=>copySel(true)},{label:'📥 貼上到播放頭　Ctrl+V',dis:!CLIPB,fn:()=>pasteClips()},{label:'⧉ 再製一份　Ctrl+D',fn:dup},{label:'⏪ 倒轉 / 還原',dis:!av,fn:reverseClips},'-',
    {label:'🗑 刪除',fn:del},{label:'🗑 刪除並讓右邊片段往前補齊',fn:rippleDelete}]);return}
  const ln=e.target.closest('.lane[data-track]');if(!ln)return;const tid=ln.dataset.track,g=findGap(tid,t);
  const items=[];
@@ -709,7 +756,7 @@ tli.addEventListener('contextmenu',e=>{e.preventDefault();clearGapHov();const r=
   items.push({label:`🗑 刪除這段空白（${(g.b-g.a).toFixed(2)} 秒），右邊片段往前補齊`,fn:()=>rippleGap(tid,g.a,g.b,false)},
    {label:'🗑 刪除空白，所有軌道一起往前（保持同步）'+(blocked?'<br><small style="color:var(--mu)">其他軌道在這段時間有片段，無法一起移動</small>':''),dis:blocked,fn:()=>rippleGap(tid,g.a,g.b,true)})}
  else items.push({label:g?'右邊沒有片段，不需要刪除空白':'這裡沒有空白區段',dis:true});
- items.push('-',{label:'▶ 播放頭移到這裡',fn:()=>seek(t)});showCtx(e.clientX,e.clientY,items)});
+ items.push('-',{label:CLIPB?`📥 貼上到這裡（${CLIPB.items.length} 個片段）`:'📥 貼上（先 Ctrl+C 複製片段）',dis:!CLIPB,fn:()=>pasteClips(t,tid)},{label:'▶ 播放頭移到這裡',fn:()=>seek(t)});showCtx(e.clientX,e.clientY,items)});
 // 滑鼠停在空白區段 1 秒 → 淺紅色標示並提示可以右鍵刪除
 let gapHov={key:'',timer:0,el:null};
 function clearGapHov(){clearTimeout(gapHov.timer);if(gapHov.el)gapHov.el.remove();gapHov={key:'',timer:0,el:null}}
@@ -747,7 +794,9 @@ function addMedia(mid,trackId,start){const m=S.media[mid];if(!m)return;if(!m.url
  const type=m.type,dur=type==='image'?3:(isFinite(m.duration)&&m.duration>0?m.duration:5);start=start??S.time;
  let pref=trackId?S.tracks.find(t=>t.id===trackId):null;const want=type==='audio'?'a':'v';
  if(!pref||pref.type!==want)pref=type==='audio'?S.tracks.find(t=>t.type==='a'):(S.tracks.find(t=>t.id==='t_main')||S.tracks.filter(t=>t.type==='v').at(-1));
- if(!trackId&&pref&&pref.id==='t_main'&&S.clips.some(c=>c.trackId==='t_main'&&c.start<start+dur&&c.start+c.dur>start)){start=Math.max(...S.clips.filter(c=>c.trackId==='t_main').map(c=>c.start+c.dur))}
+ // 主軌磁吸：主軌是空的 → 從 0 秒開始；播放頭在主軌最後面之後 → 接在最後一段後面（不留空隙）
+ if(pref&&pref.id==='t_main'){const mc=S.clips.filter(c=>c.trackId==='t_main'),mEnd=mc.length?Math.max(...mc.map(c=>c.start+c.dur)):0;
+  if(!mc.length)start=0;else if(start>=mEnd-1e-3)start=mEnd;else if(!trackId&&mc.some(c=>c.start<start+dur&&c.start+c.dur>start))start=mEnd}
  const tr=pref?freeTrack(want,start,dur,pref):addTrack(want);
  const c=baseClip(type,tr.id,start,dur);c.mediaId=mid;c.name=m.name;addClip(c);if(type!=='image')seek(start)}
 function newText(style,isSub){const tr=isSub?subTrack():freeTrack('v',S.time,3,S.tracks.find(t=>t.id==='t_txt')||S.tracks[0]);
@@ -787,9 +836,9 @@ const selc=(l,p,o,isNum)=>`<div class="fld"><label>${l}</label><select data-p="$
 const chk=(l,p)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin-right:10px"><input type="checkbox" data-p="${p}">${l}</label>`;
 const col=(l,p,extra='')=>`<div class="fld"><label>${l}</label><input type="color" data-p="${p}">${extra}</div><div class="sw">${COLORS.map(c=>`<i style="background:${c}" data-sw="${p}" data-c="${c}"></i>`).join('')}</div>`;
 function renderInspector(){const el=$('#insp'),c=selClip();
- if(!c){el.innerHTML=`<div class="empty">👈 點選時間軸上的片段<br>或直接點預覽畫面中的物件<br>就可以在這裡調整屬性<br><br><b style="color:var(--tx)">建議流程</b><br>① 素材分頁匯入影片/圖片/音樂<br>② 按 ＋ 放進時間軸<br>③ 文字分頁加標題、字幕分頁上字幕<br>④ 右上角「匯出影片」<br><br><a href="https://youtu.be/gEiZoap_YRE" target="_blank" rel="noopener" style="color:var(--ac)">🎬 看教學影片</a></div>`;return}
+ if(!c){el.innerHTML=`<div class="empty">👈 點選時間軸上的片段<br>或直接點預覽畫面中的物件<br>就可以在這裡調整屬性<br><br><b style="color:var(--tx)">建議流程</b><br>① 素材分頁匯入影片/圖片/音樂<br>② 按 ＋ 放進時間軸<br>③ 文字分頁加標題、字幕分頁上字幕<br>④ 右上角「匯出影片」<br><br><a href="https://youtu.be/89kXXsll-6E" target="_blank" rel="noopener" style="color:var(--ac)">🎬 看教學影片</a></div>`;return}
  const vis=c.kind!=='audio',media=c.kind==='video'||c.kind==='image',av=c.kind==='video'||c.kind==='audio';
- let h=`<div class="ihead"><b>${KIND[c.kind]}${c.sub?'（字幕）':''}</b><span>${esc(c.name||'')}</span></div><div class="btnrow"><button data-act="split">✂ 分割</button><button data-act="dup">⧉ 複製</button><button data-act="del" class="dn">🗑 刪除</button></div>`;
+ let h=`<div class="ihead"><b>${KIND[c.kind]}${c.sub?'（字幕）':''}</b><span>${esc(c.name||'')}</span></div>${c.kind==='video'?'<div class="btnrow" style="margin:0 0 4px"><button data-act="cmp">🗜 壓縮這個素材</button></div>':''}<div class="btnrow"><button data-act="split">✂ 分割</button><button data-act="copy">📋 複製</button><button data-act="dup">⧉ 再製</button><button data-act="del" class="dn">🗑 刪除</button></div>`;
  if(c.wm)h+=`<div class="tip" style="border:1px solid var(--ac);color:var(--tx);margin-bottom:8px">💧 這是<b>浮水印</b>：位置、大小、透明度請到左側「浮水印」分頁調整（會自動延伸到整支影片）。<div class="btnrow"><button data-act="gowm">前往浮水印設定</button></div></div>`;
  const all=sels();if(all.length>1){const cnt={};for(const x of all)cnt[KIND[x.kind]]=(cnt[KIND[x.kind]]||0)+1;
   h=`<div class="tip" style="border:1px solid var(--ac);color:var(--tx);margin:0 0 8px">🔗 <b>批次編輯 ${all.length} 個片段</b>（${Object.entries(cnt).map(([k,v])=>k+'×'+v).join('、')}）<br>下面顯示「主要片段」的數值（藍框那個）；你改的設定會同時套用到所有<b>有這個設定</b>的片段。文字內容只改主要片段。<div class="btnrow"><button data-act="clearSel">取消多選</button></div></div>`+h
@@ -874,6 +923,8 @@ insp.addEventListener('click',e=>{const c=selClip();if(!c)return;const all=sels(
  else if(a.startsWith('crop:')){const R=+a.slice(5);for(const x of all){if(!media(x))continue;const m=S.media[x.mediaId];x.crop={l:0,t:0,r:0,b:0};if(R&&m){const cur=m.w/m.h;if(cur>R){const k=(1-R/cur)/2;x.crop.l=x.crop.r=k}else{const k=(1-cur/R)/2;x.crop.t=x.crop.b=k}}}commit();refreshInspector()}
  else if(a==='g'||a==='b'){for(const x of all){if(!media(x))continue;x.bg.color=a==='g'?'#00ff00':'#0047ff';if(x.bg.mode==='none')x.bg.mode='chroma'}commit();refreshInspector()}
  else if(a==='rev'){reverseClips();return}
+ else if(a==='copy'){copySel(false);return}
+ else if(a==='cmp'){openCmp(c.mediaId);return}
  else if(a==='gowm'){openTab('wm');return}
  else if(a.startsWith('spd:')){const v=+a.slice(4);for(const x of all)if(x.kind==='video'||x.kind==='audio'){const span=x.dur*x.speed;x.speed=v;x.dur=Math.max(.1,Math.min(span/v,maxDurOf(x)))}commit();renderTimeline();refreshInspector()}
  else if(a==='autokey'){let n=0;for(const x of all)if(media(x)&&autoKey(x)){if(x.bg.mode==='none')x.bg.mode='chroma';n++}commit();refreshInspector();toast(n?'🎯 已自動偵測幕布顏色':'偵測失敗，請手動選色')}
@@ -934,7 +985,7 @@ $('#subList').addEventListener('change',()=>{commit();renderTimeline()});
 
 /* ========== 儲存 / 開啟 / 截圖 ========== */
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-function projData(){return{app:'RCmovEditor',v:2,name:S.name,w:S.w,h:S.h,tracks:S.tracks,clips:S.clips,savedAt:Date.now(),media:Object.values(S.media).map(m=>({id:m.id,name:m.name,type:m.type,size:m.size||null,duration:isFinite(m.duration)?m.duration:null,w:m.w,h:m.h,revKey:m.revKey||null,revOf:m.revOf||null}))}}
+function projData(){return{app:'RCmovEditor',v:2,name:S.name,w:S.w,h:S.h,tracks:S.tracks,clips:S.clips,cover:S.cover||null,savedAt:Date.now(),media:Object.values(S.media).map(m=>({id:m.id,name:m.name,type:m.type,size:m.size||null,duration:isFinite(m.duration)?m.duration:null,w:m.w,h:m.h,revKey:m.revKey||null,revOf:m.revOf||null,isCover:!!m.isCover}))}}
 $('#bSave').onclick=()=>{download(new Blob([JSON.stringify(projData())],{type:'application/json'}),S.name+'.rcmov.json');toast('已下載 .json 專案檔。平常會自動存在瀏覽器，這個檔案是備份/換電腦用',5000)};
 async function openProjectFile(f){try{const o=JSON.parse(await f.text());await loadProject(o)}catch(err){toast('開啟失敗：'+err.message,5000)}}
 $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await openProjectFile(f)};
@@ -946,12 +997,12 @@ async function loadProject(o){if(!o||!['RCmovEditor','CutStudio'].includes(o.app
   const m={...mm,url:null,status:'missing',err:'',duration:mm.duration??Infinity};S.media[mm.id]=m;
   const rec=stored.find(r=>r.id===mm.id)||stored.find(r=>r.name===mm.name&&sameSize(r));
   if(rec&&rec.file){m.file=rec.file;m.url=URL.createObjectURL(rec.file);m.size=rec.file.size;m.status='loading';if(rec.id!==mm.id)IDB.put('media',mm.id,{...rec,id:mm.id}).catch(()=>{})}}
- S.name=o.name||'未命名影片';$('#pname').value=S.name;S.tracks=o.tracks;S.clips=o.clips;S.sel=null;S.time=0;
+ S.name=o.name||'未命名影片';$('#pname').value=S.name;S.tracks=o.tracks;S.clips=o.clips;S.cover=o.cover||null;S.sel=null;S.time=0;
  setRatio(o.w||1920,o.h||1080,true);HIST.length=0;REDO.length=0;lastSnap='';commit();renderAll();
  await Promise.all(Object.values(S.media).filter(m=>m.status==='loading').map(m=>probe(m)));renderAll();
- await regenReversed();
- if(Object.values(S.media).some(m=>!m.url&&!m.revOf))showRelink();else toast('✅ 專案已開啟，可以繼續編輯',4000)}
-function showRelink(){const miss=Object.values(S.media).filter(m=>!m.url&&!m.revOf);if(!miss.length){$('#relinkModal').classList.add('hide');toast('✅ 素材全部接回了，可以繼續編輯',4000);return}
+ await regenReversed();setTimeout(()=>regenCover(),500);
+ if(Object.values(S.media).some(m=>!m.url&&!m.revOf&&!m.isCover))showRelink();else toast('✅ 專案已開啟，可以繼續編輯',4000)}
+function showRelink(){const miss=Object.values(S.media).filter(m=>!m.url&&!m.revOf&&!m.isCover);if(!miss.length){$('#relinkModal').classList.add('hide');toast('✅ 素材全部接回了，可以繼續編輯',4000);return}
  $('#relinkList').innerHTML=miss.map(m=>`<div class="mcard miss" style="cursor:default"><div class="ph">${m.type==='audio'?'🎵':m.type==='video'?'🎬':'🖼'}</div><div class="mi"><div class="mn">${esc(m.name)}</div><div class="md">${m.type==='image'?'圖片':fmt(m.duration)}${m.size?' · '+(m.size/1048576).toFixed(1)+'MB':''}</div></div><button data-rl="${m.id}">指定檔案</button></div>`).join('');
  $('#relinkModal').classList.remove('hide')}
 let relinkTarget=null;function relinkOne(id){relinkTarget=id;$('#fRelinkOne').click()}
@@ -967,7 +1018,7 @@ let idbWarned=false,AUTOSAVE=false,asT=null,saveOK=true;
 function idbWarn(e){saveOK=false;if(idbWarned)return;idbWarned=true;toast('⚠ 這個瀏覽器無法自動保存素材（空間不足或被限制）。請記得「下載專案檔」備份',7000)}
 function autosave(){if(!AUTOSAVE)return;clearTimeout(asT);asT=setTimeout(()=>{IDB.put('proj','last',projData()).then(()=>{const d=new Date();$('#saveSt').textContent=`☁ 已自動儲存 ${pad(d.getHours())}:${pad(d.getMinutes())}`}).catch(idbWarn)},700)}
 async function newProject(ask=true){if(ask&&S.clips.length&&!confirm('開新專案會清除目前的編輯（瀏覽器裡的自動存檔也會清掉）。確定嗎？\n想保留的話，先按「下載專案檔」備份。'))return;
- if(S.playing)togglePlay();for(const id in EL){EL[id].remove();delete EL[id]}S.media={};S.clips=[];initTracks();S.sel=null;S.time=0;S.name='RCmovEditor';$('#pname').value=S.name;
+ if(S.playing)togglePlay();for(const id in EL){EL[id].remove();delete EL[id]}S.media={};S.clips=[];S.cover=null;initTracks();S.sel=null;S.time=0;S.name='RCmovEditor';$('#pname').value=S.name;
  try{await IDB.clear('proj');await IDB.clear('media')}catch(e){}HIST.length=0;REDO.length=0;lastSnap='';commit();renderAll();$('#saveSt').textContent=''}
 $('#bNew').onclick=()=>newProject(true);
 $('#bShot').onclick=async()=>{await waitFonts();const c=document.createElement('canvas');c.width=S.w;c.height=S.h;renderFrame(c.getContext('2d'),S.w,S.h,S.time);c.toBlob(b=>download(b,`${S.name}_${fmt(S.time).replace(/[:.]/g,'-')}.png`),'image/png')};
@@ -976,7 +1027,7 @@ async function waitFonts(){const ps=[];for(const c of S.clips)if(c.kind==='text'
 /* ========== 匯出影片 ==========
  快速算圖：自己一格一格「解碼素材 → 畫到畫布 → 壓縮成 H.264」，不用等影片真的播放，所以比即時錄製快很多，
  而且每一格都等素材準備好才畫，不會錄到載入中的畫面。用到瀏覽器的 WebCodecs（硬體加速編解碼）。 */
-let EXP=null,EXP_LAST=null,FF=null,FRAMEI=0;
+let EXP=null,EXP_LAST=null,FF=null,FRAMEI=0,EXPWARN=[];
 const canFast=()=>'VideoEncoder' in window&&'VideoDecoder' in window&&'VideoFrame' in window&&typeof MP4Box!=='undefined'&&typeof Mp4Muxer!=='undefined';
 function pickMime(){const L=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];if(!window.MediaRecorder)return null;return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
 function updExpUI(){const fast=$('#exMode').value==='fast';const m=pickMime();
@@ -994,7 +1045,7 @@ $('#exGo').onclick=async()=>{$('#exGo').disabled=true;prog(0,'準備中…');if(
  const sc=+$('#exRes').value,fps=+$('#exFps').value,q=+$('#exQ').value,W=Math.round(S.w*sc/2)*2,H=Math.round(S.h*sc/2)*2;
  if($('#exMode').value==='fast'&&canFast()){EXP={fast:true,cancel:false};EXP_LAST=EXP;for(const id in EL)EL[id].pause();const t0=performance.now();
   try{const blob=await fastExport(W,H,fps,q,()=>EXP_LAST.cancel);download(blob,`${S.name}.mp4`);prog(1);
-   $('#exInfo').innerHTML=`✅ 匯出完成！影片 ${fmt(projDur())}，只花了 ${((performance.now()-t0)/1000).toFixed(1)} 秒，檔案 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。`;EXP=null;$('#exGo').disabled=false;requestDraw();return}
+   $('#exInfo').innerHTML=`✅ 匯出完成！影片 ${fmt(projDur())}，只花了 ${((performance.now()-t0)/1000).toFixed(1)} 秒，檔案 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;EXP=null;$('#exGo').disabled=false;requestDraw();return}
   catch(e){EXP=null;requestDraw();if(e.message==='CANCEL'){prog(0,'已取消');$('#exGo').disabled=false;return}
    console.error(e);toast('快速算圖失敗，改用即時錄製：'+e.message,7000);$('#exMode').value='rt';updExpUI();$('#exInfo').textContent='⚠ 快速算圖失敗（'+e.message+'），已改用即時錄製…'}}
  await realtimeExport(W,H,fps,q)};
@@ -1008,7 +1059,7 @@ async function demux(m){if(DEMUX[m.id])return DEMUX[m.id];
  try{f.appendBuffer(buf);f.flush()}catch(e){perr=e}
  if(!info)throw new Error(`「${m.name}」不是 MP4/MOV 格式，無法快速算圖`);
  const tr=info.videoTracks[0];if(!tr)throw new Error(`「${m.name}」沒有影像軌`);
- const samples=[];f.onSamples=(id,u,ss)=>{for(const x of ss)samples.push(x)};f.setExtractionOptions(tr.id,null,{nbSamples:1e7});f.start();f.flush();
+ const samples=[];f.onSamples=(id,u,ss)=>{for(const x of ss)samples.push(x)};f.setExtractionOptions(tr.id,null,{nbSamples:1});f.start();f.flush();
  if(!samples.length)throw new Error(`「${m.name}」讀不到影格`);
  let desc;const trak=f.getTrackById(tr.id);for(const e of trak.mdia.minf.stbl.stsd.entries){const bx=e.avcC||e.hvcC||e.vpcC||e.av1C;if(bx){const ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN);bx.write(ds);desc=new Uint8Array(ds.buffer,8);break}}
  const cfg={codec:tr.codec,codedWidth:tr.video.width,codedHeight:tr.video.height};if(desc)cfg.description=desc;
@@ -1016,7 +1067,9 @@ async function demux(m){if(DEMUX[m.id])return DEMUX[m.id];
  if(!sup)throw new Error(`「${m.name}」的編碼（${tr.codec}）無法快速解碼`);
  let t0=Infinity;for(const x of samples)t0=Math.min(t0,x.cts/x.timescale);
  const mx=tr.matrix||[65536,0,0,0,65536,0];let rot=Math.round(Math.atan2(mx[1],mx[0])*180/Math.PI/90)*90;rot=((rot%360)+360)%360;
- return DEMUX[m.id]={cfg,samples,t0,rot}}
+ let vEnd=0;for(const x of samples)vEnd=Math.max(vEnd,(x.cts+x.duration)/x.timescale-t0);
+ const truncated=isFinite(m.duration)&&vEnd<m.duration-.3?vEnd:null;
+ return DEMUX[m.id]={cfg,samples,t0,rot,vEnd,truncated}}
 // --- 一個片段一個解碼器：要第 T 秒的畫面，就往後解碼到那一格
 class VSource{
  constructor(d){this.d=d;this.q=[];this.cur=null;this.si=0;this.ended=false;this.err=null;this.mk()}
@@ -1027,12 +1080,12 @@ class VSource{
  seekTo(k){for(const f of this.q)f.close();this.q=[];if(this.cur){this.cur.close();this.cur=null}
   try{this.dec.reset();this.dec.configure(this.d.cfg)}catch(e){try{this.dec.close()}catch(_){}this.mk()}this.si=k;this.ended=false}
  wait(){return new Promise(r=>{this.wake=r;setTimeout(()=>this.wk(),25)})}
- async frameAt(T){if(this.err)throw this.err;T=Math.max(0,T);const ct=this.cur?this.ft(this.cur):null;
+ async frameAt(T){if(this.err){if(this.cur)return this.out();throw this.err}T=Math.max(0,T);const ct=this.cur?this.ft(this.cur):null;
   if(ct!==null&&T<ct-1e-3)this.seekTo(this.keyBefore(T));
   else{const k=this.keyBefore(T);if(k>this.si&&(ct===null||T-ct>1))this.seekTo(k)}
   for(let guard=0;guard<100000;guard++){this.q.sort((a,b)=>a.timestamp-b.timestamp);
    while(this.q.length&&this.ft(this.q[0])<=T+2e-3){const f=this.q.shift();if(this.cur)this.cur.close();this.cur=f}
-   if(this.q.length||this.ended)break;if(this.err)throw this.err;
+   if(this.q.length||this.ended)break;if(this.err){if(this.cur){this.ended=true;break}throw this.err}
    if(this.si<this.d.samples.length){if(this.dec.decodeQueueSize<8){const n=Math.min(this.d.samples.length,this.si+8);
      for(;this.si<n;this.si++){const x=this.d.samples[this.si];this.dec.decode(new EncodedVideoChunk({type:x.is_sync?'key':'delta',timestamp:Math.round(x.cts/x.timescale*1e6),duration:Math.round(x.duration/x.timescale*1e6),data:x.data}))}}
     await this.wait()}
@@ -1049,7 +1102,7 @@ function neededVideos(t){const out=[];for(const tr of S.tracks){if(tr.type!=='v'
 // --- 聲音：用「離線音訊」一次把所有音軌混好（不用真的播放）
 const ABUF={};
 async function audioBufOf(m){if(m.id in ABUF)return ABUF[m.id];let b=null;try{const blob=m.file||await(await fetch(m.url)).blob();b=await new OfflineAudioContext(2,1,48000).decodeAudioData(await blob.arrayBuffer())}catch(e){b=null}return ABUF[m.id]=b}
-async function mixAudio(end){const list=[];for(const c of S.clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const tr=trackOf(c);if(tr&&(tr.muted||(c.kind==='video'&&tr.hidden)))continue;
+async function mixAudio(end){const list=[];for(const c of S.clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const tr=trackOf(c);if(tr&&tr.muted)continue;
   const m=S.media[c.mediaId];if(!m||m.status!=='ok'||c.volume<=0)continue;const b=await audioBufOf(m);if(b)list.push([c,b])}
  if(!list.length)return null;const sr=48000,oc=new OfflineAudioContext(2,Math.max(1,Math.ceil(end*sr)),sr);
  for(const[c,b]of list){const s=oc.createBufferSource();s.buffer=b;s.playbackRate.value=c.speed;const g=oc.createGain(),v=c.volume,a=c.start,e=c.start+c.dur;
@@ -1058,7 +1111,7 @@ async function mixAudio(end){const list=[];for(const c of S.clips){if(c.kind!=='
   s.connect(g);g.connect(oc.destination);s.start(a,c.inPoint,c.dur*c.speed)}
  return await oc.startRendering()}
 async function fastExport(W,H,fps,q,isCancel){const end=projDur(),N=Math.max(1,Math.round(end*fps));
- prog(0,'分析影片素材…');for(const c of S.clips)if(c.kind==='video'){const m=S.media[c.mediaId];if(m&&m.status==='ok')await demux(m)}
+ prog(0,'分析影片素材…');EXPWARN=[];for(const c of S.clips)if(c.kind==='video'){const m=S.media[c.mediaId];if(m&&m.status==='ok'){const d=await demux(m);if(d.truncated!=null&&!EXPWARN.some(w=>w.includes(m.name)))EXPWARN.push(`「${m.name}」的畫面只完整到 ${fmt(d.truncated)}（檔案尾端損壞或下載不完整），之後用最後一格畫面補上`)}}
  const br=Math.round(W*H*fps*q),cands=W*H>2304*1296?['avc1.640033','avc1.640034']:fps>30?['avc1.64002a','avc1.640033']:['avc1.640028','avc1.64002a','avc1.640033'];cands.push('avc1.4d0028','avc1.42002a');
  let vcfg=null;for(const cd of cands){const cfg={codec:cd,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vcfg=cfg;break}}catch(e){}}
  if(!vcfg)throw new Error('瀏覽器無法用 H.264 編碼這個解析度，請降低解析度');
@@ -1078,7 +1131,7 @@ async function fastExport(W,H,fps,q,isCancel){const end=projDur(),N=Math.max(1,M
    for(const k in FF)delete FF[k];
    for(const{c,st}of neededVideos(t)){let s=SRC[c.id];if(s===undefined){const m=S.media[c.mediaId];s=SRC[c.id]=m&&DEMUX[m.id]?new VSource(DEMUX[m.id]):null}if(s){const fr=await s.frameAt(st);if(fr)FF[c.id]=fr}}
    for(const id in SRC){const c=clipById(id);if(SRC[id]&&(!c||t>c.start+c.dur+3)){SRC[id].close();SRC[id]=null}}
-   renderFrame(ctx,W,H,t);
+   const cvi=i===0&&coverFirstImg();if(cvi)ctx.drawImage(cvi,0,0,W,H);else renderFrame(ctx,W,H,t);
    const vf=new VideoFrame(ec,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
    while(enc.encodeQueueSize>4)await new Promise(r=>{enc.addEventListener('dequeue',r,{once:true});setTimeout(r,40)});
    if(i%5===0||i===N-1){cx.drawImage(ec,0,0,cv.width,cv.height);S.time=t;placePH();const el=(performance.now()-t0)/1000,sp=t/Math.max(el,.001);
@@ -1087,7 +1140,8 @@ async function fastExport(W,H,fps,q,isCancel){const end=projDur(),N=Math.max(1,M
   return new Blob([target.buffer],{type:'video/mp4'})}
  finally{for(const id in SRC)SRC[id]&&SRC[id].close();FF=null;try{enc.close()}catch(e){}}}
 // --- 即時錄製（相容模式）：遇到素材在載入就「暫停錄影」，好了再繼續
-function videosNotReady(t){return neededVideos(t).some(({c,st})=>{const e=getEl(c);if(!e)return false;const nearEnd=isFinite(e.duration)&&st>e.duration-.5;return e.seeking||e.readyState<(nearEnd?2:3)})}
+function notReadyClips(t,skip){return neededVideos(t).filter(({c,st})=>{if(skip&&skip.has(c.id))return false;const e=getEl(c);if(!e||e.error||e.ended)return false;const nearEnd=isFinite(e.duration)&&st>e.duration-.5;return e.seeking||e.readyState<(nearEnd?2:3)}).map(x=>x.c)}
+function videosNotReady(t,skip){return notReadyClips(t,skip).length>0}
 async function waitReady(t,ms){const t1=performance.now();while(performance.now()-t1<ms){syncMedia(t);if(!videosNotReady(t))return true;await new Promise(r=>setTimeout(r,100))}return false}
 async function realtimeExport(W,H,fps,q){const mime=pickMime();if(mime===null){prog(0,'❌ 此瀏覽器不支援錄製，請改用 Chrome / Edge');$('#exGo').disabled=false;return}
  ensureAudio();const ec=document.createElement('canvas');ec.width=W;ec.height=H;const ctx=ec.getContext('2d');
@@ -1096,8 +1150,8 @@ async function realtimeExport(W,H,fps,q){const mime=pickMime();if(mime===null){p
  let rec;try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime||undefined,videoBitsPerSecond:Math.round(W*H*fps*q),audioBitsPerSecond:192000})}catch(e){toast('錄製器建立失敗：'+e.message);$('#exGo').disabled=false;return}
  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  rec.onstop=()=>{if(EXP_LAST.cancel){prog(0,'已取消');$('#exGo').disabled=false;return}const type=(mime||'video/webm').split(';')[0];const blob=new Blob(chunks,{type});
-  download(blob,`${S.name}.${type.includes('mp4')?'mp4':'webm'}`);prog(1);$('#exInfo').innerHTML=`✅ 匯出完成！檔案大小 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。${EXP_LAST.stalls?`（途中等待緩衝 ${EXP_LAST.stalls} 次，已自動略過）`:''}`;$('#exGo').disabled=false};
- EXP={fast:false,ctx,W,H,cv:ec,rec,end:projDur(),t:0,cancel:false,stall:false,stalls:0};EXP_LAST=EXP;rec.start(500);S.playing=true;$('#play').textContent='⏸'}
+  download(blob,`${S.name}.${type.includes('mp4')?'mp4':'webm'}`);prog(1);$('#exInfo').innerHTML=`✅ 匯出完成！檔案大小 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。${EXP_LAST.stalls?`（途中等待緩衝 ${EXP_LAST.stalls} 次，已自動略過）`:''}`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;$('#exGo').disabled=false};
+ EXPWARN=[];EXP={fast:false,ctx,W,H,cv:ec,rec,end:projDur(),t:0,cancel:false,stall:false,stalls:0};EXP_LAST=EXP;rec.start(500);S.playing=true;$('#play').textContent='⏸'}
 function finishExport(){if(!EXP||EXP.fast)return;const e=EXP;EXP=null;S.playing=false;$('#play').textContent='▶';try{if(e.rec.state!=='inactive')e.rec.stop()}catch(err){}for(const id in EL)EL[id].pause();requestDraw()}
 
 /* ========== 浮水印 ==========
@@ -1153,6 +1207,160 @@ $('#wmDel').onclick=()=>{removeWM();updWMPanel()};
 $('#wmUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=await importOne(f);renderLibrary();if(m&&m.status==='ok'){WM.type='image';WM.img=m.id;refreshWMImgs();applyWM(true);updWMPanel();toast('💧 已用這張圖片當浮水印')}};
 function openTab(name){$$('#ltabs .tab').forEach(x=>x.classList.toggle('act',x.dataset.tab===name));$$('#left .pane').forEach(p=>p.classList.toggle('act',p.id==='p-'+name));if(name==='wm')updWMPanel();if(innerWidth<=900){document.body.classList.add('showL');document.body.classList.remove('showR')}}
 renderWMPanel();
+
+/* ========== 封面 ==========
+ 封面 = 背景（影片的某一格 或 一張圖片）+ 標題文字版型。
+ 儲存時會算出一張全尺寸 JPG 存成素材（素材區看得到），匯出影片時可以放在第 1 格當縮圖。 */
+const CVLAYOUTS={center:'大標置中',bottom:'底部標題',top:'頂部標題＋標籤',left:'左側大字'};
+let CV=null,cvLoop=0;
+const coverFirstImg=()=>{const c=S.cover,m=c&&c.first&&S.media[c.imgId];return m&&m.img&&m.status==='ok'?m.img:null};
+function defCover(){return{src:'frame',t:Math.min(1,projDur()/2),mediaId:'',layout:'center',title:S.name||'我的影片',sub:'',style:1,size:Math.round(S.h*.13),dim:25,first:true,imgId:''}}
+function cvTextClip(content,T,size,align){return{kind:'text',fx:[],text:{...clone(DEF_TEXT),...clone(T),content,size,align}}}
+const NOA={charMode:null,charP:1,wave:false,rainbow:false,hue:0};
+function drawCoverComp(ctx,W,H,bg,C){const k=H/S.h;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ if(bg){const bw=bg.naturalWidth||bg.videoWidth||bg.width,bh=bg.naturalHeight||bg.videoHeight||bg.height,f=Math.max(W/bw,H/bh);ctx.drawImage(bg,(W-bw*f)/2,(H-bh*f)/2,bw*f,bh*f)}
+ if(C.dim>0){ctx.fillStyle=`rgba(0,0,0,${C.dim/100})`;ctx.fillRect(0,0,W,H)}
+ if(C.layout==='bottom'){const g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(C.layout==='left'){const g=ctx.createLinearGradient(0,0,W*.7,0);g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ const T=(TSTYLES[C.style]||TSTYLES[1]).t,left=C.layout==='bottom'||C.layout==='left';
+ const tc=cvTextClip(C.title||'',T,C.size,left?'left':'center'),sc=cvTextClip(C.sub||'',{color:'#ffffff',bgOn:true,bg:C.layout==='top'?'#e60023':'#00b39a',bgAlpha:1,bgPad:20,bgR:12,strokeW:0,shadowBlur:0,shadowX:0,shadowY:0,grad:false,hollow:false,font:'Noto Sans TC'},Math.round(C.size*.36),'center');
+ const tz=wmSize(tc,W,H,k),sz=C.sub?wmSize(sc,W,H,k):{w:0,h:0},gap=18*k,mx=W*.06;
+ let tx,ty,sx,sy;
+ if(C.layout==='center'){tx=W/2;ty=H/2-(C.sub?sz.h/2+gap/2:0);sx=W/2;sy=ty+tz.h/2+gap+sz.h/2}
+ else if(C.layout==='top'){tx=W/2;ty=H*.1+tz.h/2;sx=W/2;sy=ty+tz.h/2+gap+sz.h/2}
+ else if(C.layout==='bottom'){tx=mx+tz.w/2;ty=H-H*.08-tz.h/2;sx=mx+sz.w/2;sy=ty-tz.h/2-gap-sz.h/2}
+ else{tx=mx+tz.w/2;ty=H/2+(C.sub?sz.h/2+gap/2:0);sx=mx+sz.w/2;sy=ty-tz.h/2-gap-sz.h/2}
+ const put=(c,x,y)=>{ctx.save();ctx.translate(x,y);drawText(ctx,k,c,0,NOA);ctx.restore()};
+ if(C.sub)put(sc,sx,sy);if(C.title)put(tc,tx,ty);ctx.restore()}
+// 背景來源：影片某一格（用剪輯好的畫面算出來）或圖片
+const cvBg=document.createElement('canvas');
+function coverBg(C,W,H,full){if(C.src==='image'){const m=S.media[C.mediaId];return m&&m.img?m.img:null}
+ cvBg.width=W;cvBg.height=H;const g=cvBg.getContext('2d');renderFrame(g,W,H,C.t);return cvBg}
+function openCover(){if(!S.clips.length)return toast('先在時間軸放一些素材，再來做封面');if(S.playing)togglePlay();
+ CV=clone(S.cover||defCover());if(!CV.title&&CV.title!=='')CV.title=S.name;
+ $('#cvLayouts').innerHTML=Object.entries(CVLAYOUTS).map(([k,v])=>`<div class="chip" data-cvl="${k}">${v}</div>`).join('');
+ $('#cvStyles').innerHTML=TSTYLES.map((st,i)=>`<div class="chip big" data-cvs="${i}" style="${st.css};font-size:16px;padding:8px 2px">封</div>`).join('');
+ const end=Math.max(.01,projDur()-.01);$('#cvT').max=end;$('#cvTitle').value=CV.title;$('#cvSub').value=CV.sub;$('#cvSize').max=Math.round(S.h*.3);
+ const cv2=$('#cvCanvas');cv2.width=Math.round(S.w*.5);cv2.height=Math.round(S.h*.5);
+ $('#coverModal').classList.remove('hide');updCoverUI();seek(CV.t);cancelAnimationFrame(cvLoop);
+ const loop=()=>{if($('#coverModal').classList.contains('hide'))return;drawCoverComp(cv2.getContext('2d'),cv2.width,cv2.height,coverBg(CV,cv2.width,cv2.height),CV);cvLoop=requestAnimationFrame(loop)};loop()}
+function updCoverUI(){const ims=Object.values(S.media).filter(m=>m.type==='image'&&m.status==='ok'&&!m.isCover);
+ $('#cvImg').innerHTML=ims.length?ims.map(m=>`<option value="${m.id}" ${m.id===CV.mediaId?'selected':''}>${esc(m.name)}</option>`).join(''):'<option value="">（還沒有圖片，請上傳）</option>';if(CV.src==='image'&&!CV.mediaId&&ims[0])CV.mediaId=ims[0].id;
+ $$('[data-cvsrc]').forEach(b=>b.classList.toggle('on',b.dataset.cvsrc===CV.src));$('#cvFrameRow').style.display=CV.src==='frame'?'':'none';$('#cvImgRow').style.display=CV.src==='image'?'':'none';
+ $$('[data-cvl]').forEach(b=>b.classList.toggle('on',b.dataset.cvl===CV.layout));$$('[data-cvs]').forEach(b=>b.classList.toggle('on',+b.dataset.cvs===CV.style));
+ $('#cvT').value=CV.t;$('#cvTV').textContent=fmt(CV.t);$('#cvSize').value=CV.size;$('#cvDim').value=CV.dim;$('#cvFirst').checked=CV.first;$('#cvDel').style.display=S.cover?'':'none'}
+$('#coverModal').addEventListener('click',e=>{const a=e.target.closest('[data-cvsrc]'),l=e.target.closest('[data-cvl]'),st=e.target.closest('[data-cvs]');
+ if(a){CV.src=a.dataset.cvsrc;if(CV.src==='image'&&!Object.values(S.media).some(m=>m.type==='image'&&m.status==='ok'&&!m.isCover))toast('先上傳一張封面圖');updCoverUI()}
+ if(l){CV.layout=l.dataset.cvl;updCoverUI()}if(st){CV.style=+st.dataset.cvs;updCoverUI()}});
+$('#cvT').oninput=e=>{CV.t=+e.target.value;$('#cvTV').textContent=fmt(CV.t);seek(CV.t)};
+$('#cvImg').onchange=e=>{CV.mediaId=e.target.value};$('#cvTitle').oninput=e=>{CV.title=e.target.value};$('#cvSub').oninput=e=>{CV.sub=e.target.value};
+$('#cvSize').oninput=e=>{CV.size=+e.target.value};$('#cvDim').oninput=e=>{CV.dim=+e.target.value};$('#cvFirst').onchange=e=>{CV.first=e.target.checked};
+$('#cvUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=await importOne(f);renderLibrary();if(m&&m.status==='ok'){CV.src='image';CV.mediaId=m.id;updCoverUI()}};
+$('#cvClose').onclick=()=>$('#coverModal').classList.add('hide');
+// 算出全尺寸封面（影片畫面要等素材跳到那一格才畫）
+async function renderCoverFull(C){if(C.src==='frame'){S.time=C.t;await waitReady(C.t,5000);await waitFonts()}const c=document.createElement('canvas');c.width=S.w;c.height=S.h;
+ drawCoverComp(c.getContext('2d'),S.w,S.h,coverBg(C,S.w,S.h),C);return c}
+async function saveCover(C,silent){const c=await renderCoverFull(C);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+ const old=C.imgId&&S.media[C.imgId];const f=new File([blob],old?old.name:`${baseName(S.name||'影片')}_封面.jpg`,{type:'image/jpeg'});
+ const m=await importOne(f,old?old.id:undefined);if(!m||m.status!=='ok')throw new Error('封面圖片產生失敗');m.isCover=true;C.imgId=m.id;S.cover=clone(C);
+ commit();renderLibrary();renderTimeline();requestDraw();if(!silent)toast('✅ 封面已儲存'+(C.first?'，匯出時會放在第 1 格':''))}
+$('#cvSave').onclick=async()=>{$('#cvSave').disabled=true;try{await saveCover(CV);$('#coverModal').classList.add('hide')}catch(e){toast('儲存失敗：'+e.message)}finally{$('#cvSave').disabled=false}};
+$('#cvPng').onclick=async()=>{const c=await renderCoverFull(CV);c.toBlob(b=>download(b,`${baseName(S.name||'影片')}_封面.png`),'image/png')};
+$('#cvDel').onclick=()=>{S.cover=null;commit();renderTimeline();$('#coverModal').classList.add('hide');toast('已移除封面（封面圖片仍留在素材區）')};
+async function regenCover(){const C=S.cover;if(!C)return;const m=S.media[C.imgId];if(m&&m.url)return;if(C.src==='image'&&!(S.media[C.mediaId]||{}).url)return;try{await saveCover(clone(C),true)}catch(e){}}
+
+/* ========== 影片壓縮（維持畫質） ==========
+ 原理：重新用 H.264 壓縮。優先用「固定量化（quantizer）」模式＝像 CRF：每一格都維持差不多的畫質，
+ 簡單的畫面自動用很少的資料、複雜的畫面才多給資料，所以檔案小又不糊。不支援時改用依解析度算出的位元率。 */
+const CMPP={high:{qp:23,bpp:.09,n:'高畫質'},bal:{qp:27,bpp:.055,n:'平衡'},small:{qp:31,bpp:.032,n:'小檔案'}};
+let CMP={mode:'bal',src:'',busy:false,cancel:false,blob:null,srcM:null};
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+const waitEvt=(o,ev)=>new Promise(r=>{o.addEventListener(ev,r,{once:true});setTimeout(r,50)});
+function openCmp(mid){CMP.blob=null;CMP.cancel=false;if(mid)CMP.src=mid;$('#cmpDl').style.display=$('#cmpReplace').style.display='none';$('#cmpGo').style.display='';
+ $('#cmpBar').style.width='0';$('#cmpMsg').textContent='';updCmpUI();$('#cmpModal').classList.remove('hide')}
+function updCmpUI(){const vs=Object.values(S.media).filter(m=>m.type==='video'&&m.status==='ok');
+ if(!vs.some(m=>m.id===CMP.src))CMP.src=vs[0]?vs[0].id:'';
+ $('#cmpSrc').innerHTML=vs.length?vs.map(m=>`<option value="${m.id}" ${m.id===CMP.src?'selected':''}>${esc(m.name)}</option>`).join(''):'<option value="">（還沒有影片，請上傳）</option>';
+ const m=S.media[CMP.src];const size=m&&(m.size||(m.file&&m.file.size));
+ $('#cmpInfo').innerHTML=m?`原始檔：<b>${size?mb(size):'?'}</b>　${m.w}×${m.h}　${fmt(m.duration)}${size&&m.duration?`　平均 ${(size*8/m.duration/1e6).toFixed(1)} Mbps`:''}`:'先選擇或上傳一支影片';
+ if(m&&size&&!$('#cmpMB').value)$('#cmpMB').value=Math.max(1,Math.round(size/1048576/3));
+ $$('[data-cm]').forEach(e=>e.classList.toggle('on',e.dataset.cm===CMP.mode));$('#cmpSizeRow').style.display=CMP.mode==='size'?'':'none'}
+$('#bCmp').onclick=()=>openCmp();
+$('#cmpModes').onclick=e=>{const c=e.target.closest('[data-cm]');if(c){CMP.mode=c.dataset.cm;updCmpUI()}};
+$('#cmpSrc').onchange=e=>{CMP.src=e.target.value;$('#cmpMB').value='';updCmpUI()};
+$('#cmpUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=await importOne(f);renderLibrary();if(m&&m.status==='ok'){CMP.src=m.id;$('#cmpMB').value='';updCmpUI()}};
+$('#cmpClose').onclick=()=>{if(CMP.busy){CMP.cancel=true;return}$('#cmpModal').classList.add('hide')};
+async function compressVideo(m,opt,prog,isCancel){const d=await demux(m);const dur=m.duration;
+ const fps=Math.min(60,Math.max(1,Math.round(d.samples.length/dur)));let W=m.w,H=m.h;
+ if(+opt.res){const k=Math.min(1,+opt.res/Math.min(W,H));W*=k;H*=k}W=Math.max(2,Math.round(W/2)*2);H=Math.max(2,Math.round(H/2)*2);
+ const P=CMPP[opt.mode]||CMPP.bal,vbr=opt.mode==='size'?Math.max(150e3,opt.mb*8e6/dur-128e3):Math.round(W*H*fps*P.bpp);
+ const cands=W*H>2304*1296?['avc1.640033','avc1.640034']:fps>30?['avc1.64002a','avc1.640033']:['avc1.640028','avc1.64002a','avc1.640033'];cands.push('avc1.4d0028');
+ let cfg=null,useQ=false;
+ if(opt.mode!=='size')for(const cd of cands){const c={codec:cd,width:W,height:H,framerate:fps,bitrateMode:'quantizer',avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c;useQ=true;break}}catch(e){}}
+ if(!cfg)for(const cd of cands){const c={codec:cd,width:W,height:H,framerate:fps,bitrate:Math.round(vbr),bitrateMode:'variable',avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c;break}}catch(e){}}
+ if(!cfg)throw new Error('瀏覽器無法用 H.264 編碼這個解析度，請試試降低解析度');
+ const ab=await audioBufOf(m);let acfg=null,acodec=null;
+ if(ab&&'AudioEncoder' in window)for(const[cd,mc]of[['mp4a.40.2','aac'],['opus','opus']]){const c={codec:cd,sampleRate:ab.sampleRate,numberOfChannels:2,bitrate:128000};try{if((await AudioEncoder.isConfigSupported(c)).supported){acfg=c;acodec=mc;break}}catch(e){}}
+ const target=new Mp4Muxer.ArrayBufferTarget();
+ const mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H,frameRate:fps},audio:acfg?{codec:acodec,numberOfChannels:2,sampleRate:ab.sampleRate}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>err=e});enc.configure(cfg);
+ const q=[];const dec=new VideoDecoder({output:f=>q.push(f),error:e=>err=e});dec.configure(d.cfg);
+ try{
+  if(acfg){prog(0,'壓縮聲音…');const aenc=new AudioEncoder({output:(ch,meta)=>mux.addAudioChunk(ch,meta),error:e=>err=e});aenc.configure(acfg);
+   const sr=ab.sampleRate,L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;
+   for(let o=0;o<ab.length;o+=4800){const k=Math.min(4800,ab.length-o),dd=new Float32Array(k*2);dd.set(L.subarray(o,o+k),0);dd.set(R.subarray(o,o+k),k);
+    const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(o/sr*1e6),data:dd});aenc.encode(ad);ad.close();if(aenc.encodeQueueSize>16)await new Promise(r=>setTimeout(r,0))}
+   await aenc.flush();aenc.close()}
+  const rot=d.rot,useCv=rot||W!==m.w||H!==m.h,cvs=document.createElement('canvas');cvs.width=W;cvs.height=H;const g=cvs.getContext('2d');
+  let idx=0;const t0=d.t0*1e6,keyEvery=fps*2;
+  const out=f=>{const ts=Math.max(0,Math.round(f.timestamp-t0));let vf;
+   if(useCv){g.setTransform(1,0,0,1,0,0);g.translate(W/2,H/2);g.rotate(rot*Math.PI/180);const rw=rot%180?H:W,rh=rot%180?W:H;g.drawImage(f,-rw/2,-rh/2,rw,rh);vf=new VideoFrame(cvs,{timestamp:ts})}
+   else vf=new VideoFrame(f,{timestamp:ts});f.close();const o={keyFrame:idx%keyEvery===0};if(useQ)o.avc={quantizer:P.qp};enc.encode(vf,o);vf.close();idx++};
+  const N=d.samples.length,tS=performance.now();
+  for(let i=0;i<N;i++){if(err)throw err;if(isCancel())throw new Error('CANCEL');const x=d.samples[i];
+   dec.decode(new EncodedVideoChunk({type:x.is_sync?'key':'delta',timestamp:Math.round(x.cts/x.timescale*1e6),duration:Math.round(x.duration/x.timescale*1e6),data:x.data}));
+   while(dec.decodeQueueSize>10)await waitEvt(dec,'dequeue');while(q.length)out(q.shift());while(enc.encodeQueueSize>6)await waitEvt(enc,'dequeue');
+   if(i%10===0){const el=(performance.now()-tS)/1000,sp=(i/fps)/Math.max(el,.001);prog(i/N,`壓縮畫面中… ${Math.round(i/N*100)}%　速度 ${sp.toFixed(1)} 倍`);await yieldUI()}}
+  await dec.flush();while(q.length)out(q.shift());await enc.flush();if(err)throw err;mux.finalize();
+  return{blob:new Blob([target.buffer],{type:'video/mp4'}),W,H,mode:useQ?'固定畫質':'位元率'}}
+ finally{try{dec.close()}catch(e){}try{enc.close()}catch(e){}while(q.length)q.shift().close()}}
+$('#cmpGo').onclick=async()=>{const m=S.media[CMP.src];if(!m)return toast('先選擇或上傳一支影片');if(!('VideoEncoder' in window))return toast('這個瀏覽器不支援影片壓縮，請用最新版 Chrome / Edge');
+ const size=m.size||(m.file&&m.file.size)||0;CMP.busy=true;CMP.cancel=false;$('#cmpGo').disabled=true;$('#cmpClose').textContent='取消';const p=(v,msg)=>{$('#cmpBar').style.width=(v*100).toFixed(1)+'%';if(msg)$('#cmpMsg').textContent=msg};
+ const t0=performance.now();
+ try{const r=await compressVideo(m,{mode:CMP.mode,mb:+$('#cmpMB').value||10,res:$('#cmpRes').value},p,()=>CMP.cancel);p(1);CMP.blob=r.blob;CMP.srcM=m;
+  const pct=size?Math.round((1-r.blob.size/size)*100):0,sec=((performance.now()-t0)/1000).toFixed(1);
+  $('#cmpMsg').innerHTML=size&&r.blob.size>=size*.97?`⚠ 原檔已經很精簡了，壓縮後沒有變小（${mb(size)} → ${mb(r.blob.size)}）。<br>建議保留原檔，或改用「小檔案」、降低解析度。`
+   :`✅ 完成！<b>${size?mb(size)+' → ':''}${mb(r.blob.size)}</b>${size?`（<b style="color:var(--ac)">縮小 ${pct}%</b>）`:''}<br>${r.W}×${r.H}・${r.mode}模式・花了 ${sec} 秒`;
+  $('#cmpDl').style.display='';$('#cmpReplace').style.display=size&&r.blob.size>=size*.97?'none':''}
+ catch(e){if(e.message==='CANCEL')$('#cmpMsg').textContent='已取消';else{console.error(e);$('#cmpMsg').textContent='❌ 壓縮失敗：'+e.message}}
+ finally{CMP.busy=false;$('#cmpGo').disabled=false;$('#cmpClose').textContent='關閉'}};
+const cmpName=()=>baseName(CMP.srcM.name)+'_壓縮.mp4';
+$('#cmpDl').onclick=()=>{if(CMP.blob)download(CMP.blob,cmpName())};
+$('#cmpReplace').onclick=async()=>{if(!CMP.blob)return;const old=CMP.srcM;const nm=await importOne(new File([CMP.blob],cmpName(),{type:'video/mp4'}));if(!nm||nm.status!=='ok')return toast('壓縮檔載入失敗');
+ let n=0;for(const c of S.clips)if(c.mediaId===old.id){c.mediaId=nm.id;c.name=nm.name;n++}commit();renderAll();$('#cmpModal').classList.add('hide');toast(`🔁 已有 ${n} 個片段改用壓縮後的檔案（原檔仍在素材區）`,4000)};
+
+/* ========== 複製 / 剪下 / 貼上（Ctrl+C / Ctrl+X / Ctrl+V） ==========
+ 複製時把選取的片段「深拷貝」存起來，並記住最早的開始時間 t0；
+ 貼上時每個片段的新開始時間 = 貼上位置 + (原開始時間 − t0)，所以多個片段的相對位置不變。 */
+let CLIPB=null,PASTEDFILE=false;
+function copySel(cut){const cs=sels().filter(c=>!c.wm);if(!cs.length)return toast(sels().some(c=>c.wm)?'浮水印請到「浮水印」分頁設定，不用複製':'先選取要複製的片段');
+ CLIPB={items:cs.map(c=>clone(c)),t0:Math.min(...cs.map(c=>c.start))};
+ if(cut){const ids=new Set(cs.map(c=>c.id));S.clips=S.clips.filter(x=>!ids.has(x.id));S.sel=null;commit();renderTimeline();renderInspector();requestDraw();toast(`✂ 已剪下 ${cs.length} 個片段，移動播放頭後按 Ctrl+V 貼上`)}
+ else toast(`📋 已複製 ${cs.length} 個片段，移動播放頭後按 Ctrl+V 貼上`)}
+function pasteClips(at,trackHint){if(!CLIPB)return toast('還沒有複製任何片段（先選取片段按 Ctrl+C）');at=Math.max(0,at??S.time);const nw=[];let skip=0;
+ for(const o of CLIPB.items){if(o.mediaId&&!S.media[o.mediaId]){skip++;continue}const b=clone(o);b.id=uid();b.start=Math.max(0,at+(o.start-CLIPB.t0));
+  let tr=S.tracks.find(t=>t.id===b.trackId);if(!tr||!compat(b,tr)||tr.wmT)tr=b.kind==='audio'?S.tracks.find(t=>t.type==='a'):S.tracks.find(t=>t.type==='v'&&!t.wmT);
+  if(trackHint&&CLIPB.items.length===1){const th=S.tracks.find(t=>t.id===trackHint);if(th&&compat(b,th)&&!th.wmT)tr=th}
+  if(!tr)tr=addTrack(b.kind==='audio'?'a':'v');
+  if(S.clips.some(x=>x.trackId===tr.id&&x.start<b.start+b.dur-1e-3&&x.start+x.dur>b.start+1e-3))tr=freeTrack(tr.type,b.start,b.dur,tr);
+  b.trackId=tr.id;S.clips.push(b);nw.push(b.id)}
+ if(!nw.length)return toast('複製的素材已不在這個專案中，無法貼上');
+ setSel(nw);commit();renderTimeline();renderInspector();requestDraw();toast(`📥 已貼上 ${nw.length} 個片段${skip?`（${skip} 個素材不在專案中，已略過）`:''}`)}
+// 從系統剪貼簿貼上圖片/檔案（例如截圖後直接 Ctrl+V）→ 匯入並放到播放頭
+document.addEventListener('paste',async e=>{if(e.target.matches&&e.target.matches('input,textarea,select'))return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(!fs.length)return;
+ PASTEDFILE=true;e.preventDefault();const named=fs.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],`貼上的圖片_${new Date().toTimeString().slice(0,8).replace(/:/g,'')}_${i+1}.png`,{type:f.type}));
+ for(const f of named){const m=await importOne(f);if(m&&m.status==='ok')addMedia(m.id)}renderLibrary();toast('📥 已從剪貼簿貼上 '+named.length+' 個檔案')});
+$('#tCopy').onclick=()=>copySel(false);$('#tPaste').onclick=()=>pasteClips();
 
 /* ========== 倒轉播放 ==========
  瀏覽器的影片播放器不能倒著播，所以做法是：把片段用到的那段畫面一格一格解碼，
@@ -1228,13 +1436,15 @@ async function regenReversed(){const list=Object.values(S.media).filter(m=>!m.ur
 let needDraw=3,lastT=performance.now(),frameN=0;
 function requestDraw(){needDraw=Math.max(needDraw,3)}
 function tick(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frameN++;
- if(EXP&&!EXP.fast){if(videosNotReady(EXP.t)){if(!EXP.stall){EXP.stall=true;EXP.stalls++;try{EXP.rec.pause()}catch(e){}S.playing=false}$('#exInfo').textContent='⏸ 影片緩衝中，暫停錄製（不會錄進載入畫面）…'}
+ if(EXP&&!EXP.fast){EXP.skip=EXP.skip||new Set();const nr=notReadyClips(EXP.t,EXP.skip);
+  if(nr.length&&EXP.stall&&now-EXP.stallAt>4000){for(const c of nr){EXP.skip.add(c.id);EXPWARN.push(`「${c.name}」在 ${fmt(EXP.t)} 之後一直讀不到畫面（檔案可能損壞或不完整），已略過等待`)}toast('⚠ 有影片讀不到後面的畫面，已略過等待繼續錄製',5000);nr.length=0}
+  if(nr.length){if(!EXP.stall){EXP.stall=true;EXP.stallAt=now;EXP.stalls++;try{EXP.rec.pause()}catch(e){}S.playing=false}$('#exInfo').textContent=`⏸ 影片緩衝中，暫停錄製（不會錄進載入畫面）… ${((now-EXP.stallAt)/1000).toFixed(0)} 秒`}
   else{if(EXP.stall){EXP.stall=false;S.playing=true;EXP.resume=true}else EXP.t+=dt;$('#exInfo').textContent=`🎥 錄製中… ${fmt(EXP.t)} / ${fmt(EXP.end)}（請保持此頁在前景）`}
   S.time=Math.min(EXP.t,EXP.end);$('#exBar').style.width=(S.time/EXP.end*100).toFixed(1)+'%';if(EXP.t>=EXP.end)finishExport()}
  else if(EXP&&EXP.fast){}
  else if(S.playing){S.time+=dt;const end=projDur();if(S.time>=end){S.time=end;S.playing=false;$('#play').textContent='▶';refreshInspector()}}
  if(!(EXP&&EXP.fast))syncMedia(S.time);
- if(EXP&&!EXP.fast){if(!EXP.stall){renderFrame(EXP.ctx,EXP.W,EXP.H,S.time);if(EXP.resume){EXP.resume=false;try{EXP.rec.resume()}catch(e){}}}cx.drawImage(EXP.cv,0,0,cv.width,cv.height)}
+ if(EXP&&!EXP.fast){if(!EXP.stall){const cvi=EXP.t<.04&&coverFirstImg();if(cvi)EXP.ctx.drawImage(cvi,0,0,EXP.W,EXP.H);else renderFrame(EXP.ctx,EXP.W,EXP.H,S.time);if(EXP.resume){EXP.resume=false;try{EXP.rec.resume()}catch(e){}}}cx.drawImage(EXP.cv,0,0,cv.width,cv.height)}
  else if(!EXP&&(S.playing||needDraw>0)){for(const k in BOXES)delete BOXES[k];renderFrame(cx,cv.width,cv.height,S.time);needDraw=Math.max(0,needDraw-1)}
  drawOverlay();
  if(S.playing||EXP||needDraw>=0){$('#tc').innerHTML=`<b>${fmt(S.time)}</b> / ${fmt(projDur())}`;placePH()}
@@ -1269,7 +1479,7 @@ $('#mL').onclick=()=>{document.body.classList.toggle('showL');document.body.clas
 $('#mR').onclick=()=>{document.body.classList.toggle('showR');document.body.classList.remove('showL')};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const ctl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(e.code==='Space'){e.preventDefault();togglePlay()}else if(ctl&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(ctl&&k==='y'){e.preventDefault();redo()}
- else if(ctl&&k==='d'){e.preventDefault();dup()}else if(ctl&&k==='a'){e.preventDefault();selectAll()}else if(k==='escape'){hideCtx();select(null)}else if(k==='s'&&!ctl)split();else if(k==='k')kfAll();else if(k==='r'&&!ctl)reverseClips();else if(k==='delete'||k==='backspace'){e.preventDefault();del()}
+ else if(ctl&&k==='d'){e.preventDefault();dup()}else if(ctl&&k==='c'){e.preventDefault();copySel(false)}else if(ctl&&k==='x'){e.preventDefault();copySel(true)}else if(ctl&&k==='v'){PASTEDFILE=false;setTimeout(()=>{if(!PASTEDFILE)pasteClips()},60)}else if(ctl&&k==='a'){e.preventDefault();selectAll()}else if(k==='escape'){hideCtx();select(null)}else if(k==='s'&&!ctl)split();else if(k==='k')kfAll();else if(k==='r'&&!ctl)reverseClips();else if(k==='delete'||k==='backspace'){e.preventDefault();del()}
  else if(k==='arrowleft'){e.preventDefault();seek(S.time-(e.shiftKey?1:1/30))}else if(k==='arrowright'){e.preventDefault();seek(S.time+(e.shiftKey?1:1/30))}
  else if(k==='home')seek(0);else if(k==='end')seek(projDur())});
 addEventListener('resize',fitStage);new ResizeObserver(fitStage).observe($('#stage'));

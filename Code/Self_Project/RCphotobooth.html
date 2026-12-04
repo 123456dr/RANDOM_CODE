@@ -361,7 +361,7 @@
       <button class="mini" id="edUpload">⬆ 上傳照片</button>
     </div>
     <div class="itemCtl hide" id="photoCtl" style="margin-bottom:18px">
-      <label>📷 照片縮放（拖曳格子裡沒有人物的地方可以移動照片）<input type="range" id="photoZoom" min="50" max="300"></label>
+      <label>📷 照片縮放（拖曳格子裡沒有人物的地方可以移動照片）<input type="range" id="photoZoom" min="10" max="300"></label>
       <div class="btnRow" style="margin:0"><button class="mini" id="photoReset">重設位置</button></div>
     </div>
 
@@ -371,7 +371,7 @@
     <div class="label">People <small>人物（可以不放）</small></div>
     <div class="strip" id="edPeople"></div>
     <div class="itemCtl hide" id="itemCtl">
-      <label>大小 <input type="range" id="itemSize" min="10" max="250"></label>
+      <label>大小 <input type="range" id="itemSize" min="3" max="250"></label>
       <div class="btnRow" style="margin:0">
         <button class="mini" id="itemFlip">↔ 翻轉</button>
         <button class="mini" id="itemCut">✂ 修改去背</button>
@@ -1412,7 +1412,7 @@ ed.addEventListener("pointermove", e => {
   if(!it || !drag) return;
   if(drag.pinch && pointers.size === 2){
     const [a, b] = [...pointers.values()];
-    it.s = Math.min(2.5, Math.max(.1, drag.s0 * Math.hypot(a.x-b.x, a.y-b.y) / drag.pinch));
+    it.s = Math.min(2.5, Math.max(.03, drag.s0 * Math.hypot(a.x-b.x, a.y-b.y) / drag.pinch));
   }else if(!drag.pinch){
     const p = normPt(e);
     it.x = p.x - drag.dx; it.y = p.y - drag.dy;
@@ -1423,10 +1423,10 @@ const up = e => { pointers.delete(e.pointerId); if(!pointers.size) drag = null; 
 ed.addEventListener("pointerup", up); ed.addEventListener("pointercancel", up);
 ed.addEventListener("wheel", e => {
   const it = cells[editing].items[selItem];
-  if(it){ e.preventDefault(); it.s = Math.min(2.5, Math.max(.1, it.s * (1 - e.deltaY * .001))); changed(); }
+  if(it){ e.preventDefault(); it.s = Math.min(2.5, Math.max(.03, it.s * (1 - e.deltaY * .001))); changed(); }
   else if(cells[editing].shot){ e.preventDefault(); const v = cells[editing].view; v.z = clampZ(v.z * (1 - e.deltaY * .001)); changed(); }
 }, { passive:false });
-const clampZ = z => Math.min(3, Math.max(.5, z));
+const clampZ = z => Math.min(3, Math.max(.1, z));
 $("photoZoom").oninput = e => { cells[editing].view.z = e.target.value / 100; changed(); };
 $("photoReset").onclick = () => { cells[editing].view = {x:0, y:0, z:1}; changed(); };
 
