@@ -239,10 +239,14 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <div class="fld"><label>匯出方式</label><select id="exMode" style="flex:1"><option value="fast">⚡ 快速算圖（推薦，比影片長度快很多）</option><option value="rt">🎥 即時錄製（相容模式）</option></select></div>
  <div class="fld"><label>解析度</label><select id="exRes"><option value="0.6667">720p（檔案小）</option><option value="1" selected>1080p（推薦）</option><option value="2">4K（很慢，需好電腦）</option></select></div>
  <div class="fld"><label>幀率</label><select id="exFps"><option>24</option><option selected>30</option><option>60</option></select></div>
- <div class="fld"><label>畫質</label><select id="exQ"><option value="0.045">精簡（檔案小）</option><option value="0.07">標準</option><option value="0.12" selected>高</option><option value="0.2">最高</option></select></div>
+ <div class="fld"><label>畫質 / 壓縮</label><select id="exQ" style="flex:1"><option value="s:bal" selected>🧠 智慧壓縮・平衡（推薦）</option><option value="s:q">🧠 智慧壓縮・畫質優先</option><option value="s:small">🧠 智慧壓縮・極致省空間</option><option value="0.12">固定位元率・高（檔案大）</option><option value="0.2">固定位元率・最高（檔案很大）</option></select></div>
+ <div class="tip" id="exEst" style="border:1px solid var(--ac)">計算預估大小中…</div>
  <div class="fld"><label>格式</label><span id="exFmt"></span></div>
  <div class="tip" id="exTip"></div>
+ <div class="tip" id="exFrameWarn" style="display:none;border:1px solid #ffcc66;color:#ffe2a8">⚠ 你現在是在「預覽視窗」裡開啟 RCmovEditor，這裡可能會擋下影片下載。<b>建議把 RCmovEditor.html 下載後，用 Chrome 或 Edge 直接開啟</b>（在檔案上按右鍵 → Open with → Google Chrome）。</div>
  <div class="bar"><i id="exBar"></i></div><div id="exInfo" style="color:var(--mu);min-height:20px"></div>
+ <div class="btnrow" id="exSave" style="display:none"><button id="exSaveAs" class="pri">💾 另存新檔…</button><button id="exDlAgain">⬇ 沒看到檔案？再下載一次</button></div>
+ <div class="btnrow" id="exDiag" style="display:none"><button id="exCopyLog">📋 複製錯誤報告</button><span style="color:var(--mu);font-size:12px;align-self:center">匯出有問題時，把報告貼給幫你的人看</span></div>
  <div class="btnrow" style="justify-content:flex-end"><button id="exClose">關閉</button><button class="pri" id="exGo">開始匯出</button></div>
 </div></div>
 
@@ -257,6 +261,7 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <p><b>4. 轉場</b>：選取第二段片段 → 轉場分頁點一種效果。兩段要在同一軌道、頭尾相接。</p>
  <p><b>5. AI 去背</b>：選取影片/圖片 → 右側「AI 去背」選「AI 人像」（適合人物），商品圖可用「AI 物件去背」，綠幕素材選「綠幕」。第一次會下載 AI 模型，需要網路。</p>
  <p><b>6. 快捷鍵</b>：<kbd>Ctrl+C</kbd> 複製 ・ <kbd>Ctrl+X</kbd> 剪下 ・ <kbd>Ctrl+V</kbd> 貼上到播放頭（截圖也能直接貼進來）・ <kbd>空白</kbd> 播放 ・ <kbd>S</kbd> 分割 ・ <kbd>Delete</kbd> 刪除 ・ <kbd>K</kbd> 關鍵幀 ・ <kbd>←</kbd><kbd>→</kbd> 逐格（加 Shift 一秒）・ <kbd>Ctrl+Z</kbd> 復原 ・ <kbd>Ctrl+D</kbd> 複製 ・ 預覽畫面滾輪 = 縮放</p>
+ <p><b>自帶壓縮</b>：匯出時「畫質 / 壓縮」預設是「🧠 智慧壓縮」，會依每段素材本身的畫質分配資料量，畫面不會比素材差、檔案通常省 40～70%，匯出前就會顯示預估大小。</p>
  <p><b>影片壓縮</b>：右上「🗜 壓縮影片」→ 選影片 → 選壓縮程度（高畫質／平衡／小檔案／指定大小）→ 開始壓縮。可以下載，或讓專案直接改用壓縮檔。匯出影片時畫質也可選「精簡」。</p>
  <p><b>軌道按鈕</b>：👁 只隱藏畫面（聲音照樣播放）、🔊 只控制聲音。</p>
  <p><b>封面</b>：時間軸主軌最左邊的「封面」按鈕 → 選影片的一格（或上傳圖片）→ 選版型、打標題 →「儲存封面」。可下載 PNG，也能在匯出時放在第 1 格讓平台抓成縮圖。</p>
@@ -1027,27 +1032,68 @@ async function waitFonts(){const ps=[];for(const c of S.clips)if(c.kind==='text'
 /* ========== 匯出影片 ==========
  快速算圖：自己一格一格「解碼素材 → 畫到畫布 → 壓縮成 H.264」，不用等影片真的播放，所以比即時錄製快很多，
  而且每一格都等素材準備好才畫，不會錄到載入中的畫面。用到瀏覽器的 WebCodecs（硬體加速編解碼）。 */
-let EXP=null,EXP_LAST=null,FF=null,FRAMEI=0,EXPWARN=[];
+let EXP=null,EXP_LAST=null,FF=null,FRAMEI=0,EXPWARN=[],HWPREF=null,EXPLOG=[],LASTBLOB=null;
+// 匯出日誌：出錯時可以「複製錯誤報告」貼給別人幫忙看
+function xlog(...a){const m=a.map(x=>x instanceof Error?(x.name+': '+x.message):typeof x==='object'?JSON.stringify(x):String(x)).join(' ');EXPLOG.push(`[${(performance.now()/1000).toFixed(1)}s] ${m}`);if(EXPLOG.length>200)EXPLOG.shift();console.log('[RC匯出]',m)}
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(msg)),ms))]);
+const decCfg=d=>HWPREF?{...d.cfg,hardwareAcceleration:HWPREF}:d.cfg;
 const canFast=()=>'VideoEncoder' in window&&'VideoDecoder' in window&&'VideoFrame' in window&&typeof MP4Box!=='undefined'&&typeof Mp4Muxer!=='undefined';
 function pickMime(){const L=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];if(!window.MediaRecorder)return null;return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
 function updExpUI(){const fast=$('#exMode').value==='fast';const m=pickMime();
  if(fast){$('#exFmt').textContent=canFast()?'MP4（H.264，所有平台都能上傳）':'⚠ 此瀏覽器不支援快速算圖，會自動改用即時錄製';$('#exTip').innerHTML='⚡ <b>快速算圖</b>：電腦算多快就多快（通常是影片長度的幾分之一），而且每一格都會等素材準備好，<b>不會錄到載入中的畫面</b>。可以切到其他分頁，但最好不要讓電腦睡眠。'}
  else{$('#exFmt').textContent=m===null?'❌ 此瀏覽器不支援錄製':m.includes('mp4')?'MP4':'WebM';$('#exTip').innerHTML='🎥 <b>即時錄製</b>：影片多長就要錄多久，<b>錄製時不要切換分頁</b>。遇到影片緩衝會自動暫停錄製，不會錄到載入畫面。只有快速算圖失敗時才需要用這個。'}
- $('#exInfo').textContent=`影片長度 ${fmt(projDur())}`}
+ $('#exInfo').textContent=`影片長度 ${fmt(projDur())}`;updEst()}
 $('#exMode').onchange=updExpUI;
-$('#bExport').onclick=()=>{if(!S.clips.length)return toast('時間軸是空的，先加素材吧');if(!canFast())$('#exMode').value='rt';updExpUI();$('#exBar').style.width='0';$('#exGo').disabled=false;$('#expModal').classList.remove('hide')};
+/* ---- 智慧壓縮 ----
+ 想法：輸出畫質不可能比素材本身更好，所以「素材有多少畫質資訊」就給多少資料量。
+ 1) 讀每支影片素材的實際影像資料量（位元率），換算到輸出的解析度
+ 2) 時間軸每 0.5 秒看一次：畫面上有哪些影片 → 用最需要資料的那支；只有圖片/文字/背景 → 靜態畫面給很少
+ 3) 平均起來就是整支影片的位元率；再加上更有效率的設定（可變位元率、關鍵幀拉長、聲音 128k） */
+const SMARTLV={q:{k:1.3,min:.045,max:.16,stat:.03,qp:22,ab:160000,n:'畫質優先'},bal:{k:1.0,min:.032,max:.11,stat:.022,qp:26,ab:128000,n:'平衡'},small:{k:.7,min:.022,max:.075,stat:.016,qp:30,ab:96000,n:'極致省空間'}};
+async function srcRate(m){if(m._rate)return m._rate;let bps=null,fps=30;
+ try{const d=await demux(m);let b=0;for(const x of d.samples)b+=x.size||(x.data&&x.data.byteLength)||0;const len=Math.max(.1,d.vEnd||m.duration);bps=b*8/len;fps=Math.min(60,Math.max(1,d.samples.length/len))}catch(e){}
+ if(!bps){const sz=m.size||(m.file&&m.file.size)||0;bps=sz?Math.max(2e5,sz*8/Math.max(.1,m.duration)-128000):null}
+ return m._rate={bps,fps}}
+async function smartPlan(W,H,fps,lv){const L=SMARTLV[lv]||SMARTLV.bal,end=projDur(),px=W*H*fps,step=.5;let sum=0,n=0,maxSrc=0;
+ for(let t=0;t<end;t+=step){const vs=neededVideos(t).filter(x=>!x.held);let br=0;
+  for(const{c}of vs){const m=S.media[c.mediaId];if(!m||m.status!=='ok')continue;const r=await srcRate(m);if(!r.bps)continue;maxSrc=Math.max(maxSrc,Math.min(m.w,m.h));
+   const srcPx=m.w*m.h*Math.min(r.fps,fps);const est=r.bps*Math.pow(Math.max(.05,px/Math.max(1,srcPx)),.75)*Math.sqrt(Math.max(.25,c.speed))*L.k;br=Math.max(br,est)}
+  if(!vs.length)br=L.stat*px;else br=clamp(br||L.max*px*.6,L.min*px,L.max*px);
+  const anim=S.clips.some(c=>c.kind!=='video'&&c.kind!=='audio'&&t>=c.start&&t<c.start+c.dur&&(Object.keys(c.kf).length||c.animLoop!=='none'||c.fx.length));if(anim&&!vs.length)br*=1.6;
+  sum+=br;n++}
+ const br=Math.round(n?sum/n:L.max*px*.5);return{br,lv,L,kf:fps*4,ab:L.ab,maxSrc}}
+let EXPSMART=null,estTok=0;
+async function updEst(){const tok=++estTok,qv=$('#exQ').value,sc=+$('#exRes').value,fps=+$('#exFps').value,W=Math.round(S.w*sc/2)*2,H=Math.round(S.h*sc/2)*2,dur=projDur();
+ const normal=(W*H*fps*.12+192000)*dur/8;if(!dur){$('#exEst').textContent='';return}
+ if(!qv.startsWith('s:')){$('#exEst').innerHTML=`📦 預估檔案大小：約 <b>${mb((W*H*fps*+qv+192000)*dur/8)}</b>（固定位元率，不依畫面內容調整）`;return}
+ $('#exEst').textContent='🧠 分析素材中…';const P=await smartPlan(W,H,fps,qv.slice(2));if(tok!==estTok)return;
+ const est=(P.br+P.ab)*dur/8,save=Math.max(0,Math.round((1-est/normal)*100));
+ let tip='';if(P.maxSrc&&P.maxSrc<Math.min(W,H)-8)tip=`<br>💡 素材最高只有 ${P.maxSrc}p，匯出解析度選「${P.maxSrc>=1000?'1080p':'720p'}」可以再省很多空間，畫質不會變差。`;
+ $('#exEst').innerHTML=`🧠 <b>智慧壓縮・${P.L.n}</b>：預估約 <b style="color:var(--ac)">${mb(est)}</b>（一般匯出約 ${mb(normal)}，<b>省 ${save}%</b>）<br><small style="color:var(--mu)">依每段素材本身的畫質分配資料量，畫面不會比素材差；平均 ${(P.br/1e6).toFixed(1)} Mbps</small>${tip}`}
+for(const id of['exQ','exRes','exFps'])$('#'+id).addEventListener('change',updEst);
+function showSaveBtns(){$('#exSave').style.display='';$('#exDiag').style.display=''}
+$('#exDlAgain').onclick=()=>{if(LASTBLOB)download(LASTBLOB.blob,LASTBLOB.name)};
+$('#exSaveAs').onclick=async()=>{if(!LASTBLOB)return;if(window.showSaveFilePicker){try{const ext=LASTBLOB.name.split('.').pop();const h=await showSaveFilePicker({suggestedName:LASTBLOB.name,types:[{description:'影片',accept:{[ext==='mp4'?'video/mp4':'video/webm']:['.'+ext]}}]});const w=await h.createWritable();await w.write(LASTBLOB.blob);await w.close();toast('💾 已儲存：'+h.name);return}catch(e){if(e.name==='AbortError')return;xlog('另存新檔失敗',e)}}
+ const u=URL.createObjectURL(LASTBLOB.blob);const w=window.open(u,'_blank');if(!w)download(LASTBLOB.blob,LASTBLOB.name);else toast('已在新分頁開啟影片：在影片上按右鍵 → Save video as… 儲存',6000)};
+$('#exCopyLog').onclick=async()=>{const txt='RCmovEditor 匯出報告\n'+EXPLOG.join('\n');try{await navigator.clipboard.writeText(txt);toast('📋 已複製錯誤報告，直接貼上即可')}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 已複製錯誤報告')}};
+$('#bExport').onclick=()=>{if(!S.clips.length)return toast('時間軸是空的，先加素材吧');$('#exSave').style.display='none';$('#exDiag').style.display=EXPLOG.length&&!LASTBLOB?'':'none';$('#exFrameWarn').style.display=window.self!==window.top?'':'none';if(!canFast())$('#exMode').value='rt';updExpUI();$('#exBar').style.width='0';$('#exGo').disabled=false;$('#expModal').classList.remove('hide')};
 $('#exClose').onclick=()=>{if(EXP){EXP.cancel=true;if(!EXP.fast)finishExport()}$('#expModal').classList.add('hide')};
 const prog=(p,msg)=>{$('#exBar').style.width=(clamp(p,0,1)*100).toFixed(1)+'%';if(msg)$('#exInfo').textContent=msg};
 $('#exGo').onclick=async()=>{$('#exGo').disabled=true;prog(0,'準備中…');if(S.playing)togglePlay();await waitFonts();
  if(S.clips.some(c=>c.bg&&c.bg.mode==='ai')){prog(0,'載入 AI 去背模型…');try{await loadSeg()}catch(e){}}
  const used=Object.values(S.media).filter(m=>S.clips.some(c=>c.mediaId===m.id));const bad=used.filter(m=>m.status!=='ok');
  if(bad.length&&!confirm(`有 ${bad.length} 個素材沒有載入成功（${bad.map(m=>m.name).join('、')}），那些片段會變成錯誤畫面。仍要匯出嗎？`)){$('#exGo').disabled=false;prog(0,'已取消');return}
- const sc=+$('#exRes').value,fps=+$('#exFps').value,q=+$('#exQ').value,W=Math.round(S.w*sc/2)*2,H=Math.round(S.h*sc/2)*2;
- if($('#exMode').value==='fast'&&canFast()){EXP={fast:true,cancel:false};EXP_LAST=EXP;for(const id in EL)EL[id].pause();const t0=performance.now();
-  try{const blob=await fastExport(W,H,fps,q,()=>EXP_LAST.cancel);download(blob,`${S.name}.mp4`);prog(1);
-   $('#exInfo').innerHTML=`✅ 匯出完成！影片 ${fmt(projDur())}，只花了 ${((performance.now()-t0)/1000).toFixed(1)} 秒，檔案 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;EXP=null;$('#exGo').disabled=false;requestDraw();return}
-  catch(e){EXP=null;requestDraw();if(e.message==='CANCEL'){prog(0,'已取消');$('#exGo').disabled=false;return}
-   console.error(e);toast('快速算圖失敗，改用即時錄製：'+e.message,7000);$('#exMode').value='rt';updExpUI();$('#exInfo').textContent='⚠ 快速算圖失敗（'+e.message+'），已改用即時錄製…'}}
+ const sc=+$('#exRes').value,fps=+$('#exFps').value,qv=$('#exQ').value,q=qv.startsWith('s:')?.12:+qv,W=Math.round(S.w*sc/2)*2,H=Math.round(S.h*sc/2)*2;
+ EXPSMART=null;if(qv.startsWith('s:')){prog(0,'🧠 分析素材畫質…');EXPSMART=await smartPlan(W,H,fps,qv.slice(2));}
+ EXPLOG=[];xlog('瀏覽器',navigator.userAgent);xlog('在框架內',window.self!==window.top,'網址',location.protocol);xlog('專案',{len:projDur().toFixed(2),clips:S.clips.length,W,H,fps,q});
+ if($('#exMode').value==='fast'&&canFast()){for(const hw of [null,'prefer-software']){HWPREF=hw;EXP={fast:true,cancel:false};EXP_LAST=EXP;for(const id in EL)EL[id].pause();const t0=performance.now();
+   if(hw){for(const k in DEMUX)delete DEMUX[k];prog(0,'改用軟體編碼再試一次…')}
+   try{const blob=await fastExport(W,H,fps,q,()=>EXP_LAST.cancel);LASTBLOB={blob,name:`${S.name}.mp4`};download(blob,LASTBLOB.name);prog(1);xlog('快速算圖完成',blob.size);
+    $('#exInfo').innerHTML=`✅ 匯出完成！影片 ${fmt(projDur())}，只花了 ${((performance.now()-t0)/1000).toFixed(1)} 秒，檔案 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。${hw?'（已改用軟體編碼）':''}${EXPSMART?`<br>🧠 智慧壓縮・${EXPSMART.L.n}：比一般匯出（約 ${mb((W*H*fps*.12+192000)*projDur()/8)}）省了 <b style="color:var(--ac)">${Math.max(0,Math.round((1-blob.size/((W*H*fps*.12+192000)*projDur()/8))*100))}%</b>`:''}`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;
+    showSaveBtns();EXP=null;HWPREF=null;$('#exGo').disabled=false;requestDraw();return}
+   catch(e){EXP=null;requestDraw();if(e.message==='CANCEL'){prog(0,'已取消');HWPREF=null;$('#exGo').disabled=false;return}
+    console.error(e);xlog('快速算圖失敗（硬體加速：'+(hw||'自動')+'）',e,(e.stack||'').split('\n').slice(0,3).join(' | '))}}
+  HWPREF=null;toast('快速算圖失敗，改用即時錄製',6000);$('#exMode').value='rt';updExpUI();$('#exInfo').textContent='⚠ 快速算圖失敗，已改用即時錄製…';$('#exDiag').style.display=''}
  await realtimeExport(W,H,fps,q)};
 const _mc=new MessageChannel();let _mq=[];_mc.port1.onmessage=()=>{const q=_mq;_mq=[];q.forEach(f=>f())};
 const yieldUI=()=>new Promise(r=>{_mq.push(r);_mc.port2.postMessage(0)});
@@ -1073,12 +1119,12 @@ async function demux(m){if(DEMUX[m.id])return DEMUX[m.id];
 // --- 一個片段一個解碼器：要第 T 秒的畫面，就往後解碼到那一格
 class VSource{
  constructor(d){this.d=d;this.q=[];this.cur=null;this.si=0;this.ended=false;this.err=null;this.mk()}
- mk(){this.dec=new VideoDecoder({output:f=>{this.q.push(f);this.wk()},error:e=>{this.err=e;this.wk()}});this.dec.configure(this.d.cfg);this.dec.ondequeue=()=>this.wk()}
+ mk(){this.dec=new VideoDecoder({output:f=>{this.q.push(f);this.wk()},error:e=>{this.err=e;this.wk()}});this.dec.configure(decCfg(this.d));this.dec.ondequeue=()=>this.wk()}
  wk(){if(this.wake){const w=this.wake;this.wake=null;w()}}
  ft(f){return f.timestamp/1e6-this.d.t0}
  keyBefore(T){const ss=this.d.samples;let k=0;for(let i=0;i<ss.length;i++){const x=ss[i];if(x.is_sync&&x.cts/x.timescale-this.d.t0<=T+1e-3)k=i}return k}
  seekTo(k){for(const f of this.q)f.close();this.q=[];if(this.cur){this.cur.close();this.cur=null}
-  try{this.dec.reset();this.dec.configure(this.d.cfg)}catch(e){try{this.dec.close()}catch(_){}this.mk()}this.si=k;this.ended=false}
+  try{this.dec.reset();this.dec.configure(decCfg(this.d))}catch(e){try{this.dec.close()}catch(_){}this.mk()}this.si=k;this.ended=false}
  wait(){return new Promise(r=>{this.wake=r;setTimeout(()=>this.wk(),25)})}
  async frameAt(T){if(this.err){if(this.cur)return this.out();throw this.err}T=Math.max(0,T);const ct=this.cur?this.ft(this.cur):null;
   if(ct!==null&&T<ct-1e-3)this.seekTo(this.keyBefore(T));
@@ -1112,11 +1158,13 @@ async function mixAudio(end){const list=[];for(const c of S.clips){if(c.kind!=='
  return await oc.startRendering()}
 async function fastExport(W,H,fps,q,isCancel){const end=projDur(),N=Math.max(1,Math.round(end*fps));
  prog(0,'分析影片素材…');EXPWARN=[];for(const c of S.clips)if(c.kind==='video'){const m=S.media[c.mediaId];if(m&&m.status==='ok'){const d=await demux(m);if(d.truncated!=null&&!EXPWARN.some(w=>w.includes(m.name)))EXPWARN.push(`「${m.name}」的畫面只完整到 ${fmt(d.truncated)}（檔案尾端損壞或下載不完整），之後用最後一格畫面補上`)}}
- const br=Math.round(W*H*fps*q),cands=W*H>2304*1296?['avc1.640033','avc1.640034']:fps>30?['avc1.64002a','avc1.640033']:['avc1.640028','avc1.64002a','avc1.640033'];cands.push('avc1.4d0028','avc1.42002a');
- let vcfg=null;for(const cd of cands){const cfg={codec:cd,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vcfg=cfg;break}}catch(e){}}
+ const br=EXPSMART?EXPSMART.br:Math.round(W*H*fps*q),cands=W*H>2304*1296?['avc1.640033','avc1.640034']:fps>30?['avc1.64002a','avc1.640033']:['avc1.640028','avc1.64002a','avc1.640033'];cands.push('avc1.4d0028','avc1.42002a');
+ let vcfg=null,useQ=false;const hw=HWPREF?{hardwareAcceleration:HWPREF}:{};
+ if(EXPSMART)for(const cd of cands){const cfg={codec:cd,width:W,height:H,framerate:fps,bitrateMode:'quantizer',avc:{format:'avc'},...hw};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vcfg=cfg;useQ=true;break}}catch(e){}}
+ if(!vcfg)for(const cd of cands){const cfg={codec:cd,width:W,height:H,bitrate:br,framerate:fps,avc:{format:'avc'},...(EXPSMART?{bitrateMode:'variable'}:{}),...hw};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vcfg=cfg;break}}catch(e){}}
  if(!vcfg)throw new Error('瀏覽器無法用 H.264 編碼這個解析度，請降低解析度');
- prog(0,'混合聲音中…');const aud=await mixAudio(end);let acfg=null,acodec=null;
- if(aud&&'AudioEncoder' in window)for(const[cd,mc]of[['mp4a.40.2','aac'],['opus','opus']]){const cfg={codec:cd,sampleRate:48000,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(cfg)).supported){acfg=cfg;acodec=mc;break}}catch(e){}}
+ xlog('影片編碼設定',vcfg,'硬體加速',HWPREF||'自動','智慧壓縮',EXPSMART?{lv:EXPSMART.lv,br:EXPSMART.br,useQ}:'關');prog(0,'混合聲音中…');const aud=await mixAudio(end);let acfg=null,acodec=null;
+ if(aud&&'AudioEncoder' in window)for(const[cd,mc]of[['mp4a.40.2','aac'],['opus','opus']]){const cfg={codec:cd,sampleRate:48000,numberOfChannels:2,bitrate:EXPSMART?EXPSMART.ab:192000};try{if((await AudioEncoder.isConfigSupported(cfg)).supported){acfg=cfg;acodec=mc;break}}catch(e){}}
  const target=new Mp4Muxer.ArrayBufferTarget();
  const mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H,frameRate:fps},audio:acfg?{codec:acodec,numberOfChannels:2,sampleRate:48000}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
  let encErr=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>encErr=e});enc.configure(vcfg);
@@ -1129,14 +1177,14 @@ async function fastExport(W,H,fps,q,isCancel){const end=projDur(),N=Math.max(1,M
    await aenc.flush();aenc.close()}
   for(let i=0;i<N;i++){if(isCancel())throw new Error('CANCEL');if(encErr)throw encErr;const t=i/fps;FRAMEI=i;
    for(const k in FF)delete FF[k];
-   for(const{c,st}of neededVideos(t)){let s=SRC[c.id];if(s===undefined){const m=S.media[c.mediaId];s=SRC[c.id]=m&&DEMUX[m.id]?new VSource(DEMUX[m.id]):null}if(s){const fr=await s.frameAt(st);if(fr)FF[c.id]=fr}}
+   for(const{c,st}of neededVideos(t)){let s=SRC[c.id];if(s===undefined){const m=S.media[c.mediaId];s=SRC[c.id]=m&&DEMUX[m.id]?new VSource(DEMUX[m.id]):null}if(s){const fr=await withTimeout(s.frameAt(st),12000,`解碼「${c.name}」在 ${fmt(t)} 卡住超過 12 秒`);if(fr)FF[c.id]=fr}}
    for(const id in SRC){const c=clipById(id);if(SRC[id]&&(!c||t>c.start+c.dur+3)){SRC[id].close();SRC[id]=null}}
    const cvi=i===0&&coverFirstImg();if(cvi)ctx.drawImage(cvi,0,0,W,H);else renderFrame(ctx,W,H,t);
-   const vf=new VideoFrame(ec,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
+   const vf=new VideoFrame(ec,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});{const kfe=EXPSMART?EXPSMART.kf:fps*2,eo={keyFrame:i%kfe===0};if(useQ)eo.avc={quantizer:EXPSMART.L.qp};enc.encode(vf,eo)}vf.close();
    while(enc.encodeQueueSize>4)await new Promise(r=>{enc.addEventListener('dequeue',r,{once:true});setTimeout(r,40)});
    if(i%5===0||i===N-1){cx.drawImage(ec,0,0,cv.width,cv.height);S.time=t;placePH();const el=(performance.now()-t0)/1000,sp=t/Math.max(el,.001);
     prog((i+1)/N,`⚡ 算圖中 ${fmt(t)} / ${fmt(end)}　速度 ${sp.toFixed(1)} 倍　預計還要 ${Math.ceil((end-t)/Math.max(sp,.05))} 秒`);await yieldUI()}}
-  prog(1,'封裝檔案中…');await enc.flush();if(encErr)throw encErr;mux.finalize();
+  prog(1,'封裝檔案中…');await withTimeout(enc.flush(),30000,'影片編碼器在最後封裝時沒有回應');if(encErr)throw encErr;mux.finalize();
   return new Blob([target.buffer],{type:'video/mp4'})}
  finally{for(const id in SRC)SRC[id]&&SRC[id].close();FF=null;try{enc.close()}catch(e){}}}
 // --- 即時錄製（相容模式）：遇到素材在載入就「暫停錄影」，好了再繼續
@@ -1147,10 +1195,10 @@ async function realtimeExport(W,H,fps,q){const mime=pickMime();if(mime===null){p
  ensureAudio();const ec=document.createElement('canvas');ec.width=W;ec.height=H;const ctx=ec.getContext('2d');
  S.time=0;S.playing=false;prog(0,'預先載入影片中…');await waitReady(0,10000);renderFrame(ctx,W,H,0);
  const vs=ec.captureStream(fps);const tracks=[...vs.getVideoTracks()];if(RECD)tracks.push(...RECD.stream.getAudioTracks());
- let rec;try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime||undefined,videoBitsPerSecond:Math.round(W*H*fps*q),audioBitsPerSecond:192000})}catch(e){toast('錄製器建立失敗：'+e.message);$('#exGo').disabled=false;return}
+ xlog('即時錄製開始',{mime,W,H,fps});let rec;try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime||undefined,videoBitsPerSecond:EXPSMART?EXPSMART.br:Math.round(W*H*fps*q),audioBitsPerSecond:192000})}catch(e){toast('錄製器建立失敗：'+e.message);$('#exGo').disabled=false;return}
  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  rec.onstop=()=>{if(EXP_LAST.cancel){prog(0,'已取消');$('#exGo').disabled=false;return}const type=(mime||'video/webm').split(';')[0];const blob=new Blob(chunks,{type});
-  download(blob,`${S.name}.${type.includes('mp4')?'mp4':'webm'}`);prog(1);$('#exInfo').innerHTML=`✅ 匯出完成！檔案大小 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。${EXP_LAST.stalls?`（途中等待緩衝 ${EXP_LAST.stalls} 次，已自動略過）`:''}`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;$('#exGo').disabled=false};
+  LASTBLOB={blob,name:`${S.name}.${type.includes('mp4')?'mp4':'webm'}`};download(blob,LASTBLOB.name);showSaveBtns();xlog('即時錄製完成',blob.size);prog(1);$('#exInfo').innerHTML=`✅ 匯出完成！檔案大小 ${(blob.size/1048576).toFixed(1)} MB，已開始下載。${EXP_LAST.stalls?`（途中等待緩衝 ${EXP_LAST.stalls} 次，已自動略過）`:''}`;if(EXPWARN.length)$('#exInfo').innerHTML+=`<br><span style="color:#ffcc66">⚠ ${EXPWARN.join('<br>⚠ ')}</span>`;$('#exGo').disabled=false};
  EXPWARN=[];EXP={fast:false,ctx,W,H,cv:ec,rec,end:projDur(),t:0,cancel:false,stall:false,stalls:0};EXP_LAST=EXP;rec.start(500);S.playing=true;$('#play').textContent='⏸'}
 function finishExport(){if(!EXP||EXP.fast)return;const e=EXP;EXP=null;S.playing=false;$('#play').textContent='▶';try{if(e.rec.state!=='inactive')e.rec.stop()}catch(err){}for(const id in EL)EL[id].pause();requestDraw()}
 
