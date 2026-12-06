@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀懂停車系統程式</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安靜、專注的讀書工具，像一本有寬邊註記欄的工程規格書
+   IDEA: 程式碼是正文，講解是旁註，「我的註解」是你親手寫在空白處的筆記
+   PICTURE: 首頁的系統地圖：瀏覽器頁面 → fetch → server.js → 資料檔，每個方塊都能點進去讀
+   COLOUR and TYPE: 鈷藍標題條 #1240e0、白、近黑、淡藍區塊 #eef2ff；Space Grotesk + Inter + Noto Sans TC，程式用 JetBrains Mono
+   LAYOUT: 左側目錄（寬螢幕固定），右側一段一段閱讀；手機上目錄收進抽屜 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e6e9f5);--muted:light-dark(#5b6478,#9aa3b8);--co:light-dark(#1240e0,#6f8bff);--pale:light-dark(#eef2ff,#131a35);--line:light-dark(#dfe4f2,#242c4a);--ok:light-dark(#0f7a43,#4fd18b);--bad:light-dark(#c62828,#ff7b7b);--note:light-dark(#fffbe8,#2a2612);--code:#0d1222}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+code{font:.9em "JetBrains Mono",monospace;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:#1240e0;color:#fff;position:sticky;top:0;z-index:20}
+.strip-in{display:flex;align-items:center;gap:14px;padding:12px max(4vw,16px);flex-wrap:wrap}
+.strip h1{font-size:20px;letter-spacing:.2px;margin-right:auto}
+.strip h1 a{color:inherit;text-decoration:none}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap}
+.meter-bar{width:140px;height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.meter-bar i{display:block;height:100%;background:#e6f0ff;width:0;transition:width .4s}
+.sync{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
+.menu-btn{display:none;background:rgba(255,255,255,.16);border:0;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;color:#fff}
+@media(max-width:900px){.menu-btn{display:inline-block}.meter-bar{width:80px}}
+</style>
+<header class="strip"><div class="strip-in">
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">目錄</button>
+  <h1><a href="#home">讀懂停車系統程式</a></h1>
+  <div class="meter"><span id="meterTxt">0 / 0 段</span><span class="meter-bar"><i id="meterBar"></i></span></div>
+  <span class="sync" id="sync">讀取中…</span>
+</div></header>
+
+<style>
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.side{position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);overflow:auto;padding:20px 12px 40px 16px;border-right:1px solid var(--line)}
+.side a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.side a:hover{background:var(--pale)}
+.side a.on{background:var(--co);color:#fff}
+.side a.on .pc{color:#dfe6ff}
+.side .chap{font-size:12px;color:var(--muted);margin:18px 10px 6px;font-weight:600}
+.side .pc{font:12px "JetBrains Mono",monospace;color:var(--muted);flex:none}
+.side .fp{overflow-wrap:anywhere}
+main{padding:28px max(4vw,16px) 80px;min-height:80vh}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}
+nav.side{position:fixed;inset:0 auto 0 0;top:0;height:100vh;width:min(320px,86vw);background:var(--bg);z-index:40;transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.25)}
+nav.side.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30}}
+</style>
+<div class="wrap">
+<nav class="side" id="nav" aria-label="章節目錄"></nav>
+<div class="scrim" id="scrim" hidden></div>
+<main id="main"><p style="color:var(--muted)">正在載入課程內容…</p></main>
+</div>
+
+<style>
+/* 首頁 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center;margin-bottom:36px}
+.hero h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.hero p{color:var(--muted);margin:0 0 10px;max-width:60ch}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--co);color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600;min-height:44px;margin-top:8px}
+.map{background:var(--pale);border-radius:16px;padding:20px;display:grid;gap:12px}
+.map-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.node{display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px;line-height:1.35;box-shadow:0 2px 0 var(--line)}
+.node b{display:block;font:600 12px "JetBrains Mono",monospace;color:var(--co);overflow-wrap:anywhere}
+.node:hover{border-color:var(--co)}
+.node.big{background:#1240e0;color:#fff;border-color:#1240e0}.node.big b{color:#fff}
+.arrow{text-align:center;font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.map-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 36px;padding:0;list-style:none;counter-reset:s}
+.steps li{border-top:2px solid var(--ink);padding-top:10px;font-size:14px;color:var(--muted)}
+.steps li b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.chap-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.chap-card:hover{border-color:var(--co)}
+.chap-card small{color:var(--muted);display:block;font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--co)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.map-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+/* 檔案頁 */
+.fhead{margin-bottom:18px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}
+.fhead h2{font:600 clamp(24px,3.4vw,34px) "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.role{margin:10px 0 0;max-width:72ch;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 8px;padding:10px 0;border-block:1px solid var(--line);background:var(--bg);z-index:5}
+@media(min-width:901px){.tools{position:sticky;top:64px}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--bg);padding:8px 14px;border-radius:10px;cursor:pointer;font-size:14px;min-height:40px}
+.btn:hover{border-color:var(--co)}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.tools .cnt{margin-left:auto;font-size:13px;color:var(--muted)}
+.blk{margin:26px 0;scroll-margin-top:130px}
+.blk-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.blk-h h3{font-size:19px}
+.blk-h .no{font:600 13px "JetBrains Mono",monospace;color:var(--bg);background:var(--ink);padding:2px 8px;border-radius:6px}
+.blk-h .rng{font:12px "JetBrains Mono",monospace;color:var(--muted)}
+.blk.done .blk-h .no{background:var(--ok);color:#fff}
+pre.src{margin:0;background:var(--code);color:#d6dcf0;border-radius:12px 12px 0 0;padding:12px 0;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",monospace}
+.ln{display:flex;white-space:pre;padding-right:16px}
+.ln .n{flex:none;width:3.6em;text-align:right;padding-right:14px;color:#56607e;user-select:none}
+.ln.hide{display:none}
+.cm{color:#8792b0;font-style:italic}
+body.cm-dim .cm{opacity:.35}
+.kw{color:#8fb0ff}.st{color:#ffd27a}.nu{color:#ffa98f}.tg{color:#7fd6c2}.at{color:#c7a6ff}.pr{color:#7fd6c2}
+.g{cursor:help;border-bottom:1px dotted #7fd1ff}
+.g:hover{background:rgba(127,209,255,.15)}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(255,255,255,.4)}
+.exp{border:1px solid var(--line);border-top:0;padding:14px 18px;font-size:15.5px}
+.exp p{margin:0 0 10px}.exp p:last-child,.exp ul:last-child,.exp ol:last-child{margin-bottom:0}
+.exp ul,.exp ol{margin:0 0 10px;padding-left:1.4em}
+.exp li{margin:3px 0}
+.try{background:var(--pale);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14.5px}
+.try b{color:var(--co)}
+.mine{border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:12px 18px 14px;background:var(--note)}
+.mine label.t{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.mine textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:16px/1.5 Inter,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+.mine .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--ok)}
+.hint{font-size:12px;color:var(--muted)}
+.quiz{margin-top:40px;border-top:2px solid var(--ink);padding-top:16px}
+.quiz h3{font-size:22px;margin-bottom:6px}
+.q{margin:18px 0}
+.q p.qq{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 14px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--co)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.opt .why{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;flex-wrap:wrap}
+.pager a{border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--ink);flex:1 1 220px}
+.pager a small{display:block;color:var(--muted);font-size:12px}
+.pager a:hover{border-color:var(--co)}
+.pager .nx{text-align:right}
+</style>
+
+<style>
+/* 語法小卡、匯出視窗 */
+.pop{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 46px 14px 18px;z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.pop b{font:600 15px "JetBrains Mono",monospace;display:block;margin-bottom:4px}
+.pop code{background:rgba(127,127,127,.25);color:inherit}
+.pop .x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
+dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,8,20,.55)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{font-size:22px}
+.dlg textarea{width:100%;height:46vh;font:13px/1.5 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--code);color:#d6dcf0;white-space:pre;overflow:auto}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dlg .row .sp{margin-left:auto}
+.msg{font-size:13px;color:var(--ok)}
+.notes-file{margin:26px 0}
+.notes-file h3{font:600 18px "JetBrains Mono",monospace;margin-bottom:8px}
+.notes-file li{margin:8px 0}
+.notes-file li small{color:var(--muted)}
+.empty{color:var(--muted)}
+</style>
+
+<div class="pop" id="pop" hidden role="dialog" aria-live="polite"><button class="x" id="popX" aria-label="關閉">×</button><b id="popT"></b><div id="popD"></div></div>
+
+<dialog id="dlg"><div class="dlg">
+  <h3 id="dlgT">匯出我的註解版</h3>
+  <p class="hint" style="margin:0">你寫的註解會放在每一段程式的上面。確認程式本身沒有被改到之後，再整份貼回 VS Code 裡對應的檔案。沒寫註解的段落就照原樣。</p>
+  <label class="chk"><input type="checkbox" id="optStrip" checked> 拿掉原本的註解（只留我寫的）</label>
+  <textarea id="dlgOut" readonly spellcheck="false" aria-label="匯出內容"></textarea>
+  <div class="row"><button class="btn pri" id="dlgCopy">複製全部</button><button class="btn" id="dlgSave" hidden>下載檔案</button><span class="msg" id="dlgMsg"></span><button class="btn sp" id="dlgClose">關閉</button></div>
+</div></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let C = null, F = {}, view = "home";
+const LS = "tcp-learn-v1";
+let S = { notes: {}, done: {}, quiz: {} };
+let cmMode = "show";
+try { const v = JSON.parse(localStorage.getItem(LS)); if (v && v.notes) S = v; cmMode = localStorage.getItem(LS + "-cm") || "show"; } catch {}
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch {} };
+
+/* ---------- 內文標記：`code`、**粗體**、清單 ---------- */
+function inline(t) {
+  return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+function md(t) {
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`<${list.tag}>${list.items.map(i => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`); list = null; } };
+  for (const para of t.split(/\n\s*\n/)) {
+    for (const raw of para.split("\n")) {
+      const line = raw.replace(/\s+$/, "");
+      let m;
+      if ((m = line.match(/^- (.*)/))) { if (!list || list.tag !== "ul") { close(); list = { tag: "ul", items: [] }; } list.items.push(m[1]); }
+      else if ((m = line.match(/^\d+\. (.*)/))) { if (!list || list.tag !== "ol") { close(); list = { tag: "ol", items: [] }; } list.items.push(m[1]); }
+      else if (list && /^\s+\S/.test(line)) { list.items[list.items.length - 1] += " " + line.trim(); }
+      else { close(); if (line) out.push(`<p>${inline(line)}</p>`); }
+    }
+    close();
+  }
+  return out.join("");
+}
+
+/* ---------- 程式上色＋可點的語法字 ---------- */
+const KW = new Set("const let var function return if else for of while continue break try catch finally throw new async await typeof delete in null undefined true false this class".split(" "));
+function gl(lang, w) { const g = C.glossary[lang]; return g[w] ? w : g[":" + w] ? ":" + w : null; }
+function tok(lang, code, st) {
+  let h = "", m;
+  if (lang === "js") {
+    const re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`?)|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+|[\s\S])/g;
+    while ((m = re.exec(code))) {
+      if (m[1]) h += `<span class="st">${esc(m[1])}</span>`;
+      else if (m[2]) h += `<span class="nu">${m[2]}</span>`;
+      else if (m[3]) { const g = gl("js", m[3]); const cls = (KW.has(m[3]) ? "kw " : "") + (g ? "g" : ""); h += cls ? `<span class="${cls.trim()}"${g ? ` data-g="${esc(g)}" tabindex="0"` : ""}>${m[3]}</span>` : m[3]; }
+      else h += esc(m[4]);
+    }
+  } else if (lang === "css") {
+    const re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[0-9a-fA-F]{3,8}\b)|(\b\d*\.?\d+(?:px|vh|%|s|em|rem)?\b)|(@?-{0,2}[A-Za-z_][\w-]*)(\s*:(?!:)(?![a-z-]+\s*[{,(]))?|(\s+|[\s\S])/g;
+    while ((m = re.exec(code))) {
+      if (m[1]) h += `<span class="st">${esc(m[1])}</span>`;
+      else if (m[2]) h += `<span class="nu"><i class="sw" style="background:${m[2]}"></i>${m[2]}</span>`;
+      else if (m[3]) h += `<span class="nu">${m[3]}</span>`;
+      else if (m[4]) { const g = gl("css", m[4]); const cls = (m[5] ? "pr " : "") + (g ? "g" : ""); h += (cls ? `<span class="${cls.trim()}"${g ? ` data-g="${esc(g)}" tabindex="0"` : ""}>${esc(m[4])}</span>` : esc(m[4])) + esc(m[5] || ""); }
+      else h += esc(m[6]);
+    }
+  } else {
+    const re = /(<\/?!?)([A-Za-z][\w-]*)|("[^"]*"|'[^']*')|([A-Za-z_:][\w:-]*)|(>)|([^<>"'A-Za-z]+|[\s\S])/g;
+    while ((m = re.exec(code))) {
+      if (m[2]) { st.tag = true; const g = gl("html", m[2]); h += esc(m[1]) + `<span class="tg${g ? " g" : ""}"${g ? ` data-g="${esc(g)}" tabindex="0"` : ""}>${m[2]}</span>`; }
+      else if (m[3]) h += st.tag ? `<span class="st">${esc(m[3])}</span>` : esc(m[3]);
+      else if (m[4]) { if (st.tag) { const g = gl("html", m[4]); h += `<span class="at${g ? " g" : ""}"${g ? ` data-g="${esc(g)}" tabindex="0"` : ""}>${esc(m[4])}</span>`; } else h += esc(m[4]); }
+      else if (m[5]) { st.tag = false; h += "&gt;"; }
+      else h += esc(m[6]);
+    }
+  }
+  return h;
+}
+function codeHtml(f, b) {
+  const st = { tag: false }; let h = "";
+  for (let n = b.s; n <= b.e; n++) {
+    const [o, s, k] = f.lines[n - 1];
+    let code = o, cm = "";
+    if (k === 0) { code = ""; cm = o; } else if (k > 0) { code = o.slice(0, k); cm = o.slice(k); }
+    const hideCls = s === null ? " c0" : "";
+    const trail = cm ? `<span class="cm">${esc(cm)}</span>` : "";
+    h += `<div class="ln${hideCls}"><span class="n">${n}</span><span>${tok(f.lang, code, st)}${trail}</span></div>`;
+  }
+  return h;
+}
+function applyCm() {
+  document.body.classList.toggle("cm-dim", cmMode === "dim");
+  document.querySelectorAll(".ln.c0").forEach(el => el.classList.toggle("hide", cmMode === "hide"));
+  document.querySelectorAll(".ln .cm").forEach(el => { if (!el.parentElement.parentElement.classList.contains("c0")) el.hidden = cmMode === "hide"; });
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.cm === cmMode));
+}
+
+/* ---------- 進度 ---------- */
+const doneOf = id => Object.values(S.done[id] || {}).filter(Boolean).length;
+function meter() {
+  const tot = C.files.reduce((a, f) => a + f.blocks.length, 0);
+  const d = C.files.reduce((a, f) => a + doneOf(f.id), 0);
+  $("#meterTxt").textContent = `${d} / ${tot} 段讀懂`;
+  $("#meterBar").style.width = (tot ? d / tot * 100 : 0) + "%";
+}
+function nav() {
+  let h = `<a href="#home" class="${view === "home" ? "on" : ""}"><span>首頁・系統地圖</span></a><a href="#notes" class="${view === "notes" ? "on" : ""}"><span>我的註解總覽</span></a>`;
+  for (const ch of C.chapters) {
+    h += `<div class="chap">第 ${ch.n} 章　${esc(ch.title)}</div>`;
+    for (const f of C.files.filter(f => f.ch === ch.n)) h += `<a href="#f-${f.id}" class="${view === f.id ? "on" : ""}"><span class="fp">${esc(f.path)}</span><span class="pc">${doneOf(f.id)}/${f.blocks.length}</span></a>`;
+  }
+  $("#nav").innerHTML = h; meter();
+}
+
+/* ---------- 首頁 ---------- */
+function home() {
+  const node = (id, name, d, big) => `<a class="node${big ? " big" : ""}" href="#f-${id}"><b>${esc(name)}</b>${esc(d)}</a>`;
+  let chaps = "";
+  for (const ch of C.chapters) {
+    const fs = C.files.filter(f => f.ch === ch.n), tot = fs.reduce((a, f) => a + f.blocks.length, 0), d = fs.reduce((a, f) => a + doneOf(f.id), 0);
+    chaps += `<a class="chap-card" href="#f-${fs[0].id}"><b>第 ${ch.n} 章　${esc(ch.title)}</b><small>${esc(ch.sub)}</small><div class="bar"><i style="width:${tot ? d / tot * 100 : 0}%"></i></div><small style="margin-top:6px">${d} / ${tot} 段</small></a>`;
+  }
+  $("#main").innerHTML = `
+  <section class="hero">
+    <div>
+      <h2>一段一段讀懂整個專案，再用自己的話寫成註解</h2>
+      <p>部署 DEMO 版的 17 個檔案、約 3,300 行程式，切成 170 段。每段都有白話講解、可以點的語法說明，還有一格讓你寫自己的註解。</p>
+      <p>全部寫完後，按「匯出我的註解版」，就能得到換成你的註解的完整檔案，貼回 VS Code 給教授看。</p>
+      <a class="go" href="#f-index">從第 1 章開始 →</a>
+    </div>
+    <div class="map" aria-label="系統地圖">
+      <div class="lbl">瀏覽器裡的四個頁面（點方塊直接讀那個檔案）</div>
+      <div class="map-row">${node("applyjs", "applyPage", "申請：五步驟")}${node("lookupjs", "lookupPage", "查詢與刪除")}${node("adminjs", "adminPage", "管理員審核")}${node("ruleshtml", "rulesPage", "停車規則 PDF")}</div>
+      <div class="map-two">${node("main", "main.js＋navbar", "每頁共用：導航欄、深色模式")}${node("datajs", "data.js", "api() 呼叫伺服器")}</div>
+      <div class="arrow">↓ fetch("/api/…") 送出 JSON　　↑ 回傳 JSON</div>
+      ${node("server", "server.js（Node.js）", "檢查資料、登入、白名單、讀寫資料檔", true)}
+      <div class="map-two">${node("server", "data/applications.json", "所有申請資料（不公開）")}${node("server", ".env", "管理員帳密（不上傳）")}</div>
+    </div>
+  </section>
+  <ol class="steps">
+    <li><b>讀程式</b>深色框是原始程式。藍色虛線底的字可以點，會跳出語法說明。</li>
+    <li><b>看講解</b>每段下面有白話說明，有些還有「動手試」，照著在 F12 或瀏覽器試一次。</li>
+    <li><b>寫你的註解</b>黃色格子用自己的話寫這段在做什麼，打勾「我讀懂了」。會自動儲存。</li>
+    <li><b>匯出</b>每個檔案頁上方按「匯出我的註解版」，複製後貼回 VS Code。</li>
+  </ol>
+  <h2 style="font-size:24px;margin-bottom:14px">建議讀的順序</h2>
+  <div class="chaps">${chaps}</div>`;
+}
+
+/* ---------- 檔案頁 ---------- */
+function filePage(f) {
+  const i = C.files.indexOf(f), prev = C.files[i - 1], next = C.files[i + 1];
+  const ch = C.chapters.find(c => c.n === f.ch);
+  const notes = S.notes[f.id] || {}, done = S.done[f.id] || {};
+  let h = `<div class="fhead"><div class="crumb">第 ${ch.n} 章　${esc(ch.title)}</div><h2>${esc(f.path)}</h2><p class="role">${esc(f.role)}</p></div>
+  <div class="tools"><span class="seg" role="group" aria-label="原本的註解"><button data-cm="show">註解：顯示</button><button data-cm="dim">淡化</button><button data-cm="hide">隱藏</button></span>
+  <button class="btn pri" id="exportBtn">匯出我的註解版</button><span class="cnt" id="fcnt"></span></div>`;
+  f.blocks.forEach((b, bi) => {
+    h += `<section class="blk${done[bi] ? " done" : ""}" id="b${bi + 1}" data-b="${bi}">
+      <div class="blk-h"><span class="no">${bi + 1}</span><h3>${esc(b.t)}</h3><span class="rng">第 ${b.s}–${b.e} 行</span></div>
+      <pre class="src">${codeHtml(f, b)}</pre>
+      <div class="exp">${md(b.x)}${b.try ? `<div class="try"><b>動手試　</b>${inline(b.try)}</div>` : ""}</div>
+      <div class="mine"><label class="t" for="n${bi}">我的註解（用自己的話寫這段在做什麼）</label>
+        <textarea id="n${bi}" data-b="${bi}" placeholder="例如：這段在…，因為…">${esc(notes[bi] || "")}</textarea>
+        <div class="row"><label class="chk"><input type="checkbox" data-b="${bi}" ${done[bi] ? "checked" : ""}> 我讀懂了</label><span class="hint">自動儲存</span></div></div>
+    </section>`;
+  });
+  if (f.quiz.length) {
+    h += `<section class="quiz"><h3>小測驗</h3><p class="hint">選了之後會顯示每個選項的說明。</p>`;
+    f.quiz.forEach((q, qi) => { h += `<div class="q" data-q="${qi}"><p class="qq">${qi + 1}. ${inline(q.q)}</p>${quizOpts(f, qi)}</div>`; });
+    h += `</section>`;
+  }
+  h += `<div class="pager">${prev ? `<a href="#f-${prev.id}"><small>← 上一個檔案</small>${esc(prev.path)}</a>` : "<span></span>"}${next ? `<a class="nx" href="#f-${next.id}"><small>下一個檔案 →</small>${esc(next.path)}</a>` : `<a class="nx" href="#notes"><small>全部讀完了</small>看我的註解總覽</a>`}</div>`;
+  $("#main").innerHTML = h;
+  applyCm(); fcount(f);
+}
+function quizOpts(f, qi) {
+  const q = f.quiz[qi], pick = (S.quiz[f.id] || {})[qi];
+  return q.o.map((o, oi) => {
+    const shown = pick !== undefined, cls = shown ? (o[1] ? " right" : oi === pick ? " wrong" : "") : "";
+    return `<button class="opt${cls}" data-o="${oi}">${shown ? (o[1] ? "✓ " : oi === pick ? "✗ " : "") : ""}${inline(o[0])}${shown ? `<span class="why">${inline(o[2])}</span>` : ""}</button>`;
+  }).join("");
+}
+function fcount(f) {
+  const n = Object.values(S.notes[f.id] || {}).filter(v => v && v.trim()).length;
+  const el = $("#fcnt"); if (el) el.textContent = `已寫 ${n} / ${f.blocks.length} 段註解・讀懂 ${doneOf(f.id)} 段`;
+}
+
+/* ---------- 註解總覽 ---------- */
+function notesPage() {
+  let h = `<div class="fhead"><h2 style="font-family:'Space Grotesk','Noto Sans TC'">我的註解總覽</h2><p class="role">你在每一段寫下的註解都在這裡，方便從頭複習，或整理成給教授看的說明。</p></div>
+  <div class="tools"><button class="btn pri" id="copyAll">複製全部註解</button><span class="cnt" id="allcnt"></span></div>`;
+  let any = 0;
+  for (const f of C.files) {
+    const ns = S.notes[f.id] || {};
+    const items = f.blocks.map((b, bi) => (ns[bi] || "").trim() ? `<li><a href="#f-${f.id}" data-jump="${bi + 1}">${bi + 1}. ${esc(b.t)}</a> <small>第 ${b.s}–${b.e} 行</small><div>${esc(ns[bi]).replace(/\n/g, "<br>")}</div></li>` : "").join("");
+    if (items) { any++; h += `<div class="notes-file"><h3>${esc(f.path)}</h3><ol style="list-style:none;padding:0">${items}</ol></div>`; }
+  }
+  if (!any) h += `<p class="empty">還沒有寫任何註解。到任何一個檔案頁，在黃色格子裡寫下第一段吧。</p>`;
+  $("#main").innerHTML = h;
+}
+function allNotesText() {
+  let t = "";
+  for (const f of C.files) {
+    const ns = S.notes[f.id] || {}; let part = "";
+    f.blocks.forEach((b, bi) => { const v = (ns[bi] || "").trim(); if (v) part += `\n【${bi + 1}. ${b.t}】第 ${b.s}–${b.e} 行\n${v}\n`; });
+    if (part) t += `\n==== ${f.path} ====\n${part}`;
+  }
+  return t.trim();
+}
+
+/* ---------- 匯出：把我的註解放進程式 ---------- */
+function commentLines(lang, note, ind) {
+  const ls = note.split(/\r?\n/).map(l => l.trimEnd());
+  if (lang === "js") return ls.map(l => l ? `${ind}// ${l}` : `${ind}//`);
+  if (lang === "css") { const safe = ls.map(l => l.replace(/\*\//g, "* /")); return safe.length === 1 ? [`${ind}/* ${safe[0]} */`] : [`${ind}/*`, ...safe.map(l => `${ind}   ${l}`), `${ind}*/`]; }
+  const safe = ls.map(l => l.replace(/-->/g, "-- >")); return safe.length === 1 ? [`${ind}<!-- ${safe[0]} -->`] : [`${ind}<!--`, ...safe.map(l => `${ind}    ${l}`), `${ind}-->`];
+}
+function exportText(f, strip) {
+  const ns = S.notes[f.id] || {}, out = [];
+  f.blocks.forEach((b, bi) => {
+    const note = (ns[bi] || "").trim(); let put = !note;
+    for (let n = b.s; n <= b.e; n++) {
+      const [o, s] = f.lines[n - 1], line = strip ? s : o;
+      if (line === null) continue;
+      if (!put && line.trim()) { out.push(...commentLines(f.lang, note, line.match(/^\s*/)[0])); put = true; }
+      out.push(line);
+    }
+    if (!put) out.push(...commentLines(f.lang, note, ""));
+  });
+  const res = []; let blank = 0;
+  for (const l of out) { blank = l.trim() ? 0 : blank + 1; if (!strip || blank <= 2) res.push(l); }
+  return res.join("\n") + "\n";
+}
+let curFile = null;
+function openExport(f) {
+  curFile = f; $("#dlgT").textContent = "匯出我的註解版：" + f.path; $("#dlgMsg").textContent = "";
+  $("#dlgOut").value = exportText(f, $("#optStrip").checked);
+  $("#dlgSave").hidden = !dl;
+  $("#dlg").showModal();
+}
+
+/* ---------- 雲端儲存（db），失敗時只存在這個瀏覽器 ---------- */
+let db = null, dl = null, canWrite = true;
+const timers = {}, busy = {}, again = {};
+function setSync(s) { $("#sync").textContent = { ok: "已存到雲端", saving: "儲存中…", local: "只存在這個瀏覽器", ro: "唯讀（無法寫入）", load: "讀取雲端中…" }[s] || s; }
+function changed(fid) {
+  saveLocal();
+  if (!db || !canWrite) { setSync(db ? "ro" : "local"); return; }
+  setSync("saving"); clearTimeout(timers[fid]); timers[fid] = setTimeout(() => flush(fid), 900);
+}
+async function flush(fid) {
+  if (busy[fid]) { again[fid] = true; return; }
+  busy[fid] = true;
+  try { await db.doc("notes/" + fid).set({ n: S.notes[fid] || {}, d: S.done[fid] || {}, q: S.quiz[fid] || {}, at: Date.now() }); setSync("ok"); }
+  catch (e) { if (e && (e.code === "invalid_argument" || e.code === "not_granted")) { canWrite = false; setSync("ro"); } else setSync("local"); }
+  busy[fid] = false;
+  if (again[fid]) { again[fid] = false; flush(fid); }
+}
+function mergeRemote(snap) {
+  for (const d of snap.docs) {
+    const v = d.data() || {}, fid = d.id, act = document.activeElement;
+    const keep = act && act.tagName === "TEXTAREA" && view === fid ? act.dataset.b : null;
+    const local = S.notes[fid] || {};
+    S.notes[fid] = { ...(v.n || {}) }; if (keep !== null && local[keep] !== undefined) S.notes[fid][keep] = local[keep];
+    S.done[fid] = { ...(v.d || {}) }; S.quiz[fid] = { ...(v.q || {}) };
+    if (view === fid) {
+      document.querySelectorAll("textarea[data-b]").forEach(t => { if (t !== act) t.value = S.notes[fid][t.dataset.b] || ""; });
+      document.querySelectorAll("input[type=checkbox][data-b]").forEach(c => { c.checked = !!S.done[fid][c.dataset.b]; c.closest(".blk").classList.toggle("done", c.checked); });
+      document.querySelectorAll(".q").forEach(q => { q.innerHTML = q.querySelector(".qq").outerHTML + quizOpts(F[fid], +q.dataset.q); });
+      fcount(F[fid]);
+    }
+  }
+  saveLocal(); nav(); if (view === "home") home(); if (view === "notes") notesPage();
+}
+function startCloud() {
+  if (!window.claude || !window.claude.use) { setSync("local"); return; }
+  setSync("load");
+  const timer = setTimeout(() => setSync("local"), 10000);
+  window.claude.use("downloads").then(d => { dl = d; }).catch(() => {});
+  window.claude.use("db").then(d => {
+    db = d;
+    if (!db) { clearTimeout(timer); setSync("local"); return; }
+    db.collection("notes").onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("ok"); }
+      mergeRemote(snap);
+    }, () => { clearTimeout(timer); setSync("local"); });
+  }).catch(() => { clearTimeout(timer); setSync("local"); });
+}
+
+/* ---------- 路由 ---------- */
+function route() {
+  if (!C) return;
+  const h = location.hash.slice(1);
+  closeNav(); $("#pop").hidden = true;
+  if (h.startsWith("f-") && F[h.slice(2)]) { view = h.slice(2); filePage(F[view]); }
+  else if (h === "notes") { view = "notes"; notesPage(); }
+  else { view = "home"; home(); }
+  nav(); window.scrollTo(0, 0);
+}
+
+/* ---------- 事件 ---------- */
+const openNav = () => { $("#nav").classList.add("open"); $("#scrim").hidden = false; $("#menuBtn").setAttribute("aria-expanded", "true"); };
+const closeNav = () => { $("#nav").classList.remove("open"); $("#scrim").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); };
+$("#menuBtn").addEventListener("click", () => $("#nav").classList.contains("open") ? closeNav() : openNav());
+$("#scrim").addEventListener("click", closeNav);
+window.addEventListener("hashchange", route);
+
+function showGloss(el) {
+  const f = F[view], lang = f ? f.lang : "js", key = el.dataset.g;
+  $("#popT").textContent = key.replace(/^:/, ":");
+  $("#popD").innerHTML = inline(C.glossary[lang][key] || "");
+  $("#pop").hidden = false;
+}
+$("#popX").addEventListener("click", () => { $("#pop").hidden = true; });
+
+const main = $("#main");
+main.addEventListener("click", e => {
+  const g = e.target.closest(".g"); if (g) { showGloss(g); return; }
+  const seg = e.target.closest(".seg button");
+  if (seg) { cmMode = seg.dataset.cm; try { localStorage.setItem(LS + "-cm", cmMode); } catch {} applyCm(); return; }
+  if (e.target.closest("#exportBtn")) { openExport(F[view]); return; }
+  const opt = e.target.closest(".opt");
+  if (opt) { const q = opt.closest(".q"), qi = +q.dataset.q; (S.quiz[view] ||= {})[qi] = +opt.dataset.o; q.innerHTML = q.querySelector(".qq").outerHTML + quizOpts(F[view], qi); changed(view); return; }
+  if (e.target.closest("#copyAll")) { copy(allNotesText(), $("#allcnt")); return; }
+  const jump = e.target.closest("[data-jump]");
+  if (jump) { e.preventDefault(); const id = jump.getAttribute("href").slice(1), b = jump.dataset.jump; location.hash = id; setTimeout(() => { const el = document.getElementById("b" + b); if (el) el.scrollIntoView(); }, 60); }
+});
+main.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("g")) { e.preventDefault(); showGloss(e.target); } });
+main.addEventListener("input", e => {
+  if (e.target.tagName === "TEXTAREA" && e.target.dataset.b !== undefined) { (S.notes[view] ||= {})[e.target.dataset.b] = e.target.value; fcount(F[view]); changed(view); }
+});
+main.addEventListener("change", e => {
+  if (e.target.type === "checkbox" && e.target.dataset.b !== undefined) {
+    (S.done[view] ||= {})[e.target.dataset.b] = e.target.checked;
+    e.target.closest(".blk").classList.toggle("done", e.target.checked);
+    fcount(F[view]); nav(); changed(view);
+  }
+});
+async function copy(text, msgEl) {
+  try { await navigator.clipboard.writeText(text); msgEl.textContent = "已複製"; }
+  catch { const t = $("#dlgOut"); if (t && $("#dlg").open) { t.select(); msgEl.textContent = "請按 Ctrl+C 複製"; } else msgEl.textContent = "無法自動複製，請手動選取"; }
+}
+$("#optStrip").addEventListener("change", () => { if (curFile) $("#dlgOut").value = exportText(curFile, $("#optStrip").checked); });
+$("#dlgCopy").addEventListener("click", () => copy($("#dlgOut").value, $("#dlgMsg")));
+$("#dlgClose").addEventListener("click", () => $("#dlg").close());
+$("#dlgSave").addEventListener("click", async () => {
+  try { await dl.save({ filename: curFile.path.split("/").pop(), data: $("#dlgOut").value }); $("#dlgMsg").textContent = "已下載"; }
+  catch { $("#dlgMsg").textContent = "沒有下載，可以改用「複製全部」"; }
+});
+
+/* ---------- 載入課程 ---------- */
+fetch("course.json").then(r => r.json()).then(c => {
+  C = c; for (const f of C.files) F[f.id] = f;
+  route(); startCloud();
+}).catch(() => { $("#main").innerHTML = '<p class="empty">課程內容載入失敗，請重新整理。</p>'; });
+}
+</script>
+</body>
+</html>
