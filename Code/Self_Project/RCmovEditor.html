@@ -143,8 +143,8 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <span class="sp"></span>
  <span id="saveSt" class="hidem" style="color:var(--mu);font-size:11.5px"></span>
  <button id="bNew" title="開新專案">🆕 <span class="hidem">新專案</span></button>
- <label><button onclick="this.nextElementSibling.click()">📂 <span class="hidem">開啟專案</span></button><input type="file" id="fProj" accept=".json,application/json" hidden></label>
- <button id="bSave" title="下載 .json 專案檔（備份/換電腦用）">💾 <span class="hidem">下載專案檔</span></button>
+ <label><button onclick="this.nextElementSibling.click()">📂 <span class="hidem">開啟專案</span></button><input type="file" id="fProj" accept=".zip,.json,application/json,application/zip" hidden></label>
+ <button id="bSave" title="下載專案包 .zip（專案檔＋所有素材，換電腦直接打開就能繼續剪）；按住 Shift 點擊只下載 .json">💾 <span class="hidem">下載專案</span></button>
  <button id="bCmp" title="在維持畫質的情況下縮小影片檔案">🗜 <span class="hidem">壓縮影片</span></button>
  <button id="bShot" title="匯出目前畫面為 PNG（可當封面）">🖼 <span class="hidem">截圖</span></button>
  <button id="bHelp">❓ <span class="hidem">教學</span></button><a href="https://youtu.be/89kXXsll-6E" target="_blank" rel="noopener" title="YouTube 教學影片" style="color:inherit;text-decoration:none"><button>🎬 <span class="hidem">教學影片</span></button></a>
@@ -154,7 +154,7 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <section id="left">
   <div class="tabs" id="ltabs"><div class="tab act" data-tab="media">素材</div><div class="tab" data-tab="text">文字</div><div class="tab" data-tab="sub">字幕</div><div class="tab" data-tab="fx">特效</div><div class="tab" data-tab="trans">轉場</div><div class="tab" data-tab="wm">浮水印</div></div>
   <div class="pane act" id="p-media">
-   <label class="drop">📥 點這裡匯入影片 / 圖片 / 音樂<br><small>也可以直接把檔案或 .json 專案檔拖進視窗</small><input type="file" id="fMedia" multiple accept="video/*,image/*,audio/*,.json" hidden></label>
+   <label class="drop">📥 點這裡匯入影片 / 圖片 / 音樂<br><small>也可以直接把檔案或 .json 專案檔拖進視窗</small><input type="file" id="fMedia" multiple accept="video/*,image/*,audio/*,.json,.zip" hidden></label>
    <div class="grid2"><button id="addColor">■ 純色背景</button><button id="addGrad">◩ 漸層背景</button></div>
    <h4>我的素材（按 ＋ 加到播放頭位置，電腦可直接拖到軌道）</h4>
    <div id="lib"></div>
@@ -269,7 +269,7 @@ kbd{background:var(--p3);border:1px solid var(--bd);border-radius:4px;padding:0 
  <p><b>時間軸小技巧</b>：拖曳片段到時間軸左右邊緣，時間軸會自動捲動。在軌道的<b>空白處按右鍵</b>→「刪除這段空白」，右邊的片段會自動往前補齊；在片段上按右鍵有分割、複製、倒轉、刪除並補齊等快捷功能（手機長按）。</p>
  <p><b>倒轉播放</b>：選取影片或音訊片段 → 按時間軸上的「⏪ 倒轉」（或 <kbd>R</kbd>），會產生一支倒放版素材並自動替換；再按一次就還原。可以多選一起倒轉。</p>
  <p><b>多選片段</b>：按住 <kbd>Ctrl</kbd> 或 <kbd>Shift</kbd> 點片段可加選/取消；在時間軸空白處拖曳可以框選；<kbd>Ctrl+A</kbd> 全選、<kbd>Esc</kbd> 取消。手機請按時間軸上的「☑ 多選」。選好後可以一起移動、一起拉長縮短、一起改設定（右側會顯示「批次編輯」）。</p>
- <p><b>7. 儲存</b>：每次修改都會<b>自動存在這個瀏覽器</b>（包含素材），下次打開會問你要不要繼續。換電腦時用「下載專案檔」存成 .json，在新電腦「開啟專案」（或把 .json 拖進視窗），再依提示選取素材即可接回。</p>
+ <p><b>7. 儲存</b>：每次修改都會<b>自動存在這個瀏覽器</b>（包含素材），下次打開會問你要不要繼續。換電腦或備份時按「💾 下載專案」，會下載一個 <b>.zip 專案包（專案檔＋所有素材）</b>；在新電腦按「開啟專案」直接選這個 .zip（不用解壓縮）就能繼續剪。只想要小小的 .json 可以按住 <kbd>Shift</kbd> 再點。</p>
  <p><b>8. 手機/平板</b>：用 Chrome 或 Safari 開這個檔案即可；上方「素材 / 屬性」按鈕切換面板。</p>
  <div class="btnrow" style="justify-content:flex-end"><button class="pri" onclick="this.closest('.modal').classList.add('hide')">開始剪輯！</button></div>
 </div></div>
@@ -436,7 +436,7 @@ async function importOne(f,targetId){
  else IDB.put('media',m.id,{id:m.id,name:m.name,type:m.type,size:f.size,file:f}).then(autosave).catch(idbWarn);
  if(ex){for(const c of S.clips)if(c.mediaId===m.id&&EL[c.id]){EL[c.id].remove();delete EL[c.id]}toast('已重新連結：'+f.name)}
  return m}
-async function importFiles(files){const js=files.filter(f=>/\.json$/i.test(f.name));files=files.filter(f=>!/\.json$/i.test(f.name));if(js.length)await openProjectFile(js[0]);if(!files.length){if(document.querySelector('#relinkModal:not(.hide)'))showRelink();return}toast('匯入中…');let n=0,bad=0;for(const f of files){const m=await importOne(f);if(m){m.status==='error'?bad++:n++}}await regenReversed();renderLibrary();renderTimeline();requestDraw();if(!$('#relinkModal').classList.contains('hide'))showRelink();if(bad)toast(`✅ 成功 ${n} 個，❌ 失敗 ${bad} 個（紅框的素材，滑鼠移上去看原因）`,7000);else if(n)toast(`✅ 已匯入 ${n} 個素材，按 ＋ 加到時間軸`)}
+async function importFiles(files){const js=files.filter(f=>/\.(json|zip)$/i.test(f.name));files=files.filter(f=>!/\.(json|zip)$/i.test(f.name));if(js.length)await openProjectFile(js[0]);if(!files.length){if(document.querySelector('#relinkModal:not(.hide)'))showRelink();return}toast('匯入中…');let n=0,bad=0;for(const f of files){const m=await importOne(f);if(m){m.status==='error'?bad++:n++}}await regenReversed();renderLibrary();renderTimeline();requestDraw();if(!$('#relinkModal').classList.contains('hide'))showRelink();if(bad)toast(`✅ 成功 ${n} 個，❌ 失敗 ${bad} 個（紅框的素材，滑鼠移上去看原因）`,7000);else if(n)toast(`✅ 已匯入 ${n} 個素材，按 ＋ 加到時間軸`)}
 
 /* ========== 媒體元素 & 音訊 ========== */
 const EL={};let AC=null,RECD=null;
@@ -991,22 +991,73 @@ $('#subList').addEventListener('change',()=>{commit();renderTimeline()});
 /* ========== 儲存 / 開啟 / 截圖 ========== */
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function projData(){return{app:'RCmovEditor',v:2,name:S.name,w:S.w,h:S.h,tracks:S.tracks,clips:S.clips,cover:S.cover||null,savedAt:Date.now(),media:Object.values(S.media).map(m=>({id:m.id,name:m.name,type:m.type,size:m.size||null,duration:isFinite(m.duration)?m.duration:null,w:m.w,h:m.h,revKey:m.revKey||null,revOf:m.revOf||null,isCover:!!m.isCover}))}}
-$('#bSave').onclick=()=>{download(new Blob([JSON.stringify(projData())],{type:'application/json'}),S.name+'.rcmov.json');toast('已下載 .json 專案檔。平常會自動存在瀏覽器，這個檔案是備份/換電腦用',5000)};
-async function openProjectFile(f){try{const o=JSON.parse(await f.text());await loadProject(o)}catch(err){toast('開啟失敗：'+err.message,5000)}}
+$('#bSave').onclick=e=>{if(e.shiftKey){download(new Blob([JSON.stringify(projData())],{type:'application/json'}),S.name+'.rcmov.json');toast('已下載 .json 專案檔（不含素材）',4000);return}saveProjectZip()};
+/* ---- 專案包 .zip：project.rcmov.json + media/所有素材 ----
+ ZIP 格式其實很簡單：每個檔案前面放一段「本地標頭」(檔名、大小、CRC 檢查碼)，最後放一份「中央目錄」(全部檔案的清單)。
+ 影片本身已經壓縮過，所以用「儲存（不再壓縮）」模式，打包很快，也不會傷畫質。 */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+async function crc32Blob(b,onBytes){let c=0xFFFFFFFF;const rd=b.stream().getReader();for(;;){const{done,value}=await rd.read();if(done)break;for(let i=0;i<value.length;i++)c=CRCT[(c^value[i])&255]^(c>>>8);if(onBytes)await onBytes(value.length)}return(c^0xFFFFFFFF)>>>0}
+const enc8=new TextEncoder();
+function dosTime(d){return{t:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),d:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()}}
+async function buildZip(entries,prog){const parts=[],cd=[];let off=0;const now=dosTime(new Date());const total=entries.reduce((a,e)=>a+e.blob.size,0);let done=0;
+ for(const e of entries){if(BUSY.cancel)throw new Error('CANCEL');const name=enc8.encode(e.name),size=e.blob.size;
+  const crc=await crc32Blob(e.blob,async n=>{done+=n;if(prog&&(done%(8<<20))<n){prog(done/Math.max(1,total),`打包中… ${mb(done)} / ${mb(total)}`);await yieldUI()}});
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,now.t,true);h.setUint16(12,now.d,true);
+  h.setUint32(14,crc,true);h.setUint32(18,size,true);h.setUint32(22,size,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,name,e.blob);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,now.t,true);c.setUint16(14,now.d,true);
+  c.setUint32(16,crc,true);c.setUint32(20,size,true);c.setUint32(24,size,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);cd.push(c.buffer,name);
+  off+=30+name.length+size}
+ const cdSize=cd.reduce((a,x)=>a+(x.byteLength||x.length),0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,entries.length,true);z.setUint16(10,entries.length,true);z.setUint32(12,cdSize,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cd,z.buffer],{type:'application/zip'})}
+const safeName=n=>String(n).replace(/[\\/:*?"<>|]/g,'_');
+async function mediaBlob(m){if(m.file)return m.file;if(m.url){try{return await(await fetch(m.url)).blob()}catch(e){}}return null}
+async function saveProjectZip(){const pd=projData(),used=Object.values(S.media),entries=[],files={},seen=new Set(),miss=[];
+ busy(true,'📦 下載專案（專案檔＋所有素材）');
+ try{for(const m of used){const b=await mediaBlob(m);if(!b){miss.push(m.name);continue}
+   let nm=safeName(m.name),i=2;while(seen.has(nm.toLowerCase())){nm=safeName(m.name).replace(/(\.[^.]+)?$/,`(${i++})$1`)}seen.add(nm.toLowerCase());
+   files[m.id]='media/'+nm;entries.push({name:'media/'+nm,blob:b})}
+  pd.files=files;const total=entries.reduce((a,e)=>a+e.blob.size,0);
+  if(total>3.9*1024**3){busy(false);toast('素材超過 4GB，改成分開下載：專案檔和每個素材各一個檔案',7000);download(new Blob([JSON.stringify(pd)],{type:'application/json'}),S.name+'.rcmov.json');for(const e of entries){await new Promise(r=>setTimeout(r,400));download(e.blob,e.name.slice(6))}return}
+  const readme=`RCmovEditor 專案包：${S.name}\n\n• project.rcmov.json：剪輯步驟（時間軸、文字、特效…）\n• media 資料夾：這個專案用到的所有素材（共 ${entries.length} 個）\n\n怎麼繼續編輯：打開 RCmovEditor → 右上「開啟專案」→ 直接選這個 .zip（不用解壓縮），素材會自動接回。\n${miss.length?`\n⚠ 下列素材打包時不在瀏覽器裡，沒有包含進來：\n${miss.join('\n')}\n`:''}`;
+  entries.unshift({name:'project.rcmov.json',blob:new Blob([JSON.stringify(pd)],{type:'application/json'})},{name:'讀我.txt',blob:new Blob(['﻿'+readme],{type:'text/plain'})});
+  const zip=await buildZip(entries,busyProg);busyProg(1,'完成');download(zip,safeName(S.name)+'.rcmov.zip');
+  toast(`📦 已下載專案包（${mb(zip.size)}，含 ${entries.length-2} 個素材）。換電腦時直接「開啟專案」選這個 .zip 就好${miss.length?`；⚠ ${miss.length} 個素材不在瀏覽器中，沒包進去`:''}`,7000)}
+ catch(e){if(e.message!=='CANCEL'){console.error(e);toast('打包失敗：'+e.message,6000)}else toast('已取消')}finally{busy(false)}}
+// 讀 .zip 專案包（支援我們自己的「儲存」格式，也支援一般壓縮軟體的 deflate 格式）
+async function readZip(file){const tail=new DataView(await file.slice(Math.max(0,file.size-66000)).arrayBuffer());let e=-1;
+ for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('不是有效的 .zip 檔');
+ const n=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+ const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),dec=new TextDecoder(),out={};let p=0;
+ for(let i=0;i<n;i++){const method=cd.getUint16(p+10,true),csize=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lho=cd.getUint32(p+42,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));p+=46+nl+xl+cl;if(name.endsWith('/'))continue;
+  const lh=new DataView(await file.slice(lho,lho+30).arrayBuffer()),start=lho+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  out[name]={method,get:async()=>{const raw=file.slice(start,start+csize);if(method===0)return raw;if(method===8&&'DecompressionStream' in window)return await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();throw new Error('不支援這種 zip 壓縮方式：'+name)}}}
+ return out}
+const EXTTYPE={mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska',m4v:'video/mp4',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg'};
+async function openProjectFile(f){try{
+ if(/\.zip$/i.test(f.name)){busy(true,'📦 讀取專案包…');let o,files={};
+  try{const z=await readZip(f);const pj=Object.keys(z).find(k=>/(^|\/)project\.rcmov\.json$/i.test(k))||Object.keys(z).find(k=>/\.json$/i.test(k));if(!pj)throw new Error('這個 .zip 裡面沒有專案檔');
+   o=JSON.parse(await(await z[pj].get()).text());const base=pj.includes('/')?pj.slice(0,pj.lastIndexOf('/')+1):'';const map=o.files||{};let i=0;
+   for(const mm of o.media||[]){const path=map[mm.id]?base+map[mm.id]:Object.keys(z).find(k=>k.split('/').pop()===mm.name);if(!path||!z[path])continue;busyProg(i++/Math.max(1,o.media.length),'解開素材：'+mm.name);
+    const b=await z[path].get(),ext=(mm.name.split('.').pop()||'').toLowerCase();files[mm.id]=new File([b],mm.name,{type:EXTTYPE[ext]||b.type||''})}}finally{busy(false)}
+  await loadProject(o,files);return}
+ const o=JSON.parse(await f.text());await loadProject(o)}catch(err){console.error(err);toast('開啟失敗：'+err.message,5000)}}
 $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await openProjectFile(f)};
-async function loadProject(o){if(!o||!['RCmovEditor','CutStudio'].includes(o.app)||!Array.isArray(o.clips))throw new Error('這不是 RCmovEditor 的專案檔');
+async function loadProject(o,zfiles){zfiles=zfiles||{};if(!o||!['RCmovEditor','CutStudio'].includes(o.app)||!Array.isArray(o.clips))throw new Error('這不是 RCmovEditor 的專案檔');
  if(S.playing)togglePlay();for(const id in EL){EL[id].remove();delete EL[id]}for(const k in BGC)delete BGC[k];
  const old=S.media;S.media={};let stored=[];try{stored=await IDB.all('media')}catch(e){}
  for(const mm of o.media||[]){const sameSize=x=>!mm.size||!x.size||x.size===mm.size;
   const ex=Object.values(old).find(x=>x.url&&x.status==='ok'&&x.name===mm.name&&sameSize(x));if(ex){S.media[mm.id]={...ex,id:mm.id};continue}
   const m={...mm,url:null,status:'missing',err:'',duration:mm.duration??Infinity};S.media[mm.id]=m;
+  if(zfiles[mm.id]){const zf=zfiles[mm.id];m.file=zf;m.url=URL.createObjectURL(zf);m.size=zf.size;m.status='loading';IDB.put('media',mm.id,{id:mm.id,name:mm.name,type:mm.type,size:zf.size,file:zf}).catch(()=>{});continue}
   const rec=stored.find(r=>r.id===mm.id)||stored.find(r=>r.name===mm.name&&sameSize(r));
   if(rec&&rec.file){m.file=rec.file;m.url=URL.createObjectURL(rec.file);m.size=rec.file.size;m.status='loading';if(rec.id!==mm.id)IDB.put('media',mm.id,{...rec,id:mm.id}).catch(()=>{})}}
  S.name=o.name||'未命名影片';$('#pname').value=S.name;S.tracks=o.tracks;S.clips=o.clips;S.cover=o.cover||null;S.sel=null;S.time=0;
  setRatio(o.w||1920,o.h||1080,true);HIST.length=0;REDO.length=0;lastSnap='';commit();renderAll();
  await Promise.all(Object.values(S.media).filter(m=>m.status==='loading').map(m=>probe(m)));renderAll();
  await regenReversed();setTimeout(()=>regenCover(),500);
- if(Object.values(S.media).some(m=>!m.url&&!m.revOf&&!m.isCover))showRelink();else toast('✅ 專案已開啟，可以繼續編輯',4000)}
+ if(Object.values(S.media).some(m=>!m.url&&!m.revOf&&!m.isCover))showRelink();else toast(Object.keys(zfiles).length?`✅ 專案包已開啟，${Object.keys(zfiles).length} 個素材已自動接回`:'✅ 專案已開啟，可以繼續編輯',4000)}
 function showRelink(){const miss=Object.values(S.media).filter(m=>!m.url&&!m.revOf&&!m.isCover);if(!miss.length){$('#relinkModal').classList.add('hide');toast('✅ 素材全部接回了，可以繼續編輯',4000);return}
  $('#relinkList').innerHTML=miss.map(m=>`<div class="mcard miss" style="cursor:default"><div class="ph">${m.type==='audio'?'🎵':m.type==='video'?'🎬':'🖼'}</div><div class="mi"><div class="mn">${esc(m.name)}</div><div class="md">${m.type==='image'?'圖片':fmt(m.duration)}${m.size?' · '+(m.size/1048576).toFixed(1)+'MB':''}</div></div><button data-rl="${m.id}">指定檔案</button></div>`).join('');
  $('#relinkModal').classList.remove('hide')}
