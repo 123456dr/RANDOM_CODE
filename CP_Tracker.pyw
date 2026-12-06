@@ -3,13 +3,14 @@ import os
 import json                      # ★ 新增：懸浮畫筆用來把線條轉成文字存檔
 import sqlite3
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import messagebox, ttk, simpledialog
 import copy
 import threading                 # ★v7：另外開一條執行緒等快捷鍵
 import queue                     # ★v7：執行緒跟主程式之間傳訊息的信箱
 
-DB_FILE = 'cp_tracker.db'
-
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_FILE = os.path.join(BASE_DIR, 'cp_tracker.db')
+ICON_FILE = os.path.join(BASE_DIR, 'AWARD', 'mess', 'CheckIn_py', 'rc_icon.png')
 
 # ============================================================
 # ★ 新增：懸浮畫筆（共用主程式的 root，資料存在同一個資料庫）
@@ -212,9 +213,6 @@ class FloatDraw:
                     self.hotkey_toggle()
                 elif cmd == "panel":               # ★v9
                     self.toggle_panel_only()
-                #elif cmd == "fail":
-                    #messagebox.showwarning("快捷鍵",
-                        #f"{HOTKEY_TEXT} 已經被其他程式使用，\n請到程式碼最上面換一組按鍵。")
         except queue.Empty:
             pass
         self.root.after(100, self._poll_hotkey)
@@ -685,8 +683,8 @@ class CPTrackerApp:
                 import ctypes
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("my_cp_tracker_app")
             
-            self.icon_image = tk.PhotoImage(file='./AWARD/mess/CheckIn_py/rc_icon.png')
-            self.root.iconphoto(False, self.icon_image)
+            self.icon_image = tk.PhotoImage(file=ICON_FILE)
+            self.root.iconphoto(True, self.icon_image)
         except Exception:
             pass
 
@@ -700,6 +698,9 @@ class CPTrackerApp:
         
         self.plat_map = {'C++': 'cpp', '課業': 'school', '資安': 'sec', '專案': 'project', '英文': 'eng', '躲水裡': 'water'}
         self.task_order = ['英文', 'C++', '專案', '課業', '資安']   # 每日打卡順序
+        self.red_palette = ["#e74c3c", "#e67e22", "#f1c40f", "#2ecc71", "#1abc9c",
+                            "#3498db", "#9b59b6", "#e84393", "#16a085", "#d35400",
+                            "#27ae60", "#8e44ad", "#2980b9", "#c0392b"]
         
         self.init_db()
         
@@ -773,6 +774,36 @@ class CPTrackerApp:
         # ★ 新增：建立懸浮畫筆（show=False 可改成開啟時不自動跳出）
         self.float_draw = FloatDraw(self.root, DB_FILE, show=True)
 
+    def _contest_display_name(self, ctype, cdiv, cnum):
+        cdiv = (cdiv or "").strip()
+        cnum = (cnum or "").strip()
+        if ctype == "LC":
+            return f"LC {cnum} ({cdiv})" if cnum and cdiv else f"LC {cnum or cdiv}".strip()
+        elif ctype == "Other":
+            return cdiv if cdiv else "Other"
+        elif ctype == "CPE":
+            return f"CPE {cnum}".strip()
+        else:
+            return f"CF {cnum} ({cdiv})" if cnum and cdiv else f"CF {cnum or cdiv}".strip()
+
+    def _tw_date_to_iso(self, tw_date):
+        """將民國日期 (例 '115-07-18' 或 '07-18') 轉為西元 'YYYY-MM-DD'"""
+        if not tw_date:
+            return ""
+        parts = tw_date.strip().split("-")
+        try:
+            if len(parts) == 3:
+                y = int(parts[0])
+                if y < 1911:
+                    y += 1911
+                return f"{y:04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+            elif len(parts) == 2:
+                y = datetime.now().year
+                return f"{y:04d}-{int(parts[0]):02d}-{int(parts[1]):02d}"
+        except ValueError:
+            pass
+        return ""
+
     def init_db(self):
         conn = sqlite3.connect(DB_FILE)
         cursor = conn.cursor()
@@ -812,6 +843,15 @@ class CPTrackerApp:
                           status INTEGER DEFAULT 0,
                           sort_order INTEGER DEFAULT 0)''')
 
+        # 赤榜單項目每日打卡紀錄表
+        cursor.execute('''CREATE TABLE IF NOT EXISTS red_item_checkins (
+                          item_id INTEGER,
+                          checkin_date TEXT,
+                          PRIMARY KEY(item_id, checkin_date))''')
+
+        # 大日曆打卡表
+        cursor.execute('''CREATE TABLE IF NOT EXISTS calendar_days (date TEXT PRIMARY KEY)''')
+
         # 今日 / 明日計畫（各 4 格）
         cursor.execute('''CREATE TABLE IF NOT EXISTS plan_slots (
                           day_type TEXT,
@@ -827,6 +867,20 @@ class CPTrackerApp:
 
         try: cursor.execute("ALTER TABLE red_list ADD COLUMN sort_order INTEGER DEFAULT 0")
         except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN due_date TEXT DEFAULT ''")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN color TEXT DEFAULT ''")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN skill_level INTEGER DEFAULT 0")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN value_level INTEGER DEFAULT 0")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN contest_id INTEGER DEFAULT NULL")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN target_days INTEGER DEFAULT 0")
+        except: pass
+        try: cursor.execute("ALTER TABLE red_list ADD COLUMN checkin_count INTEGER DEFAULT 0")
+        except: pass
         try: cursor.execute("ALTER TABLE streaks ADD COLUMN prev_checkin DATE DEFAULT '2000-01-01'")
         except: pass
         try: cursor.execute("ALTER TABLE streaks ADD COLUMN manually_unchecked_date DATE DEFAULT '2000-01-01'")
@@ -836,6 +890,9 @@ class CPTrackerApp:
         try: cursor.execute("ALTER TABLE contests ADD COLUMN up_done TEXT DEFAULT ''")
         except: pass
         try: cursor.execute("ALTER TABLE contests ADD COLUMN c_num TEXT DEFAULT ''")
+        except: pass
+        # ★v11：既定事項在「課業安排」頁的灰色狀態（0 = 原本，1 = 灰色），會是 c[10]
+        try: cursor.execute("ALTER TABLE contests ADD COLUMN study_done INTEGER DEFAULT 0")
         except: pass
         try: cursor.execute("ALTER TABLE study_plan ADD COLUMN status INTEGER DEFAULT 0")
         except: pass
@@ -907,6 +964,35 @@ class CPTrackerApp:
         for plat in ['C++', '課業', '資安', '專案', '英文', '躲水裡']:
             cursor.execute("INSERT OR IGNORE INTO streaks (platform, current_streak, last_checkin, prev_checkin, manually_unchecked_date) VALUES (?, 0, '2000-01-01', '2000-01-01', '2000-01-01')", (plat,))
             cursor.execute("INSERT OR IGNORE INTO time_stats VALUES (?, 0, 0, '2000-01-01')", (plat,))
+
+        # ★ 一次性匯入既有既定行事曆至猛的赤榜（後續不再重複匯入）
+        cursor.execute("SELECT value FROM app_config WHERE key='contests_imported_to_redlist'")
+        imp_row = cursor.fetchone()
+        if not imp_row or imp_row[0] != '1':
+            today_str = datetime.now().date().strftime("%Y-%m-%d")
+            cursor.execute("SELECT id, type, date, div, c_num FROM contests ORDER BY date ASC, id ASC")
+            existing_contests = cursor.fetchall()
+            cursor.execute("SELECT COUNT(*) FROM red_list")
+            base_idx = cursor.fetchone()[0]
+            cursor.execute("SELECT MAX(sort_order) FROM red_list")
+            mx = cursor.fetchone()[0]
+            next_order = (mx + 1) if mx is not None else 0
+
+            added_cnt = 0
+            for cid, ctype, cdate, cdiv, cnum in existing_contests:
+                iso_due = self._tw_date_to_iso(cdate)
+                if iso_due and iso_due < today_str:
+                    continue
+                name = self._contest_display_name(ctype, cdiv, cnum)
+                color = self.red_palette[(base_idx + added_cnt) % len(self.red_palette)]
+                cursor.execute(
+                    "INSERT INTO red_list (dream, difficulty, time_cost, status, sort_order, due_date, color, skill_level, value_level, contest_id, target_days, checkin_count) "
+                    "VALUES (?, '', '', 0, ?, ?, ?, 0, 0, ?, 0, 0)",
+                    (name, next_order + added_cnt, iso_due, color, cid)
+                )
+                added_cnt += 1
+
+            cursor.execute("INSERT OR REPLACE INTO app_config (key, value) VALUES ('contests_imported_to_redlist', '1')")
                 
         conn.commit()
         conn.close()
@@ -1400,7 +1486,7 @@ class CPTrackerApp:
     # --- 賽事行事曆 ---
     def build_tab_calendar(self):
         tab = ttk.Frame(self.notebook)
-        self.notebook.add(tab, text="賽事行事曆")
+        self.notebook.add(tab, text="既定行事曆")
 
         self.input_frame = tk.Frame(tab)
         self.input_frame.pack(fill="x", padx=2, pady=0)
@@ -1439,7 +1525,12 @@ class CPTrackerApp:
         self.lbl_cnum.grid(row=1, column=2, sticky="e")
         self.entry_cnum.grid(row=1, column=3, padx=2)
 
-        tk.Button(self.input_frame, text="新增", command=self.add_contest, bg="#3498db", fg="white", height=1).grid(row=1, column=4, columnspan=2, padx=5, sticky="we")
+        # ★ 新增：是否一併新增到猛的赤榜勾選框
+        self.add_to_redlist_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(self.input_frame, text="同步赤榜", variable=self.add_to_redlist_var,
+                       font=("Arial", 8), fg="#c0392b").grid(row=0, column=6, padx=2, sticky="w")
+
+        tk.Button(self.input_frame, text="新增", command=self.add_contest, bg="#3498db", fg="white", height=1).grid(row=1, column=4, columnspan=3, padx=5, sticky="we")
 
         nav_frame = tk.Frame(tab)
         nav_frame.pack(fill="x", pady=0)
@@ -1503,7 +1594,13 @@ class CPTrackerApp:
 
         self.tree_contests.pack(side=tk.LEFT, fill="both", expand=True)
         c_scroll.pack(side=tk.LEFT, fill="y")
-        tk.Button(del_frame, text="刪除", command=self.delete_contest, bg="#e74c3c", fg="white", width=4).pack(side=tk.RIGHT, padx=3, fill='y')
+        self.show_expired = tk.BooleanVar(value=False)    # 預設不顯示過期
+        side = tk.Frame(del_frame)
+        side.pack(side=tk.RIGHT, fill='y', padx=3)
+        tk.Button(side, text="刪除", command=self.delete_contest, bg="#e74c3c",
+                  fg="white", width=4).pack(fill='both', expand=True)
+        tk.Checkbutton(side, text="過期", variable=self.show_expired,
+                       font=("Arial", 7), command=self.draw_calendar).pack()
 
         self.tree_contests.bind('<Double-1>', self.on_contest_tree_double_click)
 
@@ -1569,6 +1666,9 @@ class CPTrackerApp:
                     conn.close()
                     return
                 cursor.execute("UPDATE contests SET date=? WHERE id=?", (cdate, cid))
+                iso_due = self._tw_date_to_iso(cdate)
+                if iso_due:
+                    cursor.execute("UPDATE red_list SET due_date=? WHERE contest_id=?", (iso_due, cid))
             elif field_name == '時間':
                 if len(new_val) == 4 and new_val.isdigit():
                     ctime = f"{new_val[:2]}:{new_val[2:]}"
@@ -1597,6 +1697,9 @@ class CPTrackerApp:
             conn.close()
             self.draw_calendar()
             self.refresh_stats()
+            if hasattr(self, 'red_chip_frame'):
+                self.render_red_chips()
+                self.render_red_grid()
 
         edit_widget.bind("<Return>", _save_contest_cell)
         edit_widget.bind("<FocusOut>", _save_contest_cell)
@@ -1642,6 +1745,112 @@ class CPTrackerApp:
             self.lbl_cnum.grid(row=1, column=2, sticky="e")
             self.entry_cnum.config(state="normal")
             self.entry_cnum.grid(row=1, column=3, padx=2)
+
+    def _open_sync_redlist_dialog(self, default_name, default_due_iso, contest_id):
+        """勾選同步赤榜後，彈出編輯視窗設定名稱、到期日、技能提升、價值感與目標天數"""
+        win = tk.Toplevel(self.root)
+        win.title("同步新增至猛的赤榜")
+        win.attributes("-topmost", True)
+        win.resizable(False, False)
+        win.geometry(f"310x295+{self.root.winfo_x() + 40}+{self.root.winfo_y() + 60}")
+        frm = tk.Frame(win, padx=14, pady=12)
+        frm.pack(fill="both", expand=True)
+
+        tk.Label(frm, text="編輯赤榜項目資料", font=("Arial", 10, "bold"), fg="#e74c3c").grid(
+            row=0, column=0, columnspan=2, pady=(0, 8))
+
+        tk.Label(frm, text="項目名稱：", font=("Arial", 9)).grid(row=1, column=0, sticky="e", pady=3)
+        e_name = tk.Entry(frm, width=16)
+        e_name.insert(0, default_name)
+        e_name.grid(row=1, column=1, sticky="w", pady=3)
+
+        tk.Label(frm, text="到期日(MMDD)：", font=("Arial", 9)).grid(row=2, column=0, sticky="e", pady=3)
+        e_due = tk.Entry(frm, width=8)
+        if default_due_iso:
+            try:
+                dd = datetime.strptime(default_due_iso, "%Y-%m-%d").date()
+                e_due.insert(0, f"{dd.month:02d}{dd.day:02d}")
+            except Exception:
+                pass
+        e_due.grid(row=2, column=1, sticky="w", pady=3)
+
+        tk.Label(frm, text="技能提升(1-10)：", font=("Arial", 9)).grid(row=3, column=0, sticky="e", pady=3)
+        sp_skill = tk.Spinbox(frm, from_=0, to=10, width=5)
+        sp_skill.delete(0, 'end'); sp_skill.insert(0, "0")
+        sp_skill.grid(row=3, column=1, sticky="w", pady=3)
+
+        tk.Label(frm, text="價值感(1-5)：", font=("Arial", 9)).grid(row=4, column=0, sticky="e", pady=3)
+        sp_value = tk.Spinbox(frm, from_=0, to=5, width=5)
+        sp_value.delete(0, 'end'); sp_value.insert(0, "0")
+        sp_value.grid(row=4, column=1, sticky="w", pady=3)
+
+        tk.Label(frm, text="目標打卡天數：", font=("Arial", 9)).grid(row=5, column=0, sticky="e", pady=3)
+        sp_target = tk.Spinbox(frm, from_=0, to=365, width=5)
+        sp_target.delete(0, 'end'); sp_target.insert(0, "0")
+        sp_target.grid(row=5, column=1, sticky="w", pady=3)
+
+        def confirm():
+            nm = e_name.get().strip()
+            if not nm:
+                messagebox.showerror("錯誤", "項目名稱不可為空", parent=win)
+                return
+            raw = e_due.get().strip()
+            due = ""
+            if raw:
+                if len(raw) != 4 or not raw.isdigit():
+                    messagebox.showerror("錯誤", "到期日格式 MMDD，例 1225", parent=win)
+                    return
+                mon, day = int(raw[:2]), int(raw[2:])
+                try:
+                    today = datetime.now().date()
+                    d = datetime(today.year, mon, day).date()
+                    if d < today:
+                        d = datetime(today.year + 1, mon, day).date()
+                    due = d.strftime("%Y-%m-%d")
+                except ValueError:
+                    messagebox.showerror("錯誤", "沒有這個日期", parent=win)
+                    return
+            try:
+                skill = max(0, min(10, int(sp_skill.get() or 0)))
+            except ValueError:
+                skill = 0
+            try:
+                value = max(0, min(5, int(sp_value.get() or 0)))
+            except ValueError:
+                value = 0
+            try:
+                target_days = max(0, int(sp_target.get() or 0))
+            except ValueError:
+                target_days = 0
+
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute("SELECT MIN(sort_order) FROM red_list")
+            mn = cur.fetchone()[0]
+            new_order = (mn - 1) if mn is not None else 0
+            cur.execute("SELECT COUNT(*) FROM red_list")
+            idx = cur.fetchone()[0]
+            color = self.red_palette[idx % len(self.red_palette)]
+            cur.execute(
+                "INSERT INTO red_list (dream, difficulty, time_cost, status, sort_order, due_date, color, skill_level, value_level, contest_id, target_days, checkin_count) "
+                "VALUES (?, '', '', 0, ?, ?, ?, ?, ?, ?, ?, 0)",
+                (nm, new_order, due, color, skill, value, contest_id, target_days)
+            )
+            conn.commit()
+            conn.close()
+            win.destroy()
+            if hasattr(self, 'red_chip_frame'):
+                self.render_red_chips()
+                self.render_red_grid()
+
+        btns = tk.Frame(frm)
+        btns.grid(row=6, column=0, columnspan=2, pady=12)
+        tk.Button(btns, text="確認加入", command=confirm, bg="#e74c3c", fg="white", width=8).pack(side=tk.LEFT, padx=4)
+        tk.Button(btns, text="略過", command=win.destroy, width=6).pack(side=tk.LEFT, padx=4)
+
+        win.transient(self.root)
+        win.grab_set()
+        e_name.focus_set()
 
     def add_contest(self):
         ctype = self.entry_type.get()
@@ -1699,8 +1908,11 @@ class CPTrackerApp:
                           (type, date, time, div, solved, upsolved, probs, up_done, c_num) 
                           VALUES (?, ?, ?, ?, '', '', '', '', ?)''', 
                        (ctype, cdate, ctime, cdiv, cnum))
+        new_cid = cursor.lastrowid
         conn.commit()
         conn.close()
+
+        sync_red = self.add_to_redlist_var.get()
         
         self.entry_date.delete(0, 'end')
         self.entry_time.delete(0, 'end')
@@ -1709,6 +1921,11 @@ class CPTrackerApp:
             
         self.draw_calendar()
         self.refresh_stats()
+
+        if sync_red:
+            default_name = self._contest_display_name(ctype, cdiv, cnum)
+            default_due_iso = self._tw_date_to_iso(cdate)
+            self._open_sync_redlist_dialog(default_name, default_due_iso, new_cid)
 
     def delete_contest(self):
         selected = self.tree_contests.selection()
@@ -1720,10 +1937,43 @@ class CPTrackerApp:
         conn = sqlite3.connect(DB_FILE)
         cursor = conn.cursor()
         cursor.execute("DELETE FROM contests WHERE id=?", (cid,))
+        cursor.execute("DELETE FROM red_item_checkins WHERE item_id IN (SELECT id FROM red_list WHERE contest_id=?)", (cid,))
+        cursor.execute("DELETE FROM red_list WHERE contest_id=?", (cid,))
         conn.commit()
         conn.close()
         self.draw_calendar()
         self.refresh_stats()
+        if hasattr(self, 'red_chip_frame'):
+            self.render_red_chips()
+            self.render_red_grid()
+
+    # ★v11：多一個 use_done 參數（預設 False）
+    def _draw_contest_box(self, canvas, c, x_center, col_width, y_offset, use_done=False):
+        c_type = c[1]
+        c_div = c[4] or ""
+        c_num = c[9] if len(c) > 9 else ""
+
+        if c_type == "LC":
+            text_disp, box_col = f"LC {c_num}\n{c_div}", "#e67e22"
+        elif c_type == "Other":
+            text_disp, box_col = f"{c_div[:8]}", "#9b59b6"
+        elif c_type == "CPE":
+            text_disp, box_col = f"CPE {c_num}", "#27ae60"
+        else:
+            text_disp, box_col = f"CF {c_num}\n{c_div}", "#3498db"
+
+        tags = ()
+        if use_done:
+            if len(c) > 10 and c[10] == 1:
+                box_col = "#7f8fa6"                      # 跟課業完成的灰色一樣
+            tags = ("contest_item", f"cid_{c[0]}")      # c[0] 是這場比賽的 id
+
+        canvas.create_rectangle(x_center - col_width/2 + 2, y_offset,
+                                x_center + col_width/2 - 2, y_offset + 25,
+                                fill="#2f3542", outline=box_col, tags=tags)
+        canvas.create_text(x_center, y_offset + 12, text=text_disp,
+                           fill=box_col, font=("Arial", 6), tags=tags)
+        return y_offset + 28          # 告訴呼叫的人：下一個方塊要從哪裡開始畫
 
     def _fit_scrollregion(self, canvas):
         """讓捲動範圍至少跟畫面一樣高，內容不夠高時就固定在最上面"""
@@ -1760,6 +2010,7 @@ class CPTrackerApp:
         days_zh = ["日", "一", "二", "三", "四", "五", "六"]
         col_width = 350 / 7  
         
+        # ===== 上半部：畫一週 7 天的日曆 =====
         for i in range(7):
             d = start_date + timedelta(days=i)
             x_center = i * col_width + (col_width / 2) + 5
@@ -1775,35 +2026,23 @@ class CPTrackerApp:
             y_offset = 46
             for c in contests:
                 if c[2][-5:] == day_str:
-                    c_type = c[1]
-                    c_div = c[4]
-                    c_num = c[9] if len(c) > 9 else ""
-                    
-                    if c_type == "LC":
-                        text_disp = f"LC {c_num}\n{c_div}"
-                        box_col = "#e67e22"
-                    elif c_type == "Other":
-                        text_disp = f"{c_div[:8]}"
-                        box_col = "#9b59b6" 
-                    elif c_type == "CPE":
-                        text_disp = f"CPE {c_num}"
-                        box_col = "#27ae60"
-                    else:
-                        text_disp = f"CF {c_num}\n{c_div}"
-                        box_col = "#3498db"
-                        
-                    self.canvas.create_rectangle(x_center-col_width/2+2, y_offset, x_center+col_width/2-2, y_offset+25, fill="#2f3542", outline=box_col)
-                    self.canvas.create_text(x_center, y_offset+12, text=text_disp, fill=box_col, font=("Arial", 6))
-                    y_offset += 28
+                    y_offset = self._draw_contest_box(self.canvas, c, x_center, col_width, y_offset)
 
+        # ===== 下半部：清單（已經跳出 7 天的迴圈，只跑一次）=====
+        today_tw = f"{today.year - 1911}-{today.strftime('%m-%d')}"
         for c in contests:
+            expired = c[2] < today_tw
+            if expired and not self.show_expired.get():
+                continue                      # 沒勾「過期」→ 跳過這場
             cid = c[0]
             c_type = c[1]
             disp_date = c[2][-5:]
             ctime = c[3] or "00:00"
             c_div = c[4] or ""
             c_num = c[9] if len(c) > 9 else ""
-            self.tree_contests.insert("", "end", values=(cid, disp_date, ctime, c_type, c_num, c_div))
+            self.tree_contests.insert("", "end", values=(cid, disp_date, ctime, c_type, c_num, c_div),
+                                      tags=('expired',) if expired else ())
+        self.tree_contests.tag_configure('expired', foreground='#95a5a6')   # 過期的顯示成灰色
                 
         self.canvas.yview_moveto(0)
         self._fit_scrollregion(self.canvas)
@@ -1888,6 +2127,8 @@ class CPTrackerApp:
         self.study_canvas.bind("<Enter>", _s_bind_mouse)
         self.study_canvas.bind("<Leave>", _s_unbind_mouse)
         self.study_canvas.tag_bind("study_item", "<Double-1>", self.on_study_item_double_click)
+        # ★v11：既定事項方塊也能雙擊切換灰色
+        self.study_canvas.tag_bind("contest_item", "<Double-1>", self.on_study_contest_double_click)
 
         paned_window.add(canvas_frame, weight=1)
 
@@ -1991,6 +2232,28 @@ class CPTrackerApp:
         if field_name == "急迫性":
             edit_widget.bind("<<ComboboxSelected>>", _save_study_cell)
 
+    # ★v12：畫一個課業方塊（從 draw_study_calendar 抽出來，跟 _draw_contest_box 對稱）
+    def _draw_plan_box(self, p, x_center, col_width, y_offset):
+        u = p[4]
+        status = p[5] if len(p) > 5 else 0
+        if status == 1:
+            box_col = "#7f8fa6"
+        else:
+            if u == "紅色緊急": box_col = "#e74c3c"
+            elif u == "可以放棄的白色": box_col = "#ffffff"
+            else: box_col = "#3498db"
+
+        subj_disp = p[1][:4]
+        cont_disp = p[3][:4]
+        text_disp = f"{subj_disp}\n{cont_disp}"
+
+        tags = ("study_item", f"plan_{p[0]}")
+        self.study_canvas.create_rectangle(x_center-col_width/2+2, y_offset, x_center+col_width/2-2, y_offset+30,
+                                           fill="#2f3542", outline=box_col, tags=tags)
+        self.study_canvas.create_text(x_center, y_offset+15, text=text_disp, fill=box_col,
+                                      font=("", 8, ""), justify="center", tags=tags)
+        return y_offset + 32
+
     def draw_study_calendar(self):
         self.study_canvas.delete("all")
         for r in self.tree_study.get_children():
@@ -2018,6 +2281,17 @@ class CPTrackerApp:
         days_zh = ["日", "一", "二", "三", "四", "五", "六"]
         col_width = 350 / 7
 
+        def contest_done(c):
+            return len(c) > 10 and c[10] == 1
+
+        def plan_done(p):
+            return (p[5] if len(p) > 5 else 0) == 1
+
+        def plan_priority(p):
+            u = p[4]
+            u_score = 0 if u == "紅色緊急" else (2 if u == "可以放棄的白色" else 1)
+            return u_score
+
         for i in range(7):
             d = start_date + timedelta(days=i)
             x_center = i * col_width + (col_width / 2) + 5
@@ -2032,55 +2306,16 @@ class CPTrackerApp:
             day_str = d.strftime("%m-%d")
             y_offset = 46
 
-            for c in contests:
-                if c[2][-5:] == day_str:
-                    c_type = c[1]
-                    c_div = c[4]
-                    c_num = c[9] if len(c) > 9 else ""
-                    
-                    if c_type == "LC":
-                        text_disp = f"LC {c_num}\n{c_div}"
-                        box_col = "#e67e22"
-                    elif c_type == "Other":
-                        text_disp = f"{c_div[:8]}"
-                        box_col = "#9b59b6" 
-                    elif c_type == "CPE":
-                        text_disp = f"CPE {c_num}"
-                        box_col = "#27ae60"
-                    else:
-                        text_disp = f"CF {c_num}\n{c_div}"
-                        box_col = "#3498db"
-                        
-                    self.study_canvas.create_rectangle(x_center-col_width/2+2, y_offset, x_center+col_width/2-2, y_offset+28, fill="#2f3542", outline=box_col)
-                    self.study_canvas.create_text(x_center, y_offset+14, text=text_disp, fill=box_col, font=("Arial", 7, "bold"), justify="center")
-                    y_offset += 32
+            day_contests = [c for c in contests if c[2][-5:] == day_str]
+            day_plans = sorted((p for p in plans if p[2][-5:] == day_str), key=plan_priority)
 
-            day_plans = [p for p in plans if p[2][-5:] == day_str]
-            def plan_priority(p):
-                status = p[5] if len(p) > 5 else 0
-                u = p[4]
-                u_score = 0 if u == "紅色緊急" else (2 if u == "可以放棄的白色" else 1)
-                return (status, u_score)
-                
-            day_plans.sort(key=plan_priority)
-
-            for p in day_plans:
-                u = p[4]
-                status = p[5] if len(p) > 5 else 0
-                if status == 1:
-                    box_col = "#7f8fa6" 
-                else:
-                    if u == "紅色緊急": box_col = "#e74c3c"
-                    elif u == "可以放棄的白色": box_col = "#ffffff"
-                    else: box_col = "#3498db"
-
-                subj_disp = p[1][:4]
-                cont_disp = p[3][:4]
-                text_disp = f"{subj_disp}\n{cont_disp}"
-
-                self.study_canvas.create_rectangle(x_center-col_width/2+2, y_offset, x_center+col_width/2-2, y_offset+30, fill="#2f3542", outline=box_col, tags=("study_item", f"plan_{p[0]}"))
-                self.study_canvas.create_text(x_center, y_offset+15, text=text_disp, fill=box_col, font=("", 8, ""), justify="center", tags=("study_item", f"plan_{p[0]}"))
-                y_offset += 32
+            for want_done in (False, True):
+                for c in day_contests:
+                    if contest_done(c) == want_done:
+                        y_offset = self._draw_contest_box(self.study_canvas, c, x_center, col_width, y_offset, use_done=True)
+                for p in day_plans:
+                    if plan_done(p) == want_done:
+                        y_offset = self._draw_plan_box(p, x_center, col_width, y_offset)
 
         for p in plans:
             status = p[5] if len(p) > 5 else 0
@@ -2092,7 +2327,7 @@ class CPTrackerApp:
         bbox = self.study_canvas.bbox("all")
         if bbox:
             self.study_canvas.config(scrollregion=(0, 0, bbox[2], max(90, bbox[3] + 10)))
-    
+        
     def on_study_item_double_click(self, event):
         item = self.study_canvas.find_withtag("current")
         if not item: return
@@ -2114,6 +2349,25 @@ class CPTrackerApp:
                 conn.commit()
             conn.close()
             self.draw_study_calendar()
+
+    # ★v11：雙擊課業頁的既定事項 → 切換灰色 / 原本
+    def on_study_contest_double_click(self, event):
+        item = self.study_canvas.find_withtag("current")
+        if not item:
+            return
+        cid = None
+        for t in self.study_canvas.gettags(item[0]):
+            if t.startswith("cid_"):
+                cid = t[4:]
+                break
+        if cid is None:
+            return
+
+        conn = sqlite3.connect(DB_FILE)
+        conn.execute("UPDATE contests SET study_done = 1 - COALESCE(study_done, 0) WHERE id=?", (cid,))
+        conn.commit()
+        conn.close()
+        self.draw_study_calendar()
 
     def delete_study_plan(self):
         selected = self.tree_study.selection()
@@ -2206,7 +2460,6 @@ class CPTrackerApp:
         self.refresh_stats()
 
     def refresh_stats(self):
-        # 更新打卡面板上目前看得到的標籤
         for plat, lbl in list(self.task_labels.items()):
             try:
                 lbl.config(text=self.task_label_text(plat))
@@ -2298,250 +2551,845 @@ class CPTrackerApp:
         self.lbl_stats.config(text=f"🏆 CF {cf_cnt} | LC {lc_cnt} | CPE {cpe_cnt} | 另 {other_cnt}\n🔥 解出: {tot_solved} 項 | 🛠️ 賽後補題: {tot_up} 題")
         conn.close()
 
-    # --- 猛的赤榜 ---
+    # --- 猛的赤榜（連續格子日曆 + 項目到期日顏色 + 單項目累積打卡）---
     def build_tab_redlist(self):
         tab = ttk.Frame(self.notebook)
         self.notebook.add(tab, text="猛的赤榜")
 
-        input_frame = tk.Frame(tab)
-        input_frame.pack(fill="x", padx=4, pady=3)
+        add = tk.Frame(tab)
+        add.pack(fill="x", padx=4, pady=3)
+        tk.Label(add, text="項目:", font=("Arial", 10)).pack(side=tk.LEFT)
+        self.entry_red_dream = tk.Entry(add, width=16)
+        self.entry_red_dream.pack(side=tk.LEFT, padx=3)
+        self.entry_red_dream.bind("<Return>", lambda e: self.add_red_item())
+        tk.Button(add, text="新增", command=self.add_red_item, bg="#e74c3c", fg="white",
+                  font=("Arial", 8, "bold"), width=5).pack(side=tk.LEFT, padx=2)
+        tk.Button(add, text=" ℹ ", font=("Arial", 9, "bold"), relief="flat", fg="gray",
+                  cursor="hand2", command=self.show_red_guide).pack(side=tk.RIGHT)
 
-        tk.Label(input_frame, text="夢:", font=("Arial", 8)).grid(row=0, column=0, sticky="e")
-        self.entry_red_dream = tk.Entry(input_frame, width=15)
-        self.entry_red_dream.grid(row=0, column=1, padx=2, pady=2, sticky="w")
+        tk.Label(tab, text="項目（點色塊開啟詳情 / 打卡 / 目標；今日已打卡暫排最後）：",
+                 font=("Arial", 9), fg="#333333").pack(anchor="w", padx=6)
+        chip_wrap = tk.Frame(tab)
+        chip_wrap.pack(fill="x", padx=4, pady=(0, 1))
+        self.chip_canvas = tk.Canvas(chip_wrap, height=26, highlightthickness=0, bg="#f0f0f0")
+        chip_hsb = ttk.Scrollbar(chip_wrap, orient="horizontal", command=self.chip_canvas.xview)
+        self.chip_canvas.configure(xscrollcommand=chip_hsb.set)
+        self.red_chip_frame = tk.Frame(self.chip_canvas, bg="#f0f0f0")
+        self.chip_canvas.create_window((0, 0), window=self.red_chip_frame, anchor="nw")
+        self.red_chip_frame.bind("<Configure>", lambda e: self.chip_canvas.configure(scrollregion=self.chip_canvas.bbox("all")))
+        self.chip_canvas.pack(side=tk.TOP, fill="x")
+        chip_hsb.pack(side=tk.TOP, fill="x")
+        def _chip_wheel(ev):
+            d = -1 if (getattr(ev, "delta", 0) > 0 or getattr(ev, "num", 0) == 4) else 1
+            self.chip_canvas.xview_scroll(d, "units")
+        self.chip_canvas.bind("<Enter>", lambda e: self.chip_canvas.bind_all("<Shift-MouseWheel>", _chip_wheel))
+        self.chip_canvas.bind("<Leave>", lambda e: self.chip_canvas.unbind_all("<Shift-MouseWheel>"))
 
-        tk.Label(input_frame, text="難度:", font=("Arial", 8)).grid(row=0, column=2, sticky="e")
-        self.combo_red_diff = ttk.Combobox(input_frame, values=["高", "中", "低", ""], width=4, state="readonly")
-        self.combo_red_diff.set("中")
-        self.combo_red_diff.grid(row=0, column=3, padx=2, pady=2)
+        self.cal_ranges = self._calc_cal_ranges()
+        self.cal_range_key = list(self.cal_ranges.keys())[0]
+        rb = tk.Frame(tab)
+        rb.pack(fill="x", padx=4, pady=2)
+        tk.Label(rb, text="顯示到:", font=("Arial", 10)).pack(side=tk.LEFT)
+        self.cal_range_btns = {}
+        for key in self.cal_ranges:
+            b = tk.Button(rb, text=key, font=("Arial", 9), relief="flat",
+                          command=lambda k=key: self.set_cal_range(k))
+            b.pack(side=tk.LEFT, padx=1)
+            self.cal_range_btns[key] = b
+        self.cal_info = tk.Label(tab, text="", font=("Arial", 9), fg="#444444")
+        self.cal_info.pack(anchor="w", padx=6)
 
-        tk.Label(input_frame, text="耗時:", font=("Arial", 8)).grid(row=0, column=4, sticky="e")
-        self.combo_red_time = ttk.Combobox(input_frame, values=["大", "中", "少", ""], width=4, state="readonly")
-        self.combo_red_time.set("中")
-        self.combo_red_time.grid(row=0, column=5, padx=2, pady=2)
+        gf = tk.Frame(tab)
+        gf.pack(fill="both", expand=True, padx=4, pady=2)
+        self.red_canvas = tk.Canvas(gf, bg="#1e1e1e", highlightthickness=0)
+        rs = ttk.Scrollbar(gf, orient="vertical", command=self.red_canvas.yview)
+        self.red_canvas.configure(yscrollcommand=rs.set)
+        self.red_canvas.pack(side=tk.LEFT, fill="both", expand=True)
+        rs.pack(side=tk.RIGHT, fill="y")
+        self.red_tip = None
+        self._red_tip_ds = None
+        self.red_canvas.bind("<Motion>", self.on_red_grid_hover)
+        self.red_canvas.bind("<Configure>", lambda e: self.render_red_grid())
 
-        tk.Button(input_frame, text="新增", command=self.add_red_item, bg="#e74c3c", fg="white", font=("Arial", 8, "bold"), width=5).grid(row=0, column=6, padx=4)
+        def _rw(event):
+            if getattr(event, 'delta', 0) != 0:
+                self.red_canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
+            elif getattr(event, 'num', 0) in (4, 5):
+                self.red_canvas.yview_scroll(-1 if event.num == 4 else 1, "units")
 
-        tk.Label(tab, text="💡 提示：可按住項目上下拖移排序；點擊狀態可切換完成", font=("Arial", 8), fg="gray").pack(anchor="w", padx=6, pady=1)
+        def _rbind(e):
+            self.red_canvas.bind_all("<MouseWheel>", _rw)
+            self.red_canvas.bind_all("<Button-4>", _rw)
+            self.red_canvas.bind_all("<Button-5>", _rw)
 
-        table_frame = tk.Frame(tab)
-        table_frame.pack(fill="both", expand=True, padx=4, pady=2)
+        def _runbind(e):
+            self.red_canvas.unbind_all("<MouseWheel>")
+            self.red_canvas.unbind_all("<Button-4>")
+            self.red_canvas.unbind_all("<Button-5>")
+            self._hide_red_tip()
 
-        cols = ('ID', '狀態', '夢想清單', '難度', '耗時')
-        disp_cols = ('狀態', '夢想清單', '難度', '耗時')
-        self.tree_red = ttk.Treeview(table_frame, columns=cols, displaycolumns=disp_cols, show='headings', selectmode='browse')
-        
-        widths = {'狀態': 55, '夢想清單': 210, '難度': 45, '耗時': 50}
-        for c in disp_cols:
-            self.tree_red.heading(c, text=c, anchor='center')
-            self.tree_red.column(c, width=widths.get(c, 60), anchor='center')
+        self.red_canvas.bind("<Enter>", _rbind)
+        self.red_canvas.bind("<Leave>", _runbind)
 
-        red_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.tree_red.yview)
-        self.tree_red.configure(yscrollcommand=red_scroll.set)
+        self.render_red_chips()
+        self.render_red_grid()
+        self.root.after(700, self.check_expired_red_items)
 
-        self.tree_red.pack(side=tk.LEFT, fill="both", expand=True)
-        red_scroll.pack(side=tk.LEFT, fill="y")
+    def check_expired_red_items(self):
+        today_str = datetime.now().date().strftime("%Y-%m-%d")
+        expired = [it for it in self._red_items() if it["due"] and it["due"] < today_str]
+        if not expired:
+            return
+        changed = False
+        for it in expired:
+            try:
+                dd = datetime.strptime(it["due"], "%Y-%m-%d").date()
+                dtxt = f"{dd.month}/{dd.day}"
+            except Exception:
+                dtxt = it["due"]
+            yes = messagebox.askyesno(
+                "項目過期",
+                f"「{it['name']}」的到期日 {dtxt} 已經過了。\n\n"
+                f"要變更到期日嗎？\n（按『是』改日期，按『否』刪除這個項目）")
+            if yes:
+                newdue = self._ask_new_due(it)
+                if newdue is not None:
+                    conn = sqlite3.connect(DB_FILE)
+                    conn.execute("UPDATE red_list SET due_date=? WHERE id=?", (newdue, it["id"]))
+                    conn.commit(); conn.close()
+                    changed = True
+            else:
+                conn = sqlite3.connect(DB_FILE)
+                conn.execute("DELETE FROM red_item_checkins WHERE item_id=?", (it["id"],))
+                conn.execute("DELETE FROM red_list WHERE id=?", (it["id"],))
+                conn.commit(); conn.close()
+                changed = True
+        if changed:
+            self.render_red_chips()
+            self.render_red_grid()
 
-        btn_frame = tk.Frame(table_frame)
-        btn_frame.pack(side=tk.RIGHT, fill="y", padx=2)
-        tk.Button(btn_frame, text="刪除", command=self.delete_red_item, bg="#e74c3c", fg="white", font=("Arial", 8), width=4).pack(pady=2, fill="x")
-        
-        btn_red_info = tk.Button(btn_frame, text=" ℹ ", font=("Arial", 9, "bold"), relief="flat", fg="gray", cursor="hand2", command=self.show_red_guide)
-        btn_red_info.pack(side=tk.BOTTOM, pady=2)
+    def _ask_new_due(self, it):
+        while True:
+            raw = simpledialog.askstring("變更到期日",
+                                         f"「{it['name']}」\n輸入新的到期日（MMDD，例 1225）：",
+                                         parent=self.root)
+            if raw is None:
+                return None
+            raw = raw.strip()
+            if len(raw) != 4 or not raw.isdigit():
+                messagebox.showerror("錯誤", "格式 MMDD，例 1225")
+                continue
+            mon, day = int(raw[:2]), int(raw[2:])
+            try:
+                today = datetime.now().date()
+                d = datetime(today.year, mon, day).date()
+                if d < today:
+                    d = datetime(today.year + 1, mon, day).date()
+                return d.strftime("%Y-%m-%d")
+            except ValueError:
+                messagebox.showerror("錯誤", "沒有這個日期")
+                continue
 
-        self.tree_red.bind('<Button-1>', self.on_red_tree_press)
-        self.tree_red.bind('<B1-Motion>', self.on_red_tree_drag)
-        self.tree_red.bind('<ButtonRelease-1>', self.on_red_tree_release)
-        self.tree_red.bind('<Double-1>', self.on_red_tree_double_click)
+    def _calc_cal_ranges(self):
+        today = datetime.now().date()
+        y = today.year
 
-        self.tree_red.tag_configure('done', foreground='#95a5a6')
-        self.tree_red.tag_configure('todo', foreground='#2c3e50')
+        def nxt(mon, day):
+            d = datetime(y, mon, day).date()
+            if d < today:
+                d = datetime(y + 1, mon, day).date()
+            return d
 
-        self.load_red_items()
+        ranges = {}
+        ey = nxt(12, 31)
+        ranges[f"{ey.month}/{ey.day}"] = ey
+        for mon, day in [(3, 31), (6, 30), (8, 31)]:
+            d = nxt(mon, day)
+            ranges[f"{d.month}/{d.day}"] = d
+        far = datetime(ey.year + 1, 12, 31).date()
+        ranges["明年底"] = far
+        return ranges
+
+    def set_cal_range(self, key):
+        self.cal_range_key = key
+        self.render_red_grid()
+
+    def _red_items(self):
+        today_str = datetime.now().date().strftime("%Y-%m-%d")
+        conn = sqlite3.connect(DB_FILE)
+        cur = conn.cursor()
+        cur.execute("SELECT id, dream, due_date, color, skill_level, value_level, target_days, checkin_count FROM red_list ORDER BY sort_order ASC, id ASC")
+        rows = cur.fetchall()
+        cur.execute("SELECT DISTINCT item_id FROM red_item_checkins WHERE checkin_date=?", (today_str,))
+        today_checked_ids = {r[0] for r in cur.fetchall()}
+
+        out, changed = [], False
+        for i, (rid, dream, due, color, skill, value, target_days, checkin_count) in enumerate(rows):
+            if not color:
+                color = self.red_palette[i % len(self.red_palette)]
+                cur.execute("UPDATE red_list SET color=? WHERE id=?", (color, rid))
+                changed = True
+            cur.execute("SELECT COUNT(*) FROM red_item_checkins WHERE item_id=?", (rid,))
+            actual_cnt = cur.fetchone()[0]
+            if actual_cnt != (checkin_count or 0):
+                cur.execute("UPDATE red_list SET checkin_count=? WHERE id=?", (actual_cnt, rid))
+                changed = True
+            out.append({
+                "id": rid,
+                "name": dream,
+                "due": due or "",
+                "color": color,
+                "skill": skill or 0,
+                "value": value or 0,
+                "target": target_days or 0,
+                "count": actual_cnt,
+                "checked_today": (rid in today_checked_ids)
+            })
+        if changed:
+            conn.commit()
+        conn.close()
+        return out
+
+    def _fg_for(self, bg):
+        try:
+            r = int(bg[1:3], 16); g = int(bg[3:5], 16); b = int(bg[5:7], 16)
+            return "#111111" if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else "#ffffff"
+        except Exception:
+            return "#ffffff"
+
+    def render_red_chips(self):
+        for w in self.red_chip_frame.winfo_children():
+            w.destroy()
+        items = self._red_items()
+        today_str = datetime.now().date().strftime("%Y-%m-%d")
+        items = [it for it in items if (not it["due"]) or it["due"] >= today_str]
+        if not items:
+            tk.Label(self.red_chip_frame, text="（還沒有項目，用上面新增）",
+                     font=("Arial", 9), fg="gray", bg="#f0f0f0").pack(side=tk.LEFT)
+            return
+        # 當天已打卡的暫時排到最後面；新的一天 checked_today 變為 False，自動恢復原本排序邏輯
+        items.sort(key=lambda it: (
+            1 if it.get("checked_today") else 0,
+            -it.get("value", 0),
+            -it.get("skill", 0),
+            it["due"] or "9999-99-99"
+        ))
+        for it in items:
+            short_nm = it["name"][:5] + ("…" if len(it["name"]) > 5 else "")
+            cnt = it.get("count", 0)
+            tgt = it.get("target", 0)
+            done_mark = "✓" if it.get("checked_today") else ""
+            badge = f" [{cnt}/{tgt}]" if tgt > 0 else (f" [{cnt}d]" if cnt > 0 else "")
+            tk.Button(self.red_chip_frame, text=f"{done_mark}{short_nm}{badge}", bg=it["color"], fg=self._fg_for(it["color"]),
+                      font=("Arial", 9, "bold"), relief="flat", padx=7, pady=2, cursor="hand2",
+                      command=lambda i=it: self.edit_red_item(i)).pack(side=tk.LEFT, padx=2, pady=1)
+
+    def add_red_item(self):
+        name = self.entry_red_dream.get().strip()
+        if not name:
+            messagebox.showerror("錯誤", "項目名稱不可為空！")
+            return
+        conn = sqlite3.connect(DB_FILE)
+        cur = conn.cursor()
+        cur.execute("SELECT MIN(sort_order) FROM red_list")
+        mn = cur.fetchone()[0]
+        new_order = (mn - 1) if mn is not None else 0
+        cur.execute("SELECT COUNT(*) FROM red_list")
+        idx = cur.fetchone()[0]
+        color = self.red_palette[idx % len(self.red_palette)]
+        cur.execute("INSERT INTO red_list (dream, difficulty, time_cost, status, sort_order, due_date, color, target_days, checkin_count) "
+                    "VALUES (?, '', '', 0, ?, '', ?, 0, 0)", (name, new_order, color))
+        conn.commit()
+        conn.close()
+        self.entry_red_dream.delete(0, 'end')
+        self.render_red_chips()
+        self.render_red_grid()
+
+    def _show_red_goal_reached_popup(self, parent_win, item_id, item_name, current_count, on_updated_cb):
+        """累積打卡等於目標數字時，跳出恭喜並可立即更新目標數字的提示框"""
+        self.root.bell()
+        pop = tk.Toplevel(parent_win)
+        pop.title("🎉 恭喜達成目標！")
+        pop.attributes("-topmost", True)
+        pop.resizable(False, False)
+        pop.configure(bg="#ffffff")
+        w, h = 320, 225
+        cx = int((pop.winfo_screenwidth() - w) / 2)
+        cy = int((pop.winfo_screenheight() - h) / 2)
+        pop.geometry(f"{w}x{h}+{cx}+{cy}")
+
+        top_bar = tk.Frame(pop, bg="#2ecc71", height=6)
+        top_bar.pack(fill="x")
+
+        body = tk.Frame(pop, bg="#ffffff", padx=18, pady=12)
+        body.pack(fill="both", expand=True)
+
+        tk.Label(body, text="🏆 恭喜達成累積打卡目標！", font=("Microsoft JhengHei", 12, "bold"),
+                 fg="#27ae60", bg="#ffffff").pack(pady=(2, 4))
+        tk.Label(body, text=f"「{item_name}」\n已完成 {current_count} 天累積打卡，太強了！",
+                 font=("Microsoft JhengHei", 9), fg="#2c3e50", bg="#ffffff", justify="center").pack(pady=(0, 8))
+
+        upd_frame = tk.Frame(body, bg="#f4f8f6", padx=10, pady=8, highlightbackground="#d5e8de", highlightthickness=1)
+        upd_frame.pack(fill="x", pady=(0, 8))
+        tk.Label(upd_frame, text="設定下一個目標天數：", font=("Microsoft JhengHei", 9, "bold"),
+                 fg="#2c3e50", bg="#f4f8f6").pack(side=tk.LEFT)
+
+        suggested = current_count + 7
+        var_new_target = tk.StringVar(value=str(suggested))
+        ent_new = tk.Entry(upd_frame, textvariable=var_new_target, width=6, font=("Arial", 10, "bold"), justify="center")
+        ent_new.pack(side=tk.LEFT, padx=6)
+
+        quick_frame = tk.Frame(body, bg="#ffffff")
+        quick_frame.pack(pady=(0, 8))
+        for inc in (7, 14, 30):
+            tk.Button(quick_frame, text=f"+{inc}天", font=("Arial", 8), relief="flat", bg="#ecf0f1", fg="#2c3e50",
+                      cursor="hand2", padx=6,
+                      command=lambda d=inc: var_new_target.set(str(current_count + d))).pack(side=tk.LEFT, padx=3)
+
+        def apply_new_target():
+            try:
+                val = int(var_new_target.get().strip())
+                if val <= 0:
+                    raise ValueError
+            except ValueError:
+                messagebox.showerror("錯誤", "請輸入大於 0 的目標天數", parent=pop)
+                return
+            conn = sqlite3.connect(DB_FILE)
+            conn.execute("UPDATE red_list SET target_days=? WHERE id=?", (val, item_id))
+            conn.commit()
+            conn.close()
+            pop.destroy()
+            if on_updated_cb:
+                on_updated_cb(val)
+
+        btn_row = tk.Frame(body, bg="#ffffff")
+        btn_row.pack()
+        tk.Button(btn_row, text="更新目標", command=apply_new_target, bg="#2ecc71", fg="white",
+                  font=("Microsoft JhengHei", 9, "bold"), relief="flat", padx=12, pady=3, cursor="hand2").pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_row, text="稍後再說", command=pop.destroy, bg="#95a5a6", fg="white",
+                  font=("Microsoft JhengHei", 9), relief="flat", padx=10, pady=3, cursor="hand2").pack(side=tk.LEFT, padx=5)
+
+        pop.transient(parent_win)
+        pop.grab_set()
+        ent_new.focus_set()
+        ent_new.select_range(0, 'end')
+
+    def edit_red_item(self, it):
+        win = tk.Toplevel(self.root)
+        win.title("赤榜項目詳情與打卡")
+        win.attributes("-topmost", True)
+        win.resizable(False, False)
+        win.configure(bg="#f5f6fa")
+        w_win, h_win = 355, 465
+        win.geometry(f"{w_win}x{h_win}+{self.root.winfo_x() + 30}+{max(20, self.root.winfo_y() - 10)}")
+
+        # 頂部主題色條
+        accent = it["color"] or "#e74c3c"
+        tk.Frame(win, bg=accent, height=6).pack(fill="x")
+
+        container = tk.Frame(win, bg="#f5f6fa", padx=14, pady=10)
+        container.pack(fill="both", expand=True)
+
+        # 頂部列：到期日倒數徽章 + 右上角垃圾桶刪除小圖示
+        top_header = tk.Frame(container, bg="#f5f6fa")
+        top_header.pack(fill="x", pady=(0, 8))
+
+        cd_txt = "📅 尚未設定到期日"
+        cd_bg, cd_fg = "#ecf0f1", "#7f8c8d"
+        if it["due"]:
+            try:
+                dd = datetime.strptime(it["due"], "%Y-%m-%d").date()
+                delta = (dd - datetime.now().date()).days
+                rel = "就是今天！" if delta == 0 else (f"倒數 {delta} 天" if delta > 0 else f"已過 {-delta} 天")
+                cd_txt = f"⏳ 到期日 {dd.month}/{dd.day} ｜ {rel}"
+                cd_bg, cd_fg = "#fdecea", "#c0392b"
+            except Exception:
+                pass
+        lbl_cd = tk.Label(top_header, text=cd_txt, font=("Microsoft JhengHei", 10, "bold"),
+                          bg=cd_bg, fg=cd_fg, pady=5, padx=8)
+        lbl_cd.pack(side=tk.LEFT, fill="x", expand=True)
+
+        def dele():
+            if not messagebox.askyesno("刪除確認", f"確定要刪除「{it['name']}」及其所有打卡紀錄嗎？", parent=win):
+                return
+            _hide_cell_tip()
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute("DELETE FROM red_item_checkins WHERE item_id=?", (it["id"],))
+            cur.execute("DELETE FROM red_list WHERE id=?", (it["id"],))
+            conn.commit()
+            conn.close()
+            win.destroy()
+            self.render_red_chips()
+            self.render_red_grid()
+
+        btn_trash = tk.Canvas(top_header, width=22, height=24, bg="#f5f6fa",
+                              highlightthickness=0, bd=0, cursor="hand2")
+        btn_trash.pack(side=tk.RIGHT, padx=(6, 0))
+
+        def _draw_trash_icon(color):
+            btn_trash.delete("all")
+            kw = dict(fill=color, width=2, capstyle="round", joinstyle="round")
+            # 蓋子把手
+            btn_trash.create_line(8, 6, 9, 4, 13, 4, 14, 6, **kw)
+            # 蓋子橫槓
+            btn_trash.create_line(4, 6, 18, 6, **kw)
+            # 桶身（圓角底部）
+            btn_trash.create_line(6, 9, 6, 18, 8, 20, 14, 20, 16, 18, 16, 9, **kw)
+            # 桶身內三條直線
+            for x in (9, 11, 13):
+                btn_trash.create_line(x, 11, x, 17, **kw)
+
+        _draw_trash_icon("#e74c3c")
+        btn_trash.bind("<Enter>", lambda e: _draw_trash_icon("#c0392b"))
+        btn_trash.bind("<Leave>", lambda e: _draw_trash_icon("#e74c3c"))
+        btn_trash.bind("<Button-1>", lambda e: dele())
+
+        # ===== 卡片 1：累積打卡與綠色進度方格 =====
+        card_chk = tk.Frame(container, bg="#ffffff", padx=12, pady=10,
+                            highlightbackground="#dcdde1", highlightthickness=1)
+        card_chk.pack(fill="x", pady=(0, 8))
+
+        stat_top = tk.Frame(card_chk, bg="#ffffff")
+        stat_top.pack(fill="x")
+
+        # 左側：累積打卡總數字
+        left_stat = tk.Frame(stat_top, bg="#ffffff")
+        left_stat.pack(side=tk.LEFT)
+        tk.Label(left_stat, text="累積打卡天數", font=("Microsoft JhengHei", 8), fg="#7f8c8d", bg="#ffffff").pack(anchor="w")
+        lbl_cum_num = tk.Label(left_stat, text="0", font=("Helvetica", 22, "bold"), fg="#27ae60", bg="#ffffff")
+        lbl_cum_num.pack(anchor="w")
+
+        # 右側：可變更的目標數字
+        right_stat = tk.Frame(stat_top, bg="#ffffff")
+        right_stat.pack(side=tk.RIGHT)
+        tk.Label(right_stat, text="目標天數 (0=無上限)", font=("Microsoft JhengHei", 8), fg="#7f8c8d", bg="#ffffff").pack(anchor="e")
+        target_ctrl = tk.Frame(right_stat, bg="#ffffff")
+        target_ctrl.pack(anchor="e", pady=(2, 0))
+
+        var_target = tk.StringVar(value=str(it.get("target", 0)))
+        ent_target = tk.Entry(target_ctrl, textvariable=var_target, width=5, font=("Arial", 11, "bold"),
+                              justify="center", bg="#f8f9fa", relief="solid", bd=1)
+        ent_target.pack(side=tk.LEFT, padx=(0, 4))
+
+        # 綠色格子進度畫布
+        grid_wrap = tk.Frame(card_chk, bg="#ffffff")
+        grid_wrap.pack(fill="x", pady=(6, 8))
+        chk_canvas = tk.Canvas(grid_wrap, height=64, bg="#1e1e1e", highlightthickness=0)
+        chk_sb = ttk.Scrollbar(grid_wrap, orient="vertical", command=chk_canvas.yview)
+        chk_canvas.configure(yscrollcommand=chk_sb.set)
+        chk_canvas.pack(side=tk.LEFT, fill="x", expand=True)
+        chk_sb.pack(side=tk.RIGHT, fill="y")
+
+        lbl_grid_hint = tk.Label(card_chk, text="", font=("Arial", 8), fg="#7f8c8d", bg="#ffffff")
+        lbl_grid_hint.pack(anchor="w", pady=(0, 6))
+
+        btn_checkin = tk.Button(card_chk, text="", font=("Microsoft JhengHei", 10, "bold"),
+                                relief="flat", pady=5, cursor="hand2")
+        btn_checkin.pack(fill="x")
+
+        state = {"dates": [], "target": it.get("target", 0)}
+        cell_tip = {"win": None, "idx": None}
+
+        def _hide_cell_tip(e=None):
+            if cell_tip["win"] is not None:
+                try:
+                    cell_tip["win"].destroy()
+                except Exception:
+                    pass
+                cell_tip["win"] = None
+            cell_tip["idx"] = None
+
+        def _on_chk_canvas_hover(event):
+            cx = chk_canvas.canvasx(event.x)
+            cy = chk_canvas.canvasy(event.y)
+            found_idx = None
+            for obj in chk_canvas.find_overlapping(cx, cy, cx, cy):
+                for tag in chk_canvas.gettags(obj):
+                    if tag.startswith("gcell_"):
+                        try:
+                            found_idx = int(tag[6:])
+                        except ValueError:
+                            found_idx = None
+                        break
+                if found_idx is not None:
+                    break
+
+            if found_idx is not None and 0 <= found_idx < len(state["dates"]):
+                if cell_tip["idx"] != found_idx:
+                    _hide_cell_tip()
+                    d_str = state["dates"][found_idx]
+                    today_s = datetime.now().date().strftime("%Y-%m-%d")
+                    suffix = "（今日）" if d_str == today_s else ""
+                    tip = tk.Toplevel(win)
+                    tip.wm_overrideredirect(True)
+                    tip.attributes("-topmost", True)
+                    tk.Label(
+                        tip,
+                        text=f"第 {found_idx + 1} 天｜{d_str}{suffix}",
+                        bg="#fffbcc",
+                        fg="#111111",
+                        font=("Microsoft JhengHei", 8, "bold"),
+                        relief="solid",
+                        bd=1,
+                        padx=6,
+                        pady=2
+                    ).pack()
+                    cell_tip["win"] = tip
+                    cell_tip["idx"] = found_idx
+                if cell_tip["win"] is not None:
+                    cell_tip["win"].geometry(f"+{event.x_root + 12}+{event.y_root + 14}")
+            else:
+                _hide_cell_tip()
+
+        chk_canvas.bind("<Motion>", _on_chk_canvas_hover)
+        chk_canvas.bind("<Leave>", _hide_cell_tip)
+
+        def load_checkin_state():
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute("SELECT target_days FROM red_list WHERE id=?", (it["id"],))
+            row = cur.fetchone()
+            state["target"] = (row[0] if row and row[0] is not None else 0)
+            cur.execute("SELECT checkin_date FROM red_item_checkins WHERE item_id=? ORDER BY checkin_date ASC", (it["id"],))
+            state["dates"] = [r[0] for r in cur.fetchall()]
+            conn.close()
+            var_target.set(str(state["target"]))
+
+        def render_checkin_ui():
+            _hide_cell_tip()
+            dates = state["dates"]
+            cnt = len(dates)
+            tgt = state["target"]
+            today_str = datetime.now().date().strftime("%Y-%m-%d")
+            checked_today = (today_str in dates)
+
+            lbl_cum_num.config(text=f"{cnt} 天" if tgt <= 0 else f"{cnt} / {tgt} 天")
+
+            # 繪製綠色格子：最小顯示數量為 max(當前累積已打卡天數, 目標天數)
+            chk_canvas.delete("all")
+            pad, cell, gap = 6, 15, 3
+            cw = 285
+            cols = max(10, (cw - pad * 2 + gap) // (cell + gap))
+            total_cells = max(cnt, tgt)
+
+            if total_cells == 0:
+                chk_canvas.create_text(
+                    cw // 2, 32,
+                    text="尚無打卡格子（點擊下方打卡或設定目標天數）",
+                    fill="#7f8fa6",
+                    font=("Microsoft JhengHei", 8)
+                )
+                chk_canvas.configure(scrollregion=(0, 0, cw, 64))
+            else:
+                for idx in range(total_cells):
+                    r = idx // cols
+                    c_idx = idx % cols
+                    x = pad + c_idx * (cell + gap)
+                    y = pad + r * (cell + gap)
+                    if idx < cnt:
+                        # 已打卡：翠綠色方格（綁定 gcell_idx 供滑鼠停留顯示日期）
+                        d_str = dates[idx]
+                        fill = "#2ecc71" if d_str != today_str else "#27ae60"
+                        outline = "#a3e4d7" if d_str == today_str else "#1e8449"
+                        chk_canvas.create_rectangle(
+                            x, y, x + cell, y + cell,
+                            fill=fill, outline=outline, width=1,
+                            tags=(f"gcell_{idx}",)
+                        )
+                    else:
+                        # 未達成的目標格：暗灰方格
+                        chk_canvas.create_rectangle(
+                            x, y, x + cell, y + cell,
+                            fill="#2f3542", outline="#57606f", width=1
+                        )
+
+                rows_cnt = (total_cells + cols - 1) // cols
+                chk_canvas.configure(scrollregion=(0, 0, cw, pad * 2 + rows_cnt * (cell + gap)))
+
+            if tgt > 0:
+                pct = min(100, int(cnt * 100 / tgt))
+                rem = max(0, tgt - cnt)
+                lbl_grid_hint.config(text=f"達成率 {pct}%（還差 {rem} 天；滑鼠停在綠格看日期）" if rem > 0 else "🎉 已達成目前設定的目標天數！")
+            else:
+                lbl_grid_hint.config(text=f"已累積 {cnt} 個綠色格子（滑鼠停在綠格看打卡日期）" if cnt > 0 else "可於上方設定目標天數，或直接開始打卡")
+
+            if checked_today:
+                btn_checkin.config(text="↩ 取消今日打卡", bg="#95a5a6", fg="white", activebackground="#7f8c8d")
+            else:
+                btn_checkin.config(text="✓ 今日打卡 (+1 綠格)", bg="#2ecc71", fg="white", activebackground="#27ae60")
+
+        def save_target(e=None):
+            try:
+                new_t = max(0, int(var_target.get().strip() or 0))
+            except ValueError:
+                messagebox.showerror("錯誤", "目標天數請輸入非負整數", parent=win)
+                var_target.set(str(state["target"]))
+                return
+            conn = sqlite3.connect(DB_FILE)
+            conn.execute("UPDATE red_list SET target_days=? WHERE id=?", (new_t, it["id"]))
+            conn.commit()
+            conn.close()
+            state["target"] = new_t
+            render_checkin_ui()
+            self.render_red_chips()
+
+        tk.Button(target_ctrl, text="設定", command=save_target, bg="#3498db", fg="white",
+                  font=("Microsoft JhengHei", 8, "bold"), relief="flat", padx=6, cursor="hand2").pack(side=tk.LEFT)
+        ent_target.bind("<Return>", save_target)
+
+        def toggle_today_checkin():
+            today_str = datetime.now().date().strftime("%Y-%m-%d")
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute("SELECT 1 FROM red_item_checkins WHERE item_id=? AND checkin_date=?", (it["id"], today_str))
+            exists = cur.fetchone() is not None
+
+            if exists:
+                cur.execute("DELETE FROM red_item_checkins WHERE item_id=? AND checkin_date=?", (it["id"], today_str))
+            else:
+                cur.execute("INSERT INTO red_item_checkins (item_id, checkin_date) VALUES (?, ?)", (it["id"], today_str))
+
+            cur.execute("SELECT COUNT(*) FROM red_item_checkins WHERE item_id=?", (it["id"],))
+            new_cnt = cur.fetchone()[0]
+            cur.execute("UPDATE red_list SET checkin_count=? WHERE id=?", (new_cnt, it["id"]))
+            conn.commit()
+            conn.close()
+
+            load_checkin_state()
+            render_checkin_ui()
+            self.render_red_chips()
+
+            # 打卡後若累積數量等於目標數字，跳出恭喜並更新目標數字的提示框
+            if (not exists) and state["target"] > 0 and new_cnt == state["target"]:
+                def _on_goal_updated(updated_val):
+                    state["target"] = updated_val
+                    var_target.set(str(updated_val))
+                    render_checkin_ui()
+                    self.render_red_chips()
+                self._show_red_goal_reached_popup(win, it["id"], e_name.get().strip() or it["name"], new_cnt, _on_goal_updated)
+
+        btn_checkin.config(command=toggle_today_checkin)
+
+        # ===== 卡片 2：基本屬性編輯 =====
+        card_info = tk.Frame(container, bg="#ffffff", padx=12, pady=10,
+                             highlightbackground="#dcdde1", highlightthickness=1)
+        card_info.pack(fill="x", pady=(0, 8))
+
+        tk.Label(card_info, text="項目名稱：", font=("Microsoft JhengHei", 9), bg="#ffffff", fg="#2c3e50").grid(row=0, column=0, sticky="e", pady=3)
+        e_name = tk.Entry(card_info, width=20, font=("Microsoft JhengHei", 9), bg="#f8f9fa", relief="solid", bd=1)
+        e_name.insert(0, it["name"])
+        e_name.grid(row=0, column=1, columnspan=3, sticky="w", pady=3, padx=(4, 0))
+
+        tk.Label(card_info, text="到期日：", font=("Microsoft JhengHei", 9), bg="#ffffff", fg="#2c3e50").grid(row=1, column=0, sticky="e", pady=3)
+        e_due = tk.Entry(card_info, width=7, font=("Arial", 9), bg="#f8f9fa", relief="solid", bd=1)
+        if it["due"]:
+            try:
+                dd = datetime.strptime(it["due"], "%Y-%m-%d").date()
+                e_due.insert(0, f"{dd.month:02d}{dd.day:02d}")
+            except Exception:
+                pass
+        e_due.grid(row=1, column=1, sticky="w", pady=3, padx=(4, 0))
+        tk.Label(card_info, text="(MMDD，空=無)", font=("Arial", 7), fg="#95a5a6", bg="#ffffff").grid(row=1, column=2, columnspan=2, sticky="w", padx=4)
+
+        tk.Label(card_info, text="技能(1-10)：", font=("Microsoft JhengHei", 9), bg="#ffffff", fg="#2c3e50").grid(row=2, column=0, sticky="e", pady=3)
+        sp_skill = tk.Spinbox(card_info, from_=0, to=10, width=4, font=("Arial", 9))
+        sp_skill.delete(0, 'end'); sp_skill.insert(0, str(it.get("skill", 0)))
+        sp_skill.grid(row=2, column=1, sticky="w", pady=3, padx=(4, 0))
+
+        tk.Label(card_info, text="價值(1-5)：", font=("Microsoft JhengHei", 9), bg="#ffffff", fg="#2c3e50").grid(row=2, column=2, sticky="e", pady=3, padx=(6, 0))
+        sp_value = tk.Spinbox(card_info, from_=0, to=5, width=4, font=("Arial", 9))
+        sp_value.delete(0, 'end'); sp_value.insert(0, str(it.get("value", 0)))
+        sp_value.grid(row=2, column=3, sticky="w", pady=3, padx=(4, 0))
+
+        def save():
+            nm = e_name.get().strip()
+            if not nm:
+                messagebox.showerror("錯誤", "名稱不可為空", parent=win)
+                return
+            raw = e_due.get().strip()
+            due = ""
+            if raw:
+                if len(raw) != 4 or not raw.isdigit():
+                    messagebox.showerror("錯誤", "到期日格式 MMDD，例 1225", parent=win)
+                    return
+                mon, day = int(raw[:2]), int(raw[2:])
+                try:
+                    today = datetime.now().date()
+                    d = datetime(today.year, mon, day).date()
+                    if d < today:
+                        d = datetime(today.year + 1, mon, day).date()
+                    due = d.strftime("%Y-%m-%d")
+                except ValueError:
+                    messagebox.showerror("錯誤", "沒有這個日期", parent=win)
+                    return
+            try:
+                skill = max(0, min(10, int(sp_skill.get() or 0)))
+            except ValueError:
+                skill = 0
+            try:
+                value = max(0, min(5, int(sp_value.get() or 0)))
+            except ValueError:
+                value = 0
+            try:
+                tgt_val = max(0, int(var_target.get().strip() or 0))
+            except ValueError:
+                tgt_val = state["target"]
+
+            _hide_cell_tip()
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute("UPDATE red_list SET dream=?, due_date=?, skill_level=?, value_level=?, target_days=? WHERE id=?",
+                        (nm, due, skill, value, tgt_val, it["id"]))
+            conn.commit()
+            conn.close()
+            win.destroy()
+            self.render_red_chips()
+            self.render_red_grid()
+
+        btns = tk.Frame(container, bg="#f5f6fa")
+        btns.pack(fill="x", pady=2)
+        tk.Button(btns, text="💾 儲存變更", command=save, bg="#2ecc71", fg="white",
+                  font=("Microsoft JhengHei", 9, "bold"), relief="flat", pady=5, cursor="hand2").pack(fill="x")
+
+        win.protocol("WM_DELETE_WINDOW", lambda: (_hide_cell_tip(), win.destroy()))
+        load_checkin_state()
+        render_checkin_ui()
+        win.transient(self.root)
+        win.grab_set()
+
+    def render_red_grid(self):
+        c = self.red_canvas
+        c.delete("all")
+        today = datetime.now().date()
+        today_str = today.strftime("%Y-%m-%d")
+        end = self.cal_ranges[self.cal_range_key]
+        items = self._red_items()
+        due_map = {}
+        for it in items:
+            if it["due"]:
+                due_map.setdefault(it["due"], []).append(it)
+        self._red_due_map = due_map
+
+        total = (end - today).days + 1
+        for key, b in self.cal_range_btns.items():
+            b.config(bg="#2980b9" if key == self.cal_range_key else "#333", fg="white")
+        self.cal_info.config(text=f"今天 → {end.year}/{end.month}/{end.day} 共 {total} 天 "
+                                  f"（彩色格＝有項目到期；滑鼠移到任一格看日期與倒數）")
+
+        pad, cell, gap = 6, 16, 3
+        w = max(c.winfo_width(), 200)
+        cols = max(7, (w - pad * 2 + gap) // (cell + gap))
+        d = today
+        i = 0
+        while d <= end:
+            ds = d.strftime("%Y-%m-%d")
+            col = i % cols
+            row = i // cols
+            x = pad + col * (cell + gap)
+            y = pad + row * (cell + gap)
+            if ds in due_map:
+                fill = due_map[ds][0]["color"]
+                oc, ow = "#333333", 1
+            elif ds < today_str:
+                fill, oc, ow = "#b9bcc2", "#a7aab0", 1
+            else:
+                fill, oc, ow = "#ffffff", "#c7cad0", 1
+            if ds == today_str:
+                oc, ow = "#f1c40f", 2
+            c.create_rectangle(x, y, x + cell, y + cell, fill=fill, outline=oc, width=ow,
+                               tags=(f"day_{ds}",))
+            d += timedelta(days=1)
+            i += 1
+        rows = (i + cols - 1) // cols
+        c.configure(scrollregion=(0, 0, w, pad * 2 + rows * (cell + gap)))
+
+    def on_red_grid_hover(self, event):
+        c = self.red_canvas
+        x, y = c.canvasx(event.x), c.canvasy(event.y)
+        ds = None
+        for obj in c.find_overlapping(x, y, x, y):
+            for t in c.gettags(obj):
+                if t.startswith("day_"):
+                    ds = t[4:]
+                    break
+            if ds:
+                break
+        due = getattr(self, "_red_due_map", {})
+        if ds:
+            if ds != self._red_tip_ds:
+                self._show_red_tip(event, ds, due.get(ds, []))
+            else:
+                self._move_red_tip(event)
+        else:
+            self._hide_red_tip()
+
+    def _show_red_tip(self, event, ds, items):
+        self._hide_red_tip()
+        try:
+            dd = datetime.strptime(ds, "%Y-%m-%d").date()
+        except Exception:
+            return
+        wz = ["一", "二", "三", "四", "五", "六", "日"][dd.weekday()]
+        delta = (dd - datetime.now().date()).days
+        rel = "今天" if delta == 0 else (f"還有 {delta} 天" if delta > 0 else f"已過 {-delta} 天")
+        head = f"{dd.month}/{dd.day}（週{wz}） {rel}"
+        text = head + ("\n" + "\n".join(f"・{it['name']}" for it in items) if items else "")
+        tip = tk.Toplevel(self.root)
+        tip.wm_overrideredirect(True)
+        tip.attributes("-topmost", True)
+        tk.Label(tip, text=text, bg="#fffbcc", fg="#111111", font=("Arial", 9),
+                 justify="left", relief="solid", bd=1, padx=6, pady=3).pack()
+        self.red_tip = tip
+        self._red_tip_ds = ds
+        self._move_red_tip(event)
+
+    def _move_red_tip(self, event):
+        tip = getattr(self, "red_tip", None)
+        if not tip:
+            return
+        try:
+            tip.update_idletasks()
+            tw, th = tip.winfo_reqwidth(), tip.winfo_reqheight()
+            sw, sh = tip.winfo_screenwidth(), tip.winfo_screenheight()
+            x = event.x_root + 14
+            y = event.y_root + 16
+            if x + tw > sw - 4:
+                x = event.x_root - tw - 14
+            if x < 4:
+                x = 4
+            if y + th > sh - 4:
+                y = event.y_root - th - 14
+            if y < 4:
+                y = 4
+            tip.geometry(f"+{x}+{y}")
+        except Exception:
+            pass
+
+    def _hide_red_tip(self):
+        if getattr(self, "red_tip", None):
+            try:
+                self.red_tip.destroy()
+            except Exception:
+                pass
+            self.red_tip = None
+        self._red_tip_ds = None
 
     def show_red_guide(self):
         guide_text = (
             "🚩 【猛的赤榜指南】\n\n"
-            "• 記錄一直想做但尚未實現的願望清單。\n"
-            "• 長按項目上下拖移即可直接調整先後排序。\n"
-            "• 雙擊內容格子可隨時進行編輯與修改。\n\n"
+            "• 上方「項目」用新增建立；點項目色塊可開啟詳情、累積打卡與目標設定。\n"
+            "• 在「既定行事曆」新增項目時，勾選「同步赤榜」可一併設定並加入赤榜。\n"
+            "• 點開項目每天可打卡一次（多一個綠色格子），滑鼠停在綠格可查看打卡日期。\n"
+            "• 當天已打卡的項目會暫時排到最後面，跨入新的一天自動恢復原本排序。\n"
+            "• 設定目標天數後，當累積打卡等於目標天數時會跳出恭喜並更新目標視窗。\n"
+            "• 每個項目有專屬顏色，會顯示在下方它到期日的那一格。\n"
+            "• 下方格子＝從今天到所選日期，一天一格、連續排列。\n"
+            "• 黃框＝今天，灰＝已過，白＝未來；滑鼠移到任一格會浮出日期與倒數天數。\n\n"
             "THIS PAGE SINCE 115/07/16 RC"
         )
         messagebox.showinfo("猛的赤榜", guide_text)
 
-    def add_red_item(self):
-        dream = self.entry_red_dream.get().strip()
-        diff = self.combo_red_diff.get().strip()
-        t_cost = self.combo_red_time.get().strip()
-
-        if not dream:
-            messagebox.showerror("錯誤", "夢想項目不可為空！")
-            return
-
-        conn = sqlite3.connect(DB_FILE)
-        cursor = conn.cursor()
-        cursor.execute("SELECT MIN(sort_order) FROM red_list")
-        min_order = cursor.fetchone()[0]
-        new_order = (min_order - 1) if (min_order is not None) else 0
-
-        cursor.execute("INSERT INTO red_list (dream, difficulty, time_cost, status, sort_order) VALUES (?, ?, ?, 0, ?)",
-                       (dream, diff, t_cost, new_order))
-        conn.commit()
-        conn.close()
-
-        self.entry_red_dream.delete(0, 'end')
-        self.load_red_items()
-
-    def load_red_items(self):
-        for r in self.tree_red.get_children():
-            self.tree_red.delete(r)
-
-        conn = sqlite3.connect(DB_FILE)
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, status, dream, difficulty, time_cost FROM red_list ORDER BY sort_order ASC, id DESC")
-        rows = cursor.fetchall()
-        conn.close()
-
-        for r in rows:
-            rid, status, dream, diff, t_cost = r
-            status_icon = "✔" if status == 1 else "⬜"
-            tag = 'done' if status == 1 else 'todo'
-            self.tree_red.insert("", "end", values=(rid, status_icon, dream, diff or "-", t_cost or "-"), tags=(tag,))
-
-    def on_red_tree_press(self, event):
-        region = self.tree_red.identify_region(event.x, event.y)
-        if region != "cell":
-            return
-            
-        col_id = self.tree_red.identify_column(event.x)
-        row_id = self.tree_red.identify_row(event.y)
-
-        if col_id == '#1' and row_id:
-            vals = self.tree_red.item(row_id, 'values')
-            if vals:
-                rid = vals[0]
-                new_status = 0 if vals[1] == "✔" else 1
-
-                conn = sqlite3.connect(DB_FILE)
-                cursor = conn.cursor()
-                cursor.execute("UPDATE red_list SET status=? WHERE id=?", (new_status, rid))
-                conn.commit()
-                conn.close()
-                self.load_red_items()
-                return "break"
-
-        if row_id:
-            self.drag_item = row_id
-            self.is_dragging = False
-
-    def on_red_tree_drag(self, event):
-        if not self.drag_item:
-            return
-            
-        self.is_dragging = True
-        target_row = self.tree_red.identify_row(event.y)
-        
-        if target_row and target_row != self.drag_item:
-            children = list(self.tree_red.get_children())
-            target_idx = children.index(target_row)
-            
-            self.tree_red.move(self.drag_item, '', target_idx)
-            self.tree_red.selection_set(self.drag_item)
-
-    def on_red_tree_release(self, event):
-        if self.is_dragging and self.drag_item:
-            self.save_red_item_order()
-            
-        self.drag_item = None
-        self.is_dragging = False
-
-    def save_red_item_order(self):
-        items = self.tree_red.get_children()
-        conn = sqlite3.connect(DB_FILE)
-        cursor = conn.cursor()
-        
-        for idx, item in enumerate(items):
-            rid = self.tree_red.item(item, 'values')[0]
-            cursor.execute("UPDATE red_list SET sort_order=? WHERE id=?", (idx, rid))
-            
-        conn.commit()
-        conn.close()
-
-    def on_red_tree_double_click(self, event):
-        region = self.tree_red.identify_region(event.x, event.y)
-        if region != "cell": return
-        row_id = self.tree_red.identify_row(event.y)
-        col_id = self.tree_red.identify_column(event.x)
-        if not row_id or not col_id: return
-
-        if col_id == '#1':
-            return
-
-        col_idx = int(col_id.replace('#', '')) - 1
-        disp_cols = ('狀態', '夢想清單', '難度', '耗時')
-        if col_idx >= len(disp_cols): return
-        field_name = disp_cols[col_idx]
-
-        item_vals = self.tree_red.item(row_id, 'values')
-        if not item_vals: return
-        rid = item_vals[0]
-        cur_val = item_vals[col_idx + 1]
-
-        x, y, w, h = self.tree_red.bbox(row_id, col_id)
-
-        if field_name == "難度":
-            edit_widget = ttk.Combobox(self.tree_red, values=["高", "中", "低", ""], state="readonly", font=("Arial", 8), justify="center")
-            edit_widget.set(cur_val if cur_val != "-" else "")
-        elif field_name == "耗時":
-            edit_widget = ttk.Combobox(self.tree_red, values=["大", "中", "少", ""], state="readonly", font=("Arial", 8), justify="center")
-            edit_widget.set(cur_val if cur_val != "-" else "")
-        else:
-            edit_widget = tk.Entry(self.tree_red, font=("Arial", 8), justify="center")
-            edit_widget.insert(0, cur_val)
-
-        edit_widget.place(x=x, y=y, width=w, height=h)
-        edit_widget.focus_set()
-
-        def _save_cell(e=None):
-            new_val = edit_widget.get().strip()
-            edit_widget.destroy()
-            if new_val == cur_val: return
-
-            conn = sqlite3.connect(DB_FILE)
-            cursor = conn.cursor()
-            if field_name == "夢想清單":
-                if not new_val:
-                    messagebox.showerror("錯誤", "夢想名稱不能為空！")
-                    conn.close()
-                    return
-                cursor.execute("UPDATE red_list SET dream=? WHERE id=?", (new_val, rid))
-            elif field_name == "難度":
-                cursor.execute("UPDATE red_list SET difficulty=? WHERE id=?", (new_val, rid))
-            elif field_name == "耗時":
-                cursor.execute("UPDATE red_list SET time_cost=? WHERE id=?", (new_val, rid))
-
-            conn.commit()
-            conn.close()
-            self.load_red_items()
-
-        edit_widget.bind("<Return>", _save_cell)
-        edit_widget.bind("<FocusOut>", _save_cell)
-        if field_name in ("難度", "耗時"):
-            edit_widget.bind("<<ComboboxSelected>>", _save_cell)
-
-    def delete_red_item(self):
-        selected = self.tree_red.selection()
-        if not selected: return
-        vals = self.tree_red.item(selected[0], 'values')
-        if not vals: return
-        rid = vals[0]
-
-        conn = sqlite3.connect(DB_FILE)
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM red_list WHERE id=?", (rid,))
-        conn.commit()
-        conn.close()
-        self.load_red_items()
 
     # --- 計時器：暖身 5 分鐘 → 碼表 + 番茄鐘循環 ---
     def _fmt(self, s):
@@ -2565,7 +3413,6 @@ class CPTrackerApp:
             status += "（暫停）"
         self.time_label.config(text=text, fg=color)
         self.lbl_phase.config(text=status)
-        # 按鈕的文字和顏色跟著計時狀態走
         if hasattr(self, 'btn_start_pause'):
             if self.timer_running:
                 self.btn_start_pause.config(text="暫停", bg="#f39c12")
@@ -2615,13 +3462,11 @@ class CPTrackerApp:
         if self.timer_running:
             return
 
-        # 按下開始就自動幫目前選的項目打勾
-        # auto_jump=False：打勾後下拉選單不跳到下一項，計時對象保持不變
         if target in self.plat_map and not self.done_var(target).get():
             self.done_var(target).set(True)
             self.handle_checkin(target, auto_jump=False)
 
-        if self.timer_phase == 'idle':   # 全新開始
+        if self.timer_phase == 'idle':
             self.current_timer_target = target
             self.timer_phase = 'warmup'
             self.phase_remaining = self.WARMUP_SEC
@@ -2630,7 +3475,7 @@ class CPTrackerApp:
             self.pomodoro_count = 0
             self.session_work_sec = 0
             self.unrecorded = 0
-            self.session_log = {}        # ★v8：新的一次計時 → 帳本從空白開始
+            self.session_log = {}
 
         self.timer_running = True
         self._show_time()
@@ -2645,9 +3490,8 @@ class CPTrackerApp:
         self.flush_record()
         self._show_time()
 
-    # ★v8：跳出「存檔 / 放棄 / 取消」視窗，等使用者選完才回傳答案
     def ask_end_choice(self):
-        choice = None                    # 預設是「取消」
+        choice = None
 
         win = tk.Toplevel(self.root)
         win.title("結束計時")
@@ -2666,7 +3510,7 @@ class CPTrackerApp:
                  font=("Arial", 10), justify="center").pack(pady=(0, 10))
 
         def pick(value):
-            nonlocal choice              # 改的是外面那個 choice，不是新建一個
+            nonlocal choice
             choice = value
             win.destroy()
 
@@ -2679,15 +3523,14 @@ class CPTrackerApp:
         tk.Button(btns, text="取消", width=6,
                   command=lambda: pick(None)).pack(side=tk.LEFT, padx=4)
 
-        win.protocol("WM_DELETE_WINDOW", lambda: pick(None))   # 按右上角 X = 取消
+        win.protocol("WM_DELETE_WINDOW", lambda: pick(None))
         win.bind("<Escape>", lambda e: pick(None))
         win.transient(self.root)
-        win.grab_set()                   # 鎖住主視窗，只能先回答這題
+        win.grab_set()
         win.focus_force()
-        self.root.wait_window(win)       # 程式停在這裡，等視窗關掉才往下
+        self.root.wait_window(win)
         return choice
 
-    # ★v8：照帳本把這次寫進資料庫的秒數扣回去
     def rollback_session(self):
         if not self.session_log:
             return
@@ -2699,8 +3542,8 @@ class CPTrackerApp:
             if not row:
                 continue
             daily, total, last_date = row
-            total = max(0, total - sec)              # max(0, …)：保險，不讓它變負數
-            if last_date == day:                     # 「今日時間」還是同一天的才扣
+            total = max(0, total - sec)
+            if last_date == day:
                 daily = max(0, daily - sec)
             cursor.execute("UPDATE time_stats SET daily_time=?, total_time=? WHERE platform=?",
                            (daily, total, target))
@@ -2710,20 +3553,19 @@ class CPTrackerApp:
         self.refresh_stats()
         self.update_today_accum_label()
 
-    # ★v8：結束時先暫停 → 問存不存 → 依答案處理
     def end_timer(self):
-        if self.timer_phase == 'idle':       # 根本沒在計時，不用問
+        if self.timer_phase == 'idle':
             return
 
         was_running = self.timer_running
         self._cancel_timer_job()
         self.timer_running = False
-        self.flush_record()                  # 把零頭秒數也寫進去（也會記進帳本）
+        self.flush_record()
         self._show_time()
 
         choice = self.ask_end_choice()
 
-        if choice is None:                   # 取消 → 回到原本狀態
+        if choice is None:
             if was_running:
                 self.timer_running = True
                 self._timer_job = self.root.after(1000, self._tick)
@@ -2757,7 +3599,6 @@ class CPTrackerApp:
         if not self.timer_running:
             return
 
-        # 暖身和專注的時間才算進統計，休息不算
         if self.timer_phase in ('warmup', 'focus'):
             self.session_work_sec += 1
             self.unrecorded += 1
@@ -2768,7 +3609,7 @@ class CPTrackerApp:
             self.phase_remaining -= 1
             if self.phase_remaining <= 0:
                 self.timer_phase = 'focus'
-                self.focus_elapsed = self.WARMUP_SEC   # 碼表接著暖身的 5 分鐘往上數
+                self.focus_elapsed = self.WARMUP_SEC
                 self.cycle_elapsed = 0
                 self.show_timer_popup("✅ 暖身 5 分鐘完成！", "接下來改成碼表計時，\n每 25 分鐘會提醒你休息 5 分鐘。")
 
@@ -2796,7 +3637,7 @@ class CPTrackerApp:
         if new == self.current_timer_target:
             return
         if self.timer_phase != 'idle':
-            self.flush_record()   # 還沒記的秒數先算給舊項目，計時繼續不中斷
+            self.flush_record()
         self.current_timer_target = new
 
     def flush_record(self):
@@ -2826,7 +3667,6 @@ class CPTrackerApp:
         conn.commit()
         conn.close()
 
-        # ★v8：寫進資料庫的同時記一筆帳，之後「放棄」才知道要扣多少
         key = (target, today)
         self.session_log[key] = self.session_log.get(key, 0) + seconds
 
@@ -2836,7 +3676,7 @@ class CPTrackerApp:
     def on_close(self):
         try: self.flush_record()
         except Exception: pass
-        try: self.float_draw.save()        # ★ 新增：關閉前把畫的內容存起來
+        try: self.float_draw.save()
         except Exception: pass
         self.root.destroy()
 
@@ -2872,10 +3712,8 @@ class CPTrackerApp:
         conn.commit()
         conn.close()
 
-        # 畫面在這次點擊處理完之後才重畫，避免刪掉正在被點的勾選框
         self.root.after_idle(self.render_checkin_panel)
 
-        # 勾掉的是「正在計時的項目」→ 自動切到下一項，計時接續
         if auto_jump and is_checked and self.combo_target.get() == platform:
             self.update_target_default()
         self.refresh_stats()
@@ -2909,7 +3747,6 @@ class CPTrackerApp:
         self.update_target_default()
 
     def show_guide(self):
-        # ★v10：顯示「實際搶到」的快捷鍵（沒搶到就提示）
         panel_key = self.float_draw.panel_hotkey_text or "（目前沒有可用的快捷鍵）"
 
         guide_text = (
@@ -2938,11 +3775,13 @@ class CPTrackerApp:
             "\n"
             "📅 賽事與補題\n"
             "• Other 類別可以自訂分類名稱，並單獨篩選。\n"
+            "• 新增時可勾選「同步赤榜」並編輯相關參數。\n"
             "• 在「戰力與補題」雙擊比賽，可以勾選每一題的補題進度。\n"
+            "• 在「課業安排」雙擊既定事項，可以切換灰色 / 原本。\n"
             "\n"
             "🚩 猛的赤榜\n"
-            "• 記錄一直想做、但還沒實現的願望。\n"
-            "• 按住項目上下拖移可以排序，點狀態欄可切換完成。\n"
+            "• 記錄一直想做、但還沒實現的願望與重要期限。\n"
+            "• 點色塊可編輯名稱 / 到期日 / 技能提升 / 價值感 / 累積打卡與目標天數。\n"
             "\n"
             "✎ 懸浮畫筆\n"
             "【開關】\n"
@@ -2959,7 +3798,7 @@ class CPTrackerApp:
             "【編輯】\n"
             "• Ctrl+A：全選\n"
             "• Delete：刪除框選的線\n"
-            "• Ctrl+Z：上一步　Ctrl+Y：下一步\n"
+            "• Ctrl+Z：上一步 Ctrl+Y：下一步\n"
             "• Esc：有選取 → 取消選取；沒選取 → 結束畫畫\n"
             "• 畫的內容會自動保存，下次開啟還在。\n"
             "\n"
@@ -2970,7 +3809,7 @@ class CPTrackerApp:
 
     def update_target_default(self):
         nxt = next((p for p in self.task_order if not self.done_var(p).get()), None)
-        if nxt is None:   # 全部完成：保留目前選擇
+        if nxt is None:
             if not self.combo_target.get():
                 self.combo_target.set(self.task_order[0])
                 self.on_target_changed()
@@ -2980,7 +3819,6 @@ class CPTrackerApp:
             self.on_target_changed()
 
     def check_cross_day(self):
-        # 打卡：午夜 0 點換日
         today = datetime.now().strftime('%Y-%m-%d')
         conn = sqlite3.connect(DB_FILE)
         cursor = conn.cursor()
@@ -2997,10 +3835,12 @@ class CPTrackerApp:
             self.update_target_default()
             self.refresh_stats()
             self.update_today_accum_label()
+            if hasattr(self, 'red_chip_frame'):
+                self.render_red_chips()
+                self.render_red_grid()
             
         conn.close()
 
-        # 時間軸與計畫：早上 6 點換日
         if self.shift_timeline_if_needed():
             self.render_hourly_timeline()
 
