@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>組語期末衝刺</title>
+<meta name="claude:search" content="x86 MASM 組合語言期末考複習平台，分成填空特訓、上機實作、A4 雙面大抄和錯題本四個分頁。填空題每格即時對答並附逐空詳解，上機實作提供逐步提示、可複製的完整解答與計時器。綠色頁首、白底程式碼卡片，手機與電腦都能用。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#55605a,#9fb3a7);--g:#00a862;--gd:light-dark(#00854d,#3fd08d);--mist:light-dark(#eafaf2,#0d2419);--line:light-dark(#d5e6dc,#1f3a2c);--code:light-dark(#f5f8f6,#0b1c13);--bad:light-dark(#c62828,#ff7a7a);--badbg:light-dark(#fdecec,#3a1414);--okbg:light-dark(#e3f7ec,#0f3322);--hl:light-dark(#ffd84a,#7a6200)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,"Noto Sans Mono CJK TC",monospace}
+pre{overflow-x:auto;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding:28px 0 22px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:8px 0 18px;opacity:.95;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats div{background:rgba(0,0,0,.16);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:700 clamp(22px,4vw,32px)/1.1 "Space Grotesk",sans-serif}
+.stats span{font-size:13px;opacity:.9}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--g)}
+</style>
+<header><div class="wrap">
+<h1>組合語言期末衝刺</h1>
+<p>第一階段填空 → 第二階段上機（可帶 A4 雙面大抄）。先刷填空把語法記熟，再做 6 題上機，最後把大抄印出來。</p>
+<div class="stats">
+<div><b id="sAcc">–</b><span>填空正確率</span></div>
+<div><b id="sDone">0</b><span id="sDoneL">已作答題數</span></div>
+<div><b id="sLab">0/6</b><span>上機完成</span></div>
+<div><b id="sWrong">0</b><span>錯題本</span></div>
+</div>
+</div></header>
+<nav><div class="wrap">
+<a href="#fill" data-v="fill">填空特訓</a>
+<a href="#lab" data-v="lab">上機實作</a>
+<a href="#sheet" data-v="sheet">A4 大抄</a>
+<a href="#wrong" data-v="wrong">錯題本</a>
+</div></nav>
+
+<style>
+main{padding:22px 0 60px}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chips button{flex:none;min-height:40px;border-radius:20px;font-size:14px;padding:0 14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips small{opacity:.7;margin-left:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px}
+.bar .grow{flex:1}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.tag{background:var(--mist);color:var(--gd);border-radius:6px;padding:2px 8px;font-weight:600}
+.qtext{font-size:clamp(18px,2.6vw,21px);font-weight:600;margin:10px 0 6px}
+.vocab{font-size:14px;color:var(--mute);margin-bottom:12px}
+.code{font-family:"JetBrains Mono",Consolas,"Noto Sans Mono CJK TC",monospace;background:var(--code);border-radius:12px;padding:14px 16px;font-size:14px;line-height:2.05;white-space:pre;overflow-x:auto}
+.code input{font:600 16px "JetBrains Mono",monospace;border:0;border-bottom:2px solid var(--g);background:var(--hl);background:light-dark(#fff6cc,#2d2a10);color:var(--ink);padding:1px 4px;border-radius:4px 4px 0 0;min-width:3ch}
+.code input.ok{background:var(--okbg);border-color:var(--g)}
+.code input.no{background:var(--badbg);border-color:var(--bad)}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opts button{text-align:left;padding:10px 14px;line-height:1.45}
+.opts button.ok{background:var(--okbg);border-color:var(--g)}
+.opts button.no{background:var(--badbg);border-color:var(--bad)}
+.opts button small{display:block;margin-top:4px;color:var(--mute);font-size:14px}
+.exp{margin-top:16px;display:grid;gap:8px}
+.exp div{border-radius:10px;padding:10px 12px;background:var(--mist);font-size:15px}
+.exp div.no{background:var(--badbg)}
+.exp b{font-family:"JetBrains Mono",monospace}
+.verdict{font-weight:700;font-size:18px;margin-top:14px}
+.verdict.ok{color:var(--gd)}.verdict.no{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hint{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-fill">
+<div class="chips" id="chips"></div>
+<div class="bar">
+<button id="mRand" class="pri">隨機出題</button>
+<button id="mSeq">依序</button>
+<span class="grow"></span>
+<span class="meta" id="pos"></span>
+</div>
+<div class="card" id="qcard"></div>
+<p class="hint">電腦：Enter 檢查／下一題。答案不分大小寫，多的空白不影響。</p>
+</section>
+
+<style>
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--mist);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.timer b{font:700 clamp(30px,6vw,42px)/1 "Space Grotesk",sans-serif;min-width:5ch}
+.timer span{flex:1;color:var(--mute);font-size:14px;min-width:12em}
+details.lab{border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.lab>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center}
+details.lab>summary::-webkit-details-marker{display:none}
+details.lab>summary h3{font-size:19px;flex:1}
+details.lab>summary .no{font:700 15px "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 9px}
+details.lab[data-done] >summary .no{background:var(--g)}
+.lb{padding:0 18px 18px}
+.lb h4{margin:18px 0 6px;font-size:15px;color:var(--gd)}
+.lb .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.lb .two{grid-template-columns:minmax(0,1fr)}}
+.lb pre{background:var(--code);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.lb ol{padding-left:1.3em;margin:0}
+.lb li{margin:8px 0}
+.lb li details summary{cursor:pointer;color:var(--gd);font-size:14px;font-weight:600}
+.lb li details pre{margin-top:6px}
+.lb ul.pit{margin:0;padding-left:1.2em}
+.sol{position:relative}
+.sol button.cp{position:sticky;left:100%;float:right;min-height:36px;font-size:13px;margin:6px}
+.lab-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+</style>
+<section class="view" id="v-lab">
+<div class="timer">
+<b id="tm">50:00</b>
+<span>模擬上機計時。先只看「題目」和「步驟」自己寫，卡住再打開提示，最後才看解答。</span>
+<button id="tGo" class="pri">開始</button>
+<button id="tRe">重設</button>
+</div>
+<div id="labs"></div>
+</section>
+
+<style>
+.sheetwrap.zoom{overflow:auto;height:auto!important}.sheetwrap.zoom .scaler{transform:none!important}
+.sheetwrap{overflow:hidden;border-radius:12px;background:light-dark(#e9eeeb,#0b1c13);padding:12px}
+.sheetwrap .scaler{transform-origin:0 0}
+.sheetwrap .a4{box-shadow:0 2px 12px rgba(0,0,0,.18);margin-bottom:12px}
+.a4{width:210mm;height:297mm;padding:6mm 6mm 5mm;background:#fff;color:#000;font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;font-size:10.2pt;line-height:1.22;overflow:hidden;page-break-after:always;box-sizing:border-box}
+.a4 h2{font-size:10pt;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:1.2pt solid #000;display:flex;justify-content:space-between}
+.a4 h2 small{font-weight:400;font-size:8pt}
+.a4 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5mm}
+.a4 h3{font-size:8pt;margin:1.6mm 0 .6mm;background:#00a862;color:#fff;padding:.3mm 1.2mm}
+.a4 section>h3:first-child{margin-top:0}
+.a4 pre{font-family:"DejaVu Sans Mono","Noto Sans Mono CJK TC",monospace;font-size:8.4pt;line-height:1.2;margin:0;white-space:pre;background:#f3f6f4;padding:.8mm 1mm;overflow:hidden}
+.a4 table{border-collapse:collapse;width:100%;font-size:8.7pt}
+.a4 td,.a4 th{border:.4pt solid #999;padding:.25mm .8mm;vertical-align:top;text-align:left}
+.a4 th{background:#e6efe9}
+.a4 p{margin:.6mm 0}
+.a4 .warn{border-left:1.4pt solid #d40000;padding-left:1mm}
+
+.sheetnote{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sheetnote p{flex:1;margin:0;min-width:16em}
+</style>
+<section class="view" id="v-sheet">
+<div class="sheetnote"><p>正面「語法速查」、反面「範本」，A4 雙面剛好。列印用的 PDF 已另外傳給你；這裡可以先在手機上看。</p><button id="zm">放大閱讀</button></div>
+<div class="sheetwrap" id="sw"><div class="scaler" id="sc">
+<div class="a4" id="p1">
+<h2>組合語言期末大抄 ① 語法速查　<small>U11416019 朱芊叡</small></h2>
+<div class="cols">
+<section><h3>程式骨架</h3>
+<pre>.386
+.model flat, c
+includelib kernel32.lib
+includelib msvcrt.lib
+includelib legacy_stdio_
+           definitions.lib ; 一行
+includelib ucrt.lib
+ExitProcess PROTO STDCALL :DWORD
+SetConsoleOutputCP PROTO STDCALL
+                   :DWORD ; 一行
+printf PROTO C :VARARG
+scanf  PROTO C :VARARG
+; 其他 C 函式都照抄：fopen fclose
+; fgets fscanf fprintf sscanf
+; strtok strcpy strcmp _stricmp
+; malloc free
+system PROTO C :VARARG ;"pause"
+.data ... .code
+自訂PROC 放 main 上面 → 不用 PROTO
+main PROC
+ INVOKE SetConsoleOutputCP, 65001
+ ...
+ INVOKE ExitProcess, 0
+main ENDP
+END main</pre>
+<p class="warn">A2160 INVOKE requires prototype → 少寫 PROTO 或 PROC 放在 main 下面</p>
+<h3>暫存器規則</h3>
+<table><tr><td>回傳值</td><td><b>EAX</b>（C 函式、自訂 PROC）</td></tr>
+<tr><td>會被 printf 改掉</td><td>EAX ECX EDX</td></tr>
+<tr><td>不會被改(callee-saved)</td><td><b>EBX ESI EDI</b> EBP → 迴圈計數放這</td></tr>
+<tr><td>C 呼叫</td><td>呼叫者清：push×n, call, <b>add esp, 4n</b></td></tr>
+<tr><td>STDCALL</td><td>被呼叫者清：<b>ret 4n</b></td></tr></table>
+<h3>堆疊框架（遞迴）</h3>
+<pre>push ebp          ; [ebp+0] 舊 ebp
+mov  ebp, esp     ; [ebp+4] 返回位址
+mov  eax,[ebp+8]  ; 第 1 個參數
+mov  ebx,[ebp+12] ; 第 2 個參數
+... pop ebp / ret</pre>
+<h3>MASM 字串沒有跳脫字元！</h3>
+<pre>"\n" = 兩個字元 \ 和 n ✗
+byte "Hi", 10, 0        ; 換行=10
+byte " %31[^,", 10, 13, "],", 0
+byte "%d", 13, 10, 0    ; \r\n</pre>
+</section>
+
+<section><h3>檔案函式（回傳都在 EAX）</h3>
+<table>
+<tr><th>函式</th><th>參數</th><th>回傳</th></tr>
+<tr><td>fopen</td><td>檔名, 模式</td><td>FILE*；<b>0=失敗</b></td></tr>
+<tr><td>fgets</td><td>buf, 大小, fp</td><td>buf；<b>0=檔尾</b>（保留 \n）</td></tr>
+<tr><td>fscanf</td><td>fp, 格式, 位址…</td><td><b>成功個數</b>；EOF=-1</td></tr>
+<tr><td>sscanf</td><td>字串, 格式, 位址…</td><td>同上（從字串讀）</td></tr>
+<tr><td>fprintf</td><td>fp, 格式, 值…</td><td>寫入字數</td></tr>
+<tr><td>fclose</td><td>fp</td><td>沒關檔→可能沒寫進去</td></tr>
+<tr><td>strtok</td><td>buf/<b>0</b>, 分隔字元</td><td>片段位址；<b>0=沒了</b></td></tr>
+<tr><td>strcpy</td><td><b>目的</b>, 來源</td><td>目的</td></tr>
+<tr><td>strcmp</td><td>a, b</td><td><b>0=相同</b>，&lt;0 a小，&gt;0 a大</td></tr>
+<tr><td>_stricmp</td><td>a, b</td><td>同上，不分大小寫</td></tr>
+<tr><td>malloc</td><td>bytes</td><td>位址；0=失敗</td></tr>
+<tr><td>free</td><td>位址</td><td>—</td></tr>
+</table>
+<p>模式："r" 讀　"w" 覆蓋寫　"a" 接在後面寫</p>
+<h3>格式字串</h3>
+<table>
+<tr><td>%d %s %c</td><td>整數 / 字串位址 / 字元</td></tr>
+<tr><td>%-8s %3d</td><td>靠左 8 格 / 靠右 3 格</td></tr>
+<tr><td>"%d,"</td><td>讀整數＋吃掉逗號</td></tr>
+<tr><td>" %c"</td><td>前面空白＝跳過殘留 Enter</td></tr>
+<tr><td>%31s</td><td>最多 31 字（buffer 32 留 1 給 0）</td></tr>
+<tr><td>%19[^,]</td><td>讀到逗號前（可含空白）</td></tr>
+<tr><td>%[^0-9]</td><td>讀到數字前</td></tr>
+<tr><td>%lf</td><td>scanf 讀 REAL8(double)</td></tr>
+</table>
+<h3>讀檔兩種迴圈</h3>
+<pre>; A. fgets + strtok（一行多個欄位）
+INVOKE fgets, ADDR buf, 256, fp
+cmp eax, 0 / je done
+INVOKE strtok, ADDR buf, ADDR delim
+tk: cmp eax, 0 / je next
+  ; ...用 eax（片段位址）...
+  INVOKE strtok, 0, ADDR delim
+  jmp tk
+delim byte ",", 13, 10, 0
+
+; B. fscanf 直接讀
+rd:INVOKE fscanf,fp,ADDR fmt,edi
+cmp eax,1 / jne done ;幾個%比幾
+add edi, 4 / inc cnt / jmp rd</pre>
+</section>
+
+<section><h3>陣列 / 字串位址</h3>
+<pre>mov eax, arr[ebx*4] ; 第ebx個
+mov ecx, i
+imul ecx, ecx, 32   ; ×32
+lea edx, names[ecx] ; 位址
+lea = 拿位址；mov = 拿值
+OFFSET 變數 = 組譯時位址（全域）
+ADDR  變數 = INVOKE 用，LOCAL 也可</pre>
+<h3>比較跳躍</h3>
+<table>
+<tr><th></th><th>有號</th><th>無號</th></tr>
+<tr><td>&gt;</td><td>jg</td><td>ja</td></tr>
+<tr><td>&gt;=</td><td>jge</td><td>jae</td></tr>
+<tr><td>&lt;</td><td>jl</td><td>jb</td></tr>
+<tr><td>&lt;=</td><td>jle</td><td>jbe</td></tr>
+<tr><td>= / ≠</td><td colspan=2>je(jz) / jne(jnz)</td></tr></table>
+<h3>乘除</h3>
+<pre>imul eax, ebx ; eax *= ebx
+imul ecx,ecx,32 ; ecx*=32
+mul  ebx     ; edx:eax=eax*ebx
+cdq          ; 除前 eax 符號→edx
+idiv ecx     ; 商 eax，餘 edx
+shr eax,1 = ÷2   and eax,1 = %2
+shl eax,1 = ×2
+test eax,1 → 奇數時 ZF=0</pre>
+<h3>旗標</h3>
+<table>
+<tr><td>CF bit0</td><td>無號進位/借位</td></tr>
+<tr><td>ZF bit6</td><td>結果=0</td></tr>
+<tr><td>SF bit7</td><td>結果為負</td></tr>
+<tr><td>OF bit11</td><td>有號溢位</td></tr>
+<tr><td colspan=2>and/or/xor/test → CF=0, OF=0</td></tr>
+</table>
+<pre>pushfd / pop eax ; 取 ZF
+shr eax,6 / and eax,1
+INVOKE GetStdHandle, -11
+INVOKE SetConsoleTextAttribute,
+       eax, 0Ah
+; 高4位背景 低4位字色
+; 0黑 A亮綠 C亮紅 E黃 F白</pre>
+<h3>大小寫</h3>
+<pre>'A'=41h 'a'=61h 只差 bit5(20h)
+xor al,20h 互換 or al,20h 轉小
+and al,0DFh 轉大</pre>
+<h3>資料指令</h3>
+<pre>movzx eax, bl ; 無號，補 0
+movsx eax, bl ; 有號，補符號位
+xchg a, b     ; 不能兩個記憶體
+loop L        ; ecx-1，≠0 就跳
+rep movsb     ; [esi]→[edi] ecx 次
+TYPE arr      ; 一格幾 bytes
+LENGTHOF arr  ; 幾格
+SIZEOF arr    ; TYPE×LENGTHOF
+len = ($ - arr) / 4</pre>
+</section>
+</div></div>
+
+<div class="a4" id="p2">
+<h2>組合語言期末大抄 ② 範本</h2>
+<div class="cols">
+<section><h3>STRUCT</h3>
+<pre>Student STRUCT
+  sName  byte 20 dup(0) ; offset 0
+  math   dword 0        ; offset 20
+  nature dword 0        ; offset 24
+Student ENDS            ; SIZEOF=28
+stu  Student 10 dup(&lt;&gt;)  ; 結構陣列
+ptrs dword 10 dup(0)    ; 指標陣列
+s1 Student &lt;"Amy", 90, 80&gt;
+
+mov eax, cnt
+imul eax, eax, SIZEOF Student
+lea esi, stu[eax]       ; &amp;stu[cnt]
+mov eax, (Student PTR [esi]).math
+lea edx,(Student PTR [esi]).math
+mov eax,[esi+Student.math] ;也可
+ASSUME esi:PTR Student
+                ; 之後寫 [esi].math
+ASSUME esi:NOTHING      ; 用完要清</pre>
+<h3>讀進結構</h3>
+<pre>fmt byte " %19[^,], %d, %d", 0
+INVOKE fscanf, fp, ADDR fmt,
+       esi, edx, ecx
+cmp eax, 3 / jne done
+mov ptrs[ebx*4], esi</pre>
+<h3>指標泡沫排序（高→低）</h3>
+<pre>mov ecx, cnt / dec ecx / jle ok
+outer: mov ebx, 0
+inner: cmp ebx, ecx / jge nx
+  mov esi,ptrs[ebx*4]   ;總分→edx
+  mov esi,ptrs[ebx*4+4] ;總分→eax
+  cmp edx,eax / jge ns ;前≥後不換
+  mov esi, ptrs[ebx*4]
+  mov edi, ptrs[ebx*4+4]
+  mov ptrs[ebx*4], edi
+  mov ptrs[ebx*4+4], esi
+ns: inc ebx / jmp inner
+nx: dec ecx / jnz outer</pre>
+<h3>查詢</h3>
+<pre>INVOKE strcmp, esi, ADDR key
+cmp eax, 0 / je found
+; 回傳 eax=位址 edx=名次</pre>
+<h3>上機作答順序</h3>
+<table>
+<tr><td>1</td><td>抄骨架＋PROTO，先組譯過</td></tr>
+<tr><td>2</td><td>.data 列好：檔名、模式、格式、緩衝、陣列</td></tr>
+<tr><td>3</td><td>先做「讀檔→原樣印出」確認讀對</td></tr>
+<tr><td>4</td><td>每個功能一個 PROC，放 main 上面</td></tr>
+<tr><td>5</td><td>測：檔案不存在、空行、輸錯、EOF</td></tr>
+<tr><td>6</td><td>結尾 system "pause" 再 ExitProcess</td></tr>
+</table>
+</section>
+
+<section><h3>鏈結串列</h3>
+<pre>Node STRUCT
+  sName byte 32 dup(0)
+  score dword 0
+  next  dword 0      ; 0 = NULL
+Node ENDS
+; 新增到尾巴
+INVOKE malloc, SIZEOF Node
+cmp eax,0 / je fail
+mov ebx, eax
+lea esi, tmpName
+lea edi, (Node PTR [ebx]).sName
+mov ecx, 32 / rep movsb   ; 複製字串
+mov (Node PTR [ebx]).next, 0
+cmp headPtr, 0 / jne app
+mov headPtr, ebx / mov tailPtr, ebx
+app: mov esi, tailPtr
+mov (Node PTR [esi]).next, ebx
+mov tailPtr, ebx
+; 走訪
+mov esi, headPtr
+w: cmp esi, 0 / je done
+  ...
+  mov esi, (Node PTR [esi]).next
+  jmp w
+; 釋放：先存 next 再 free
+mov edi, (Node PTR [esi]).next
+INVOKE free, esi / mov esi, edi</pre>
+<h3>遞迴</h3>
+<pre>SumTo PROC        ; n+SumTo(n-1)
+ push ebp / mov ebp, esp
+ mov eax,[ebp+8]
+ cmp eax,0 / jle base
+ dec eax / push eax
+ call SumTo / add esp,4
+ add eax,[ebp+8] / jmp ed
+base: mov eax,0
+ed: pop ebp / ret
+; n! : mul DWORD PTR [ebp+8]
+; 二進位：先遞迴 n/2(shr)
+;   回來再印 n%2(and 1)
+; 用到 ebx 要 push ebx / pop ebx
+; STDCALL 版：ret 8（2 參數）</pre>
+<h3>常見 bug 檢查</h3>
+<table>
+<tr><td>迴圈數完 printf 後亂掉</td><td>計數改用 ebx/esi/edi</td></tr>
+<tr><td>strtok 片段不見</td><td>buf 會被下一行蓋掉→strcpy 存起來</td></tr>
+<tr><td>最後一個字多了換行</td><td>delim 加 13,10</td></tr>
+<tr><td>寫檔是空的</td><td>忘了 fclose</td></tr>
+<tr><td>讀不到檔</td><td>檔案放專案資料夾；fopen 回 0</td></tr>
+<tr><td>中文亂碼</td><td>65001＋檔案存 UTF-8</td></tr>
+<tr><td>除法當掉</td><td>idiv 前 cdq；除數≠0</td></tr>
+<tr><td>%c 讀到 Enter</td><td>格式寫 " %c"</td></tr>
+<tr><td>輸入英文字無窮迴圈</td><td>scanf 回傳≠1 就離開</td></tr>
+</table>
+</section>
+
+<section><h3>高階控制流</h3>
+<pre>.IF eax &gt; 5 &amp;&amp; ebx != 0
+.ELSEIF eax == 5
+.ELSE
+.ENDIF
+.WHILE ecx &lt; 10   ; 先判斷
+  .BREAK .IF ecx == 5
+  .CONTINUE
+.ENDW
+.REPEAT           ; 至少做一次
+.UNTIL eax == 0   ; 成立才停
+.REPEAT … .UNTILCXZ ;ecx-1≠0回去
+.IF SDWORD PTR eax &lt; 0 ; 有號！
+.IF ZERO?  CARRY?  SIGN?
+    OVERFLOW?  (加 ! = 否定)
+.IF !ZERO?        ; 前一指令結果 ≠0</pre>
+<p class="warn">預設是<b>無號</b>比較（jb/ja）。負數一定要 SDWORD PTR 或變數宣告成 sdword</p>
+<p class="warn">.IF 不能兩邊都是記憶體變數：先 mov eax, a</p>
+<p class="warn">.IF (eax&gt;0) &amp;&amp; !ZERO? ✗ 前面的 cmp 會蓋掉 test 的 ZF → 拆成巢狀 .IF</p>
+<h3>MACRO</h3>
+<pre>CHECK MACRO num:REQ, step:=&lt;2&gt;
+  LOCAL odd, fin   ; 標籤不重複
+  mov eax, num
+  test eax, 1
+  jnz odd
+  ...
+odd: ...
+fin:
+ENDM
+CHECK 42 / CHECK myVar / CHECK ebx
+Buf_&amp;id BYTE 10 DUP(0) ; &amp; 黏名字
+CHECK %(3+4*2)        ; % 先算=11</pre>
+<table><tr><th>MACRO</th><th>PROC</th></tr>
+<tr><td>組譯時複製貼上</td><td>執行時 call/ret</td></tr>
+<tr><td>檔案大、快</td><td>只存一份、慢一點</td></tr>
+<tr><td>不能遞迴</td><td>可以遞迴</td></tr></table>
+<h3>輸入檢查</h3>
+<pre>INVOKE scanf, ADDR fmt, ADDR x
+cmp eax, 1 / jne quit  ; EOF/亂打
+fmtCh byte " %c", 0</pre>
+<h3>BMI×10（一位小數）</h3>
+<pre>mov eax,h / imul eax,eax
+mov ebx,eax            ; h²
+mov eax,w / mov ecx,100000
+imul ecx / idiv ebx    ; BMI×10
+cdq / mov ecx,10 / idiv ecx
+printf "%d.%d", eax, edx</pre>
+<h3>FPU</h3>
+<pre>fld a / fadd b / fstp r ; ST(0)
+printf "%f" 用 REAL8</pre>
+</section>
+</div></div>
+
+</div></div>
+</section>
+
+<style>
+.wl{display:grid;gap:10px}
+.wl div{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.wl div p{flex:1;margin:0}
+.wl b{color:var(--bad);font-family:"Space Grotesk",sans-serif}
+.empty{background:var(--mist);border-radius:16px;padding:28px;text-align:center}
+</style>
+<section class="view" id="v-wrong">
+<div class="bar"><h2 style="font-size:26px" class="grow">錯題本</h2><button id="wGo" class="pri">只練錯題</button><button id="wClr">清空紀錄</button></div>
+<p class="hint" style="margin-top:-6px">答錯會自動加進來；同一題連續答對 2 次就自動移出。</p>
+<div class="wl" id="wl"></div>
+</section>
+</main>
+
+<script>
+const TOPICS={io:'檔案 I/O',fmt:'fscanf 格式',st:'STRUCT',ll:'鏈結串列',rc:'遞迴',hl:'.IF/.WHILE',mc:'MACRO',mid:'期中弱點',misc:'乘除/顏色/FPU'};
+/* 填空：code 內 [[答案|可接受答案]]；ex 依空格順序；v 單字 */
+const Q=[
+// ---------- 檔案 I/O ----------
+{t:'io',q:'開檔讀取，失敗就跳到 file_error。',code:`modeR byte "[[r]]", 0
+INVOKE fopen, ADDR fileName, ADDR modeR
+cmp [[eax]], 0
+[[je|jz]] file_error
+mov fp, eax`,ex:['r = read 讀取。w 會把舊內容清掉重寫，a 是接在最後面。','C 函式的回傳值一律放在 EAX，fopen 回傳的是 FILE 指標。','fopen 失敗回傳 0（NULL），「等於 0 就跳」→ je（jz 一樣意思）。'],v:'fopen = file open 開檔；mode 模式'},
+{t:'io',q:'一行一行讀檔，讀到檔尾就結束。',code:`read_loop:
+INVOKE fgets, ADDR lineBuf, 256, [[fp]]
+cmp eax, [[0]]
+je read_done
+jmp read_loop`,ex:['fgets 第三個參數是檔案指標（fopen 存起來的那個）。第二個是 buffer 大小。','fgets 讀到檔尾回傳 0（NULL）。成功時回傳 buffer 位址。'],v:'fgets = file get string 從檔案讀一行'},
+{t:'io',q:'用 strtok 把一行切成很多片段。',code:`delim byte ",", 13, [[10]], 0
+INVOKE strtok, ADDR lineBuf, ADDR delim
+tk_loop:
+cmp eax, 0
+je tk_done
+; ...處理 eax 指向的片段...
+INVOKE strtok, [[0|null]], ADDR delim
+jmp tk_loop`,ex:['10 = \\n（換行）。13 = \\r。fgets 會把行尾的 \\r\\n 一起讀進來，所以分隔字元要包含它們，最後一個字才不會黏著換行。','第二次以後傳 0（NULL），意思是「從上次切到的地方繼續」。只有第一次傳字串位址。'],v:'strtok = string token 切字串；delimiter 分隔符號'},
+{t:'io',q:'把 strtok 切出來的片段存進第 cnt 格（每格 32 bytes）。',code:`mov ecx, cnt
+imul ecx, ecx, [[32]]
+[[lea]] edx, zhArr[ecx]
+INVOKE strcpy, [[edx]], eax
+inc cnt`,ex:['每格 32 bytes，第 cnt 格的起點 = cnt × 32。','要的是「第 cnt 格的位址」，所以用 lea。mov 會把那格裡面的內容讀出來。','strcpy(目的, 來源)：目的是陣列格子 edx，來源是 strtok 給的 eax。'],v:'strcpy = string copy 複製字串'},
+{t:'io',q:'答錯就把題目接在 wrong.txt 最後面。',code:`modeA byte "[[a]]", 0
+fmtSave byte "%s, %s", 10, 0
+INVOKE fopen, ADDR wrongFile, ADDR modeA
+mov wfp, eax
+INVOKE [[fprintf]], wfp, ADDR fmtSave, esi, edi
+INVOKE [[fclose]], wfp`,ex:['a = append，接在檔案最後面，不會清掉舊資料。檔案不存在會自動建立。','fprintf 跟 printf 一樣，只是第一個參數多了檔案指標。','關檔時資料才會真的從緩衝區寫進檔案，忘了關檔常常得到空檔案。'],v:'append 附加；fprintf = file print formatted'},
+{t:'io',q:'不分大小寫比對使用者輸入和答案。',code:`INVOKE [[_stricmp]], ADDR userAns, edi
+cmp eax, 0
+[[jne|jnz]] wrong_ans
+inc score`,ex:['_stricmp = string insensitive compare，不分大小寫。strcmp 會分大小寫。','兩字串相同回傳 0，「不是 0」代表答錯 → jne。'],v:'insensitive 不敏感（不分大小寫）'},
+{t:'io',mc:1,q:'strcmp("apple", "banana") 的回傳值是？',o:[['負數',1,'a 的 ASCII 比 b 小，第一個字串比較「小」，所以回傳負數（小於 0）。用 jl 判斷。'],['0',0,'0 代表兩個字串完全相同。'],['正數',0,'正數代表第一個字串比較「大」，例如 strcmp("pear","apple")。'],['1（true）',0,'strcmp 不是回傳真假，是回傳大小關係，而且相同時是 0。']]},
+{t:'io',mc:1,q:'fgets 讀到 "cat\\r\\n" 這一行，buffer 裡最後兩個有效字元是？',o:[['13, 10',1,'fgets 會保留換行。Windows 文字檔行尾是 \\r\\n = 13, 10，所以比對前要先用 strtok 或其他方式去掉。'],['10, 0',0,'0 是字串結尾，不算有效字元；而且 \\r(13) 也會在。'],['沒有，fgets 會自動去掉換行',0,'這是很常見的誤解；scanf 的 %s 才會停在空白。'],['只有 10',0,'Windows 檔案通常是 \\r\\n，兩個都在。']]},
+{t:'io',mc:1,q:'strtok 切完後，原本的 lineBuf 發生什麼事？',o:[['分隔字元被改成 0',1,'strtok 會直接在原字串裡把分隔字元換成 0，所以每個片段都變成獨立字串。下一次 fgets 又會蓋掉 lineBuf，所以要先 strcpy 存起來。'],['完全不變',0,'strtok 會修改原字串。'],['被清空',0,'沒有清空，只是把分隔字元改成 0。'],['複製到新的記憶體',0,'strtok 不配置記憶體，回傳的位址都指向 lineBuf 裡面。']]},
+
+// ---------- fscanf 格式 ----------
+{t:'fmt',q:'從檔案讀「12, -5,30,7」這種用逗號分隔的整數。',code:`scanFmt byte "[[%d,]]", 0
+mov edi, OFFSET intArr
+rd:
+INVOKE fscanf, fp, ADDR scanFmt, edi
+cmp eax, [[1]]
+jne done
+add edi, [[4]]
+inc cnt
+jmp rd`,ex:['%d 讀整數，後面的逗號會把分隔用的逗號吃掉。%d 本身會自動跳過前面的空白和換行。','fscanf 回傳「成功讀到幾個」。格式裡只有一個 %d，所以等於 1 才算成功；讀到檔尾是 -1。','DWORD 一格 4 bytes，edi 往下一格要加 4。'],v:'fscanf = file scan formatted'},
+{t:'fmt',q:'讀「Alice,Bob Lee,Carol」這種逗號分隔的名字（名字中間可以有空白）。',code:`fmtStr byte " %31[^,", [[10]], 13, "],", 0`,ex:['MASM 字串裡不能寫 \\n（會變成兩個字元 \\ 和 n），要拆出來寫數值 10。這裡的意思：[^ 逗號 換行 歸位 ] 之前的字都讀進來。'],v:'scanset 字元集合；^ = 除了…以外'},
+{t:'fmt',mc:1,q:'在 MASM 寫 byte " %31[^,\\n\\r],", 0 會怎樣？',o:[['讀名字時遇到字母 n 或 r 就停',1,'MASM 不會把 \\n 轉成換行，所以集合裡其實是 , \\ n r 四個字元。「Carol」讀到 r 就停，只剩「Ca」。這是上機最容易踩的坑！'],['完全正常',0,'C 語言才會把 \\n 轉成換行，MASM 不會。'],['組譯錯誤',0,'語法沒錯，可以組譯，所以更難發現。'],['只會讀到換行前',0,'集合裡沒有真正的換行字元 10。']]},
+{t:'fmt',q:'讀「Alice, 85, 92」到結構的三個欄位。',code:`fmtRead byte " %[[19]][^,], %d, %d", 0
+INVOKE fscanf, fp, ADDR fmtRead, esi, edx, ecx
+cmp eax, [[3]]
+jne done`,ex:['sName 是 20 bytes，最多讀 19 個字，留 1 byte 給結尾的 0。','三個 % 都要成功才算一筆完整資料。'],v:''},
+{t:'fmt',mc:1,q:'" %19[^,], %d, %d" 最前面的空白是做什麼的？',o:[['跳過上一行留下的換行和空白',1,'格式裡的空白代表「跳過任意多個空白字元（含 \\r\\n）」。少了它，第二行開始名字前面會黏著換行。'],['印出一個空白',0,'這是讀取的格式，不會印東西。'],['要求檔案一定要有空白',0,'空白可以匹配 0 個或多個空白字元，不是一定要有。'],['沒有作用',0,'很有作用，%[^,] 不會自動跳過空白，%d 才會。']]},
+{t:'fmt',q:'先用 fgets 讀一整行，再從字串裡拆出名字和分數。',code:`INVOKE fgets, ADDR lineBuf, 128, fp
+cmp eax, 0
+je done
+INVOKE [[sscanf]], ADDR lineBuf, ADDR fmtScan, ADDR tmpName, ADDR tmpScore
+cmp eax, 2
+jne read_loop     ; 空行就跳過`,ex:['sscanf = string scan formatted，從「字串」讀，第一個參數是字串位址。fscanf 是從檔案讀。'],v:'sscanf 從字串讀格式'},
+{t:'fmt',q:'讀一個字元選項 y/n，不要讀到上一次按的 Enter。',code:`fmtCh byte "[[ %c]]", 0
+INVOKE scanf, ADDR fmtCh, ADDR choice`,ex:['%c 前面加一個空白：先跳過殘留的換行再讀字元。沒加空白會直接讀到 \\n。'],v:''},
+{t:'fmt',mc:1,q:'%[^0-9] 讀 "abc123" 會得到？',o:[['abc',1,'^ 在 [ 後面第一個位置 = 「除了 0~9 以外都讀」，遇到 1 就停。'],['123',0,'那是 %[0-9]（只讀數字）。'],['abc123',0,'遇到數字就會停。'],['讀取失敗',0,'開頭不是數字，可以讀到 abc。']]},
+{t:'fmt',mc:1,q:'buffer 宣告成 32 bytes，%s 寬度最大應該寫？',o:[['%31s',1,'要留 1 byte 給字串結尾的 0，否則超長輸入會蓋到後面的變數。'],['%32s',0,'會讀 32 個字再加 1 個 0 = 33 bytes，溢位。'],['%s',0,'沒有上限，輸入太長會蓋到其他資料。'],['%30s',0,'可以用但浪費 1 格，最大值是 31。']]},
+
+// ---------- STRUCT ----------
+{t:'st',q:'算結構欄位的 offset 和大小。',code:`Student STRUCT
+  sName  byte 20 dup(0)  ; offset 0
+  math   dword 0         ; offset [[20]]
+  nature dword 0         ; offset [[24]]
+Student ENDS             ; SIZEOF = [[28]]`,ex:['sName 佔 0~19，所以 math 從 20 開始。','math 佔 4 bytes：20+4 = 24。','20 + 4 + 4 = 28。'],v:'offset 位移；STRUCT 結構'},
+{t:'st',q:'宣告結構陣列，並算出第 cnt 筆的位址。',code:`stu Student 10 [[dup]](<>)
+mov eax, cnt
+imul eax, eax, [[SIZEOF Student|28|sizeof student|type student]]
+lea esi, stu[eax]`,ex:['10 dup(<>) = 10 個結構，<> 表示用預設值初始化。','第 cnt 筆 = cnt × 一筆的大小。寫 SIZEOF Student 比寫死 28 安全，結構改了也不會錯。'],v:'dup = duplicate 重複'},
+{t:'st',q:'esi 指向一筆 Student，讀出數學分數。',code:`mov eax, ([[Student]] PTR [esi]).math
+add eax, (Student PTR [esi]).nature`,ex:['告訴組譯器「esi 指的是 Student 結構」，它才知道 .math 是 offset 20。'],v:'PTR = pointer 指標'},
+{t:'st',q:'用 ASSUME 簡化寫法，用完要清掉。',code:`[[ASSUME]] esi:PTR Node
+mov eax, [esi].score
+lea edi, [esi].sName
+ASSUME esi:[[NOTHING]]`,ex:['ASSUME 之後可以直接寫 [esi].欄位，不用每次 (Node PTR [esi])。','用完要恢復，不然 esi 之後當一般暫存器用時會被誤判。'],v:'assume 假設'},
+{t:'st',q:'給 fscanf 的參數要「位址」還是「值」？',code:`[[lea]] edx, (Student PTR [esi]).math   ; fscanf 要寫進這裡
+[[mov]] eax, (Student PTR [esi]).math   ; 拿分數來算`,ex:['fscanf 需要知道「寫到哪裡」→ 要位址 → lea。','計算時要的是裡面的數字 → mov。'],v:'lea = load effective address 載入有效位址'},
+{t:'st',q:'StudentNode 的 offset（有對齊用的 padding）。',code:`StudentNode STRUCT
+  studentName BYTE 32 DUP(0) ; 0
+  mathScore   DWORD 0        ; 32
+  natureScore DWORD 0        ; 36
+  rankMath    BYTE 0         ; 40
+  rankNature  BYTE 0         ; [[41]]
+  padding     WORD 0         ; 42
+  next        DWORD 0        ; [[44]]
+StudentNode ENDS             ; SIZEOF = [[48]]`,ex:['rankMath 是 1 byte：40+1 = 41。','padding 是 WORD（2 bytes）：42+2 = 44。padding 讓 next 對齊 4 的倍數。','44 + 4 = 48。'],v:'padding 填充；align 對齊'},
+{t:'st',q:'指標陣列泡沫排序：只交換位址，不搬整個結構。',code:`mov esi, ptrs[ebx*4]
+mov edi, ptrs[ebx*4+[[4]]]
+mov ptrs[ebx*4], [[edi]]
+mov ptrs[ebx*4+4], esi`,ex:['指標是 DWORD（4 bytes），下一個指標在 +4。','把後面那個放到前面，前面那個（esi）放到後面，完成交換。'],v:'swap 交換'},
+{t:'st',mc:1,q:'為什麼排序 Student 時要用指標陣列？',o:[['每次只交換 4 bytes，不用搬 28 bytes',1,'交換指標比搬整個結構快很多也簡單，原本的 stu 陣列順序還會保留。'],['因為 STRUCT 不能排序',0,'可以排，只是要搬很多 bytes。'],['因為 fscanf 只能寫指標',0,'跟 fscanf 無關。'],['為了省記憶體',0,'反而多用了一個陣列。']]},
+{t:'st',mc:1,q:'s1 Student <"Amy", 90, 80> 是什麼意思？',o:[['宣告一筆結構並依欄位順序給初值',1,'<> 或 {} 裡依序對應 sName、math、nature。'],['呼叫 Student 函式',0,'STRUCT 不是函式。'],['宣告 3 筆資料',0,'只有一筆，三個值對應三個欄位。'],['語法錯誤',0,'這是合法的結構初始化語法。']]},
+
+// ---------- 鏈結串列 ----------
+{t:'ll',q:'配置一個新節點。',code:`INVOKE [[malloc]], [[SIZEOF Node|sizeof node]]
+cmp eax, 0
+je fail
+mov ebx, eax`,ex:['malloc = memory allocate，在執行時跟系統要一塊記憶體。','要多大？一個 Node 的大小。回傳位址在 eax，0 代表失敗。'],v:'malloc = memory allocation'},
+{t:'ll',q:'把新節點 ebx 接到串列尾巴。',code:`cmp headPtr, 0
+jne not_first
+mov headPtr, ebx
+mov tailPtr, ebx
+jmp next_line
+not_first:
+mov esi, tailPtr
+mov (Node PTR [esi]).next, [[ebx]]
+mov [[tailPtr]], ebx`,ex:['舊尾巴的 next 指向新節點。','新節點變成新的尾巴。'],v:'head 頭；tail 尾'},
+{t:'ll',q:'從頭走訪整個串列。',code:`mov esi, headPtr
+walk:
+cmp esi, [[0]]
+je walk_done
+; ...印出 [esi] 的資料...
+mov esi, (Node PTR [esi]).[[next]]
+jmp walk`,ex:['next = 0 代表 NULL，走到底了。','esi = esi->next，往下一個節點。'],v:'traverse 走訪'},
+{t:'ll',q:'釋放整個串列的記憶體。',code:`mov esi, headPtr
+fr:
+cmp esi, 0
+je quit
+mov edi, (Node PTR [esi]).next
+INVOKE [[free]], esi
+mov esi, [[edi]]
+jmp fr`,ex:['free 把 malloc 要來的記憶體還回去。','free 之後就不能再讀 [esi].next，所以要先把下一個存在 edi（callee-saved，free 不會改它）。'],v:'free 釋放'},
+{t:'ll',q:'把 tmpName 的 32 bytes 複製進節點。',code:`lea esi, tmpName
+lea edi, (Node PTR [ebx]).sName
+mov [[ecx]], 32
+rep [[movsb]]`,ex:['rep 用 ecx 當次數。','movsb = move string byte：把 [esi] 複製到 [edi]，兩個都自動 +1。'],v:'rep = repeat；movsb = move string byte'},
+{t:'ll',mc:1,q:'GetRank 回傳「優」這個中文等第，eax 裡放的是？',o:[['字串 "優" 的位址（OFFSET strGradeA）',1,'中文字在 UTF-8 是 3 bytes，放不進 al。所以回傳字串位址，printf 用 %s 印。'],['字元 "優"',0,'一個中文字 3 bytes，不是單一字元，不能用 %c。'],['數字 4',0,'可以這樣設計，但老師範例回傳字串位址。'],['ASCII 碼',0,'中文沒有 ASCII 碼。']]},
+
+// ---------- 遞迴 ----------
+{t:'rc',q:'SumTo(n) = n + SumTo(n-1)，C 呼叫慣例。',code:`SumTo PROC
+push ebp
+mov ebp, esp
+mov eax, [ebp+[[8]]]
+cmp eax, 0
+jle base
+dec eax
+push eax
+call SumTo
+add esp, [[4]]
+add eax, [ebp+8]
+jmp fin
+base:
+mov eax, 0
+fin:
+pop ebp
+ret
+SumTo ENDP`,ex:['[ebp] = 舊 ebp，[ebp+4] = 返回位址，[ebp+8] = 第一個參數。','push 了一個參數（4 bytes），C 慣例由呼叫者清，所以 add esp, 4。'],v:'recursion 遞迴；base case 終止條件'},
+{t:'rc',q:'遞迴算階乘。',code:`mov eax, [ebp+8]
+cmp eax, 1
+[[jle]] base       ; 0! = 1! = 1
+dec eax
+push eax
+call Fact
+add esp, 4
+[[mul]] DWORD PTR [ebp+8]`,ex:['n ≤ 1 就停（有號比較用 jle）。','mul 只有一個運算元：edx:eax = eax × 運算元。要寫 DWORD PTR 告訴它大小。'],v:'factorial 階乘'},
+{t:'rc',q:'遞迴印二進位：先處理 n/2，回來再印 n%2。',code:`push ebx
+mov ebx, [ebp+8]
+mov eax, ebx
+shr eax, [[1]]      ; n / 2
+...
+and ebx, [[1]]      ; n % 2
+add bl, [['0'|30h|48]]`,ex:['右移 1 位 = 除以 2。','只留最低位 = 除以 2 的餘數。','0 或 1 加上字元 \'0\'（30h）就變成可印的字元。'],v:'shr = shift right 右移'},
+{t:'rc',q:'STDCALL 版本自己清掉兩個參數。',code:`DecToBinRec PROC
+push ebp
+mov ebp, esp
+push [[ebx]]          ; callee-saved
+mov ebx, [ebp+8]     ; val
+mov eax, [ebp+[[12]]]   ; buffer 指標
+...
+pop ebx
+pop ebp
+ret [[8]]`,ex:['ebx 是 callee-saved，函式裡要用就要先保存。','第二個參數在 [ebp+12]。','兩個參數 × 4 bytes = 8，ret 8 回去時順便把參數彈掉。'],v:'callee 被呼叫者'},
+{t:'rc',mc:1,q:'在 push ebp / mov ebp, esp 之後，[ebp+4] 是什麼？',o:[['返回位址（call 推進去的）',1,'call 會先把下一個指令的位址 push 進去，再跳到函式。'],['第一個參數',0,'第一個參數在 [ebp+8]。'],['舊的 ebp',0,'舊 ebp 在 [ebp+0]。'],['區域變數',0,'區域變數在 ebp 的負方向，例如 [ebp-4]。']]},
+{t:'rc',mc:1,q:'遞迴印 13 的二進位，為什麼會印出 1101 而不是 1011？',o:[['先遞迴到最深才開始印，所以最高位先印',1,'13→6→3→1 一路呼叫下去，從最深的 1 開始回來，依序印 1、1、0、1。'],['因為 shr 會反轉位元',0,'shr 不會反轉。'],['因為 printf 從後面印',0,'printf 照順序印。'],['因為用了 stack 所以一定反過來',0,'如果「先印再遞迴」就會反過來，關鍵是印的位置。']]},
+{t:'rc',mc:1,q:'遞迴函式沒有 base case 會怎樣？',o:[['堆疊一直長，最後 stack overflow 當掉',1,'每次呼叫都 push 參數、返回位址、ebp，永遠不停就會用光堆疊。'],['組譯錯誤',0,'組譯器不會檢查遞迴終止。'],['回傳 0',0,'根本回不來。'],['自動停在 100 層',0,'沒有這種限制。']]},
+
+// ---------- 高階控制流 ----------
+{t:'hl',q:'用 .IF 判斷 BMI 等級。',code:`.IF bmi10 < 185
+  INVOKE printf, ADDR sUnder
+[[.ELSEIF|.elseif]] bmi10 < 240
+  INVOKE printf, ADDR sNormal
+.ELSE
+  INVOKE printf, ADDR sOver
+[[.ENDIF|.endif]]`,ex:['多重條件用 .ELSEIF（相當於 C 的 else if）。','每個 .IF 都要用 .ENDIF 結束。'],v:''},
+{t:'hl',q:'.WHILE 迴圈，等於 5 就強制跳出。',code:`mov ecx, 0
+.WHILE ecx < 10
+  inc ecx
+  [[.BREAK|.break]] .IF ecx == 5
+[[.ENDW|.endw]]`,ex:['.BREAK 跳出目前迴圈，後面可接 .IF 條件。','.WHILE 用 .ENDW 結束。'],v:'ENDW = end while'},
+{t:'hl',q:'.REPEAT 至少執行一次，直到條件成立才停。',code:`mov eax, 10
+.REPEAT
+  dec eax
+[[.UNTIL|.until]] eax == 0`,ex:['.REPEAT … .UNTIL 條件：條件「成立」才停（和 C 的 do-while 相反）。'],v:'until 直到'},
+{t:'hl',q:'負數比較一定要告訴組譯器是有號數。',code:`.IF [[SDWORD|sdword]] PTR eax < 0
+  ; 負數
+.ENDIF`,ex:['.IF 預設是無號比較（翻成 jb），-1 會被當成 FFFFFFFFh（超大正數）。加 SDWORD PTR 才會翻成 jl。'],v:'SDWORD = signed double word 有號雙字'},
+{t:'hl',q:'用 test 判斷奇偶數。',code:`test eax, [[1]]
+.IF [[!ZERO?|! ZERO?]]
+  INVOKE printf, ADDR msgOdd
+.ELSE
+  INVOKE printf, ADDR msgEven
+.ENDIF`,ex:['test 做 AND 但不存結果，只設旗標。測最低位元。','奇數最低位是 1 → 結果不是 0 → ZF = 0 → !ZERO? 成立。'],v:'test 測試（AND 不存結果）'},
+{t:'hl',q:'用 .UNTILCXZ 跑固定次數。',code:`mov [[ecx]], 5
+.REPEAT
+  add eax, arr[esi*4]
+  inc esi
+.UNTILCXZ`,ex:['.UNTILCXZ 每次把 ecx 減 1，不是 0 就回去（跟 loop 指令一樣）。'],v:'CXZ = CX is zero'},
+{t:'hl',q:'無號加法有沒有溢位（進位）？',code:`mov eax, 0FFFFFFFFh
+add eax, 1
+.IF [[CARRY?|carry?]]
+  INVOKE printf, ADDR msgOverflow
+.ENDIF`,ex:['無號數溢位看 CF（進位旗標）。有號數溢位看 OVERFLOW?（OF）。'],v:'carry 進位'},
+{t:'hl',mc:1,q:'下面哪一行會組譯錯誤？（side_a、side_b 都是 DWORD 變數）',o:[['.IF side_a == side_b',1,'.IF 不能兩邊都是記憶體變數（因為 cmp 不能兩個記憶體）。先 mov eax, side_a 再 .IF eax == side_b。'],['.IF eax == side_b',0,'暫存器 vs 變數，合法。'],['.IF (eax == ebx) && (ebx == ecx)',0,'暫存器之間比較，合法。'],['.IF eax == 5',0,'暫存器 vs 常數，合法。']]},
+{t:'hl',mc:1,q:'test eax, 1 之後寫 .IF (SDWORD PTR eax > 0) && !ZERO?，輸入 4 會？',o:[['被誤判成奇數',1,'.IF 先產生 cmp eax, 0，這個 cmp 把 test 設的 ZF 蓋掉了。4 > 0 所以 ZF=0 → !ZERO? 成立。正確做法：先 .IF eax > 0，裡面再 test 和判斷 ZERO?。'],['正確判斷是偶數',0,'條件的順序造成 ZF 被覆蓋，會誤判。'],['組譯錯誤',0,'語法沒錯，所以更危險。'],['無窮迴圈',0,'不會，只是判斷錯。']]},
+{t:'hl',mc:1,q:'.IF eax < ebx（沒有 SDWORD PTR）組譯後會變成哪個跳躍？',o:[['jb / jae 這類無號跳躍',1,'預設無號：小於 = below → jb（條件不成立就跳過 → jae）。'],['jl / jge',0,'那是有號比較，要加 SDWORD PTR。'],['je',0,'je 是等於。'],['loop',0,'loop 跟比較無關。']]},
+{t:'hl',mc:1,q:'.WHILE 和 .REPEAT 最大的差別？',o:[['.WHILE 先判斷，可能一次都不做；.REPEAT 至少做一次',1,'.REPEAT 先做再判斷，適合「先讀輸入再檢查」。'],['.WHILE 比較快',0,'速度差不多。'],['.REPEAT 不能 .BREAK',0,'兩個都可以 .BREAK。'],['沒有差別',0,'判斷時機不同。']]},
+{t:'hl',mc:1,q:'.CONTINUE 的作用？',o:[['跳過這次剩下的程式，直接進下一輪',1,'跟 C 的 continue 一樣。'],['跳出整個迴圈',0,'那是 .BREAK。'],['重新開始程式',0,'只影響目前迴圈。'],['暫停程式',0,'不是暫停。']]},
+
+// ---------- MACRO ----------
+{t:'mc',q:'定義一個印字串的巨集。',code:`PRINT_STR [[MACRO|macro]] msg:REQ
+  INVOKE printf, ADDR msg
+[[ENDM|endm]]`,ex:['巨集名稱 MACRO 參數…','巨集用 ENDM 結束（不是 ENDP）。'],v:'ENDM = end macro'},
+{t:'mc',q:'巨集裡有標籤，被展開好幾次也不會重複。',code:`CHECK_ODD MACRO num:REQ
+  [[LOCAL|local]] is_odd, done
+  mov eax, num
+  test eax, 1
+  jnz is_odd
+  ...
+is_odd:
+  ...
+done:
+ENDM`,ex:['LOCAL 讓每次展開時的標籤自動改成不同名字（例如 ??0001），不然用兩次就會「標籤重複定義」。'],v:''},
+{t:'mc',q:'必填參數和預設值。',code:`SERIES MACRO nVal:[[REQ|req]], step:=[[<2>]]
+  mov ecx, nVal
+  sub ecx, step
+ENDM
+SERIES 9      ; step 用預設 2`,ex:['REQ = required，呼叫時沒給就組譯錯誤。','預設值寫在 := 後面，用 <> 包起來。'],v:'required 必填'},
+{t:'mc',q:'在巨集裡把參數「黏」進變數名稱，並先算好運算式。',code:`MAKE_BUF MACRO id:REQ, n:REQ
+  Buffer_[[&]]id BYTE n DUP(0)
+ENDM
+MAKE_BUF [[%]](4 * 3), 48   ; 產生 Buffer_12`,ex:['& 把參數文字接到名稱上。','% 讓組譯器先把運算式算出數字再傳進去，不然傳的是文字「4 * 3」。'],v:''},
+{t:'mc',mc:1,q:'MACRO 和 PROC 的差別，哪個正確？',o:[['MACRO 在組譯時展開（複製貼上），PROC 在執行時 call',1,'所以巨集用越多次程式越大，但少了 call/ret 的成本。'],['MACRO 可以遞迴',0,'巨集不能遞迴（會無限展開），PROC 可以。'],['MACRO 執行時才決定參數',0,'巨集參數是組譯時的文字替換。'],['PROC 每次呼叫都會複製一份程式碼',0,'PROC 只存一份，這是巨集的特性。']]},
+{t:'mc',mc:1,q:'CHECK_ODD_EVEN 用了兩次，但沒寫 LOCAL，會？',o:[['組譯錯誤：標籤重複定義',1,'兩次展開都產生 is_odd: 標籤，名字撞在一起。'],['正常執行',0,'組譯就過不了。'],['只會執行第一次',0,'根本組譯不過。'],['執行時當掉',0,'是組譯時的錯誤。']]},
+
+// ---------- 期中弱點 ----------
+{t:'mid',q:'邏輯運算後的旗標。',code:`and al, 0Fh   ; CF = [[0]]，OF = [[0]]`,ex:['AND/OR/XOR/TEST 一律把 CF 清成 0（不是 x 不確定）。','OF 也一律清成 0。ZF、SF、PF 依結果決定。'],v:''},
+{t:'mid',q:'EFLAGS 的位元位置。',code:`CF = bit [[0]]
+ZF = bit [[6]]
+SF = bit [[7]]
+OF = bit [[11]]`,ex:['CF 在最低位。','口訣：PF 2、AF 4、ZF 6、SF 7（偶數往上數，SF 緊接 ZF）。','SF 緊接在 ZF 後面。','OF 在 bit 11。'],v:''},
+{t:'mid',q:'6 位元有號數的範圍。',code:`最小 = [[-32]]
+最大 = [[31]]`,ex:['n 位元有號：-2^(n-1)。2^5 = 32。','2^(n-1) - 1 = 31。'],v:''},
+{t:'mid',q:'把 BYTE 擴充成 DWORD。',code:`mov bl, 0F0h
+[[movzx]] eax, bl   ; eax = 000000F0h
+[[movsx]] ecx, bl   ; ecx = FFFFFFF0h`,ex:['zero extend：前面補 0（無號）。','sign extend：前面補符號位元（F0 最高位是 1 → 補 F）。'],v:'movzx = move with zero-extend'},
+{t:'mid',q:'用 $ 算陣列長度。',code:`arr DWORD 10, 20, 30, 40
+arrLen = ($ - arr) / [[4|type arr]]   ; = 4`,ex:['$ - arr = 總 bytes = 16；每個 DWORD 4 bytes，除以 4 得到個數。也可寫 TYPE arr。'],v:'$ = 目前位址'},
+{t:'mid',q:'C 呼叫慣例呼叫 printf（不用 INVOKE）。',code:`push eax
+push OFFSET fmt
+call printf
+add esp, [[8]]`,ex:['push 了 2 個 DWORD = 8 bytes。C 慣例由「呼叫者」清堆疊。STDCALL 則是函式自己 ret n。'],v:''},
+{t:'mid',q:'大小寫轉換（只差 bit 5）。',code:`xor al, [[20h]]    ; 大小寫互換
+or  al, 20h        ; 轉小寫
+and al, [[0DFh]]   ; 轉大寫`,ex:["'A' = 41h，'a' = 61h，只差 20h（bit 5）。XOR 把那一位翻轉。",'0DFh = 1101 1111，把 bit 5 清成 0 → 大寫。開頭是字母要補 0。'],v:''},
+{t:'mid',mc:1,q:'mov eax, [esi + ebx*4] 的定址模式叫？',o:[['基底＋索引×比例（base-index-scale）',1,'esi 是基底，ebx 是索引，4 是比例因子，常用來存取 DWORD 陣列。'],['直接定址',0,'直接定址是 [變數名稱]。'],['立即定址',0,'立即是常數，例如 mov eax, 5。'],['暫存器間接定址',0,'那是單純 [esi]。']]},
+{t:'mid',mc:1,q:'EIP 暫存器存的是？',o:[['下一個要執行的指令位址',1,'Instruction Pointer。call 時 push 的就是它。'],['目前堆疊頂端',0,'那是 ESP。'],['資料段起點',0,'那是 DS。'],['函式回傳值',0,'那是 EAX。']]},
+{t:'mid',mc:1,q:'INVOKE 自訂 PROC 卻出現 A2160 INVOKE requires prototype，最可能原因？',o:[['PROC 寫在 main 下面，又沒寫 PROTO',1,'組譯器由上往下讀，INVOKE 時還不知道這個函式。放到 main 上面或補 PROTO。'],['PROC 名稱太長',0,'不是名稱問題。'],['少了 ret',0,'少 ret 是執行時錯誤。'],['includelib 少了',0,'那是連結錯誤（LNK）。']]},
+
+// ---------- 乘除 / 顏色 / FPU ----------
+{t:'misc',q:'有號除法前要先擴充被除數。',code:`mov eax, total
+[[cdq]]
+idiv cnt
+; 商在 [[eax]]，餘數在 [[edx]]`,ex:['cdq = convert double to quad：把 eax 的符號位擴充到 edx，組成 edx:eax。沒做的話 edx 是垃圾，可能除法溢位當掉。','商放 eax。','餘數放 edx。'],v:'quotient 商；remainder 餘數'},
+{t:'misc',q:'三個運算元的 imul。',code:`imul ecx, ecx, [[32]]   ; ecx = ecx × 32`,ex:['imul 目的, 來源, 常數 → 目的 = 來源 × 常數。很適合算陣列格子位址。'],v:''},
+{t:'misc',q:'改變主控台文字顏色。',code:`INVOKE GetStdHandle, [[-11]]
+INVOKE SetConsoleTextAttribute, eax, [[0Ah|0ah|10]]   ; 亮綠`,ex:['-11 = STD_OUTPUT_HANDLE（標準輸出）。','高 4 位是背景、低 4 位是文字。0 黑底、A 亮綠字 → 0Ah。'],v:'handle 控制代碼；attribute 屬性'},
+{t:'misc',q:'把旗標暫存器拿出來看 ZF。',code:`[[pushfd]]
+pop eax
+shr eax, [[6]]
+and eax, 1`,ex:['pushfd 把 32 位元 EFLAGS 推進堆疊，再 pop 到 eax。','ZF 在 bit 6，右移 6 位後取最低位。'],v:'pushfd = push flags doubleword'},
+{t:'misc',q:'FPU 加法：num1 + num2 存到 result。',code:`fld num1
+[[fadd]] num2
+[[fstp]] result`,ex:['ST(0) = ST(0) + num2。','store and pop：存到記憶體並彈出，保持 FPU 堆疊乾淨。'],v:'fld = float load；fstp = float store and pop'},
+{t:'misc',mc:1,q:'scanf 讀 REAL8（double）要用哪個格式？',o:[['%lf',1,'scanf 要 %lf 才會寫 8 bytes。printf 印 double 用 %f 就可以。'],['%f',0,'scanf 的 %f 只寫 4 bytes（float）。'],['%d',0,'%d 是整數。'],['%e',0,'%e 是科學記號，而且一樣是 float。']]},
+];
+
+const LABS=[{"title": "單字測驗：fgets + strtok + 錯題重測", "goal": "讀 exam.txt：第一行中文、第二行英文，用逗號分隔。逐題考英文，不分大小寫比對；答錯的寫進 wrong.txt（append），最後把錯題再考一次。", "files": [["exam.txt", "貓,狗,豬,羊,虎\ncat,dog,pig,goat,tiger"]], "out": "「貓」的英文: CAT\n答對了！\n「狗」的英文: dig\n答錯了！正確答案是 dog\n...\n總共 5 題，答對 3 題\n\n=== 錯題重測（共 2 題）===\n「狗」的英文: dog\n答對了！", "steps": [[".data 準備：檔名、模式 \"r\" \"a\"、分隔字元、lineBuf、兩個 32×10 的字串陣列、計數變數。", "delim     byte \",\", 13, 10, 0\nzhArr     byte 320 dup(0)   ; 10 格 × 32\nwrongList dword 10 dup(0)"], ["LoadFile：fopen → fgets 讀第一行 → strtok 迴圈把每段 strcpy 到 zhArr[i*32]。", "INVOKE strtok, ADDR lineBuf, ADDR delim\nzh_loop:\n cmp eax, 0\n je zh_done\n mov ecx, zhCnt\n imul ecx, ecx, 32\n lea edx, zhArr[ecx]\n INVOKE strcpy, edx, eax\n inc zhCnt\n INVOKE strtok, 0, ADDR delim\n jmp zh_loop"], ["同樣方法讀第二行到 enArr，fclose，題數取兩者較小值。", ""], ["Quiz：ebx 當題號（printf 不會改 ebx），印中文、scanf 讀答案、_stricmp 比對。", "INVOKE _stricmp, ADDR userAns, edi\ncmp eax, 0\njne q_wrong"], ["答錯：題號記進 wrongList，fopen \"a\" → fprintf → fclose。", "mov ecx, wrongCnt\nmov wrongList[ecx*4], ebx\ninc wrongCnt"], ["Retest：跑 wrongList，用存起來的題號算回 zhArr/enArr 位址再考一次。", "mov eax, wrongList[ebx*4]\nimul eax, eax, 32\nlea esi, zhArr[eax]"]], "pit": ["strtok 第二次以後第一個參數傳 0，不是 ADDR lineBuf。", "delim 沒放 13, 10 → 最後一個單字會黏著換行，永遠比對不到。", "strtok 回傳的片段指向 lineBuf，下一次 fgets 會蓋掉，所以一定要 strcpy 存起來。", "寫錯題檔後要 fclose，否則檔案可能是空的。", "exam.txt 要和專案（.asm）放在同一個資料夾，存成 UTF-8。"], "code": "; L1 單字測驗：讀 exam.txt（第一行中文、第二行英文，逗號分隔）\n;    strtok 切字 → strcpy 存平行陣列 → 測驗 → 答錯 append 到 wrong.txt → 錯題重測\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\nfopen PROTO C :VARARG\nfclose PROTO C :VARARG\nfgets PROTO C :VARARG\nfprintf PROTO C :VARARG\nstrtok PROTO C :VARARG\nstrcpy PROTO C :VARARG\n_stricmp PROTO C :VARARG\n\n.data\nfileName  byte \"exam.txt\", 0\nwrongFile byte \"wrong.txt\", 0\nmodeR     byte \"r\", 0\t\t\t\t; 讀\nmodeA     byte \"a\", 0\t\t\t\t; 接在最後面寫\ndelim     byte \",\", 13, 10, 0\t\t; 逗號、\\r、\\n 都當分隔符號\nlineBuf   byte 256 dup(0)\t\t\t; fgets 讀進來的一行\nfp        dword 0\t\t\t\t\t; 題目檔指標\nwfp       dword 0\t\t\t\t\t; 錯題檔指標\nzhArr     byte 320 dup(0)\t\t\t; 中文：10 格 × 32 bytes\nenArr     byte 320 dup(0)\t\t\t; 英文：10 格 × 32 bytes\nzhCnt     dword 0\nenCnt     dword 0\ntotal     dword 0\t\t\t\t\t; 題數 = min(zhCnt, enCnt)\nscore     dword 0\nwrongList dword 10 dup(0)\t\t\t; 答錯的題號\nwrongCnt  dword 0\nuserAns   byte 32 dup(0)\nfmtScan   byte \"%31s\", 0\nfmtAsk    byte \"「%s」的英文: \", 0\nfmtRight  byte \"答對了！\", 10, 0\nfmtWrong  byte \"答錯了！正確答案是 %s\", 10, 0\nfmtSave   byte \"%s, %s\", 10, 0\t\t; 寫進 wrong.txt 的格式\nfmtResult byte 10, \"總共 %d 題，答對 %d 題\", 10, 0\nfmtRetry  byte 10, \"=== 錯題重測（共 %d 題）===\", 10, 0\nerrMsg    byte \"找不到 exam.txt\", 10, 0\npauseCmd  byte \"pause\", 0\n\n.code\n;----- LoadFile：讀兩行存進平行陣列，成功 eax=1，失敗 eax=0 -----\nLoadFile PROC\n\tINVOKE fopen, ADDR fileName, ADDR modeR\n\tmov fp, eax\n\tcmp eax, 0\n\tje lf_fail\t\t\t\t\t\t\t; fopen 失敗回傳 0\n\tINVOKE fgets, ADDR lineBuf, 256, fp\t; 第一行（中文）\n\tcmp eax, 0\n\tje lf_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\t; 第一次：傳字串位址\nzh_loop:\n\tcmp eax, 0\n\tje zh_done\t\t\t\t\t\t\t; 回傳 0 = 切完了\n\tcmp zhCnt, 10\n\tjge zh_done\n\tmov ecx, zhCnt\n\timul ecx, ecx, 32\t\t\t\t\t; 第 zhCnt 格 = zhCnt × 32\n\tlea edx, zhArr[ecx]\n\tINVOKE strcpy, edx, eax\t\t\t\t; 複製到陣列（lineBuf 等一下會被蓋掉）\n\tinc zhCnt\n\tINVOKE strtok, 0, ADDR delim\t\t; 之後：傳 0 接著切\n\tjmp zh_loop\nzh_done:\n\tINVOKE fgets, ADDR lineBuf, 256, fp\t; 第二行（英文）\n\tcmp eax, 0\n\tje lf_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\nen_loop:\n\tcmp eax, 0\n\tje lf_close\n\tcmp enCnt, 10\n\tjge lf_close\n\tmov ecx, enCnt\n\timul ecx, ecx, 32\n\tlea edx, enArr[ecx]\n\tINVOKE strcpy, edx, eax\n\tinc enCnt\n\tINVOKE strtok, 0, ADDR delim\n\tjmp en_loop\nlf_close:\n\tINVOKE fclose, fp\n\tmov eax, zhCnt\t\t\t\t\t\t; total = 較小的那個\n\tcmp eax, enCnt\n\tjle lf_set\n\tmov eax, enCnt\nlf_set:\n\tmov total, eax\n\tmov eax, 1\n\tret\nlf_fail:\n\tmov eax, 0\n\tret\nLoadFile ENDP\n\n;----- Quiz：逐題考，答錯記題號並 append 到 wrong.txt -----\nQuiz PROC\n\tmov ebx, 0\t\t\t\t\t\t\t; ebx = 題號 i（printf 不會改 ebx）\nq_loop:\n\tcmp ebx, total\n\tjge q_done\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, zhArr[eax]\t\t\t\t\t; esi = zhArr[i]\n\tlea edi, enArr[eax]\t\t\t\t\t; edi = enArr[i]\n\tINVOKE printf, ADDR fmtAsk, esi\n\tINVOKE scanf, ADDR fmtScan, ADDR userAns\n\tINVOKE _stricmp, ADDR userAns, edi\t; 不分大小寫比對，相同回傳 0\n\tcmp eax, 0\n\tjne q_wrong\n\tinc score\n\tINVOKE printf, ADDR fmtRight\n\tjmp q_next\nq_wrong:\n\tINVOKE printf, ADDR fmtWrong, edi\n\tmov ecx, wrongCnt\n\tmov wrongList[ecx*4], ebx\t\t\t; 記下答錯的題號\n\tinc wrongCnt\n\tINVOKE fopen, ADDR wrongFile, ADDR modeA\n\tmov wfp, eax\n\tcmp eax, 0\n\tje q_next\n\tINVOKE fprintf, wfp, ADDR fmtSave, esi, edi\n\tINVOKE fclose, wfp\t\t\t\t\t; 關檔資料才會真的寫進去\nq_next:\n\tinc ebx\n\tjmp q_loop\nq_done:\n\tINVOKE printf, ADDR fmtResult, total, score\n\tret\nQuiz ENDP\n\n;----- Retest：把 wrongList 裡的題目再考一次 -----\nRetest PROC\n\tcmp wrongCnt, 0\n\tje rt_done\n\tINVOKE printf, ADDR fmtRetry, wrongCnt\n\tmov ebx, 0\t\t\t\t\t\t\t; ebx = wrongList 的索引 j\nrt_loop:\n\tcmp ebx, wrongCnt\n\tjge rt_done\n\tmov eax, wrongList[ebx*4]\t\t\t; 取出原本的題號\n\timul eax, eax, 32\n\tlea esi, zhArr[eax]\n\tlea edi, enArr[eax]\n\tINVOKE printf, ADDR fmtAsk, esi\n\tINVOKE scanf, ADDR fmtScan, ADDR userAns\n\tINVOKE _stricmp, ADDR userAns, edi\n\tcmp eax, 0\n\tjne rt_wrong\n\tINVOKE printf, ADDR fmtRight\n\tjmp rt_next\nrt_wrong:\n\tINVOKE printf, ADDR fmtWrong, edi\nrt_next:\n\tinc ebx\n\tjmp rt_loop\nrt_done:\n\tret\nRetest ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE LoadFile\n\tcmp eax, 0\n\tjne go\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\ngo:\n\tINVOKE Quiz\n\tINVOKE Retest\nquit:\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}, {"title": "fscanf 讀整數陣列和字串陣列", "goal": "a1.txt 是逗號分隔的整數，讀進 DWORD 陣列，印出每一個並算總和、最大值。a2.txt 是逗號分隔的名字（名字中間可以有空白），讀進 32 bytes 一格的字串陣列。", "files": [["a1.txt", "12, -5,30,7,\n18"], ["a2.txt", "Alice,Bob Lee,Carol\nDavid,Eve"]], "out": "intArr[0] = 12\nintArr[1] = -5\n...\n共 5 個整數，總和 = 62，最大值 = 30\nname[0] = Alice\nname[1] = Bob Lee\nname[2] = Carol\nname[3] = David\nname[4] = Eve", "steps": [["整數：格式 \"%d,\"，edi 指向陣列，每次 fscanf 成功（回傳 1）就 add edi, 4。", "fmtInt byte \"%d,\", 0\nri_loop:\n INVOKE fscanf, fp, ADDR fmtInt, edi\n cmp eax, 1\n jne ri_close\n add edi, 4\n inc intCnt\n jmp ri_loop"], ["最大值：先假設 intArr[0] 最大，跑迴圈遇到更大的就換（有號比較 jle）。", "mov eax, intArr[ebx*4]\nadd sum, eax\ncmp eax, maxV\njle skip\nmov maxV, eax"], ["字串：格式要能讀空白、停在逗號或換行。MASM 沒有 \\n，用數值 10、13。", "fmtStr byte \" %31[^,\", 10, 13, \"],\", 0"], ["每次算第 nameCnt 格的位址 = nameCnt × 32，傳給 fscanf。", "mov eax, nameCnt\nimul eax, eax, 32\nlea edi, nameArr[eax]\nINVOKE fscanf, fp, ADDR fmtStr, edi"]], "pit": ["寫成 \" %31[^,\\n\\r],\" 會讀到字母 n、r 就停（Carol → Ca）！", "fscanf 回傳值是「成功幾個」，檔尾是 -1，要用 cmp eax, 1 / jne，不要只判斷 0。", "有號數找最大值要用 jg/jle，不是 ja/jbe（-5 會被當成超大數）。"], "code": "; L2 fscanf 讀陣列：a1.txt 整數(逗號分隔) → 總和/最大值；a2.txt 名字(逗號分隔) → 印出\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\nfopen PROTO C :VARARG\nfclose PROTO C :VARARG\nfscanf PROTO C :VARARG\n\n.data\nf1      byte \"a1.txt\", 0\nf2      byte \"a2.txt\", 0\nmodeR   byte \"r\", 0\nfp      dword 0\nintArr  dword 50 dup(0)\nintCnt  dword 0\nnameArr byte 320 dup(0)\t\t\t; 10 個名字 × 32 bytes\nnameCnt dword 0\nsum     dword 0\nmaxV    dword 0\nfmtInt  byte \"%d,\", 0\t\t\t; 讀一個整數，後面的逗號順便吃掉\nfmtStr  byte \" %31[^,\", 10, 13, \"],\", 0\t; 前空白=跳過空白換行；[^ 逗號 \\n \\r] 之前都讀；最多 31 字\nfmtOutI byte \"intArr[%d] = %d\", 10, 0\nfmtOutS byte \"name[%d] = %s\", 10, 0\nfmtSum  byte \"共 %d 個整數，總和 = %d，最大值 = %d\", 10, 0\nerrMsg  byte \"開檔失敗\", 10, 0\npauseCmd byte \"pause\", 0\n\n.code\nReadInts PROC\n\tINVOKE fopen, ADDR f1, ADDR modeR\n\tcmp eax, 0\n\tje ri_fail\n\tmov fp, eax\n\tmov edi, OFFSET intArr\t\t\t; edi 指向下一個要放的格子\nri_loop:\n\tcmp intCnt, 50\n\tjge ri_close\n\tINVOKE fscanf, fp, ADDR fmtInt, edi\n\tcmp eax, 1\t\t\t\t\t\t; 回傳 = 成功讀到幾個；EOF 是 -1\n\tjne ri_close\n\tadd edi, 4\t\t\t\t\t\t; DWORD 一格 4 bytes\n\tinc intCnt\n\tjmp ri_loop\nri_close:\n\tINVOKE fclose, fp\n\tret\nri_fail:\n\tINVOKE printf, ADDR errMsg\n\tret\nReadInts ENDP\n\nReadNames PROC\n\tINVOKE fopen, ADDR f2, ADDR modeR\n\tcmp eax, 0\n\tje rn_fail\n\tmov fp, eax\nrn_loop:\n\tcmp nameCnt, 10\n\tjge rn_close\n\tmov eax, nameCnt\n\timul eax, eax, 32\n\tlea edi, nameArr[eax]\t\t\t; 第 nameCnt 格位址\n\tINVOKE fscanf, fp, ADDR fmtStr, edi\n\tcmp eax, 1\n\tjne rn_close\n\tinc nameCnt\n\tjmp rn_loop\nrn_close:\n\tINVOKE fclose, fp\n\tret\nrn_fail:\n\tINVOKE printf, ADDR errMsg\n\tret\nReadNames ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE ReadInts\n\tmov ebx, 0\n\tmov eax, intArr[0]\n\tmov maxV, eax\t\t\t\t\t; 先假設第一個最大\np1:\n\tcmp ebx, intCnt\n\tjge p1_done\n\tmov eax, intArr[ebx*4]\n\tadd sum, eax\n\tcmp eax, maxV\n\tjle p1_print\t\t\t\t\t; 有號比較用 jle\n\tmov maxV, eax\np1_print:\n\tINVOKE printf, ADDR fmtOutI, ebx, eax\n\tinc ebx\n\tjmp p1\np1_done:\n\tINVOKE printf, ADDR fmtSum, intCnt, sum, maxV\n\tINVOKE ReadNames\n\tmov ebx, 0\np2:\n\tcmp ebx, nameCnt\n\tjge p2_done\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, nameArr[eax]\n\tINVOKE printf, ADDR fmtOutS, ebx, esi\n\tinc ebx\n\tjmp p2\np2_done:\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}, {"title": "Student STRUCT：排序、查詢、輸出 result.txt", "goal": "a3.txt 每行「名字, 數學, 自然」。讀進 Student 結構陣列，用指標陣列依總分由高到低排序，印出名次；寫入 result.txt；再讓使用者輸入名字查詢名次（輸入 end 結束）。", "files": [["a3.txt", "Alice, 85, 92\nBob, 74, 68\nCharlie, 95, 90\nDavid, 90, 77"]], "out": "第1名 Charlie  數學 95 自然 90 總分185\n第2名 Alice    數學 85 自然 92 總分177\n第3名 David    數學 90 自然 77 總分167\n第4名 Bob      數學 74 自然 68 總分142\n已寫入 result.txt\n\n輸入要查的名字(end 結束): Bob\n找到 Bob：第 4 名，總分 142", "steps": [["定義 STRUCT，宣告 stu Student 10 dup(<>) 和 ptrs dword 10 dup(0)。", "Student STRUCT\n sName  byte 20 dup(0)\n math   dword 0\n nature dword 0\nStudent ENDS"], ["Load：算 &stu[cnt]，用 lea 拿 math、nature 欄位位址，fscanf 回傳 3 才算一筆；位址存進 ptrs。", "mov eax, cnt\nimul eax, eax, SIZEOF Student\nlea esi, stu[eax]\nlea edx, (Student PTR [esi]).math\nlea ecx, (Student PTR [esi]).nature\nINVOKE fscanf, fp, ADDR fmtRead, esi, edx, ecx\ncmp eax, 3\njne ld_close\nmov eax, cnt\nmov ptrs[eax*4], esi"], ["Total 小函式：esi 進、eax = math + nature 出，排序和印出都會用到。", ""], ["Sort：泡沫排序 ptrs，前面總分 < 後面就交換兩個指標。", "cmp edx, eax\njge st_noswap\nmov esi, ptrs[ebx*4]\nmov edi, ptrs[ebx*4+4]\nmov ptrs[ebx*4], edi\nmov ptrs[ebx*4+4], esi"], ["印出 + Export：依 ptrs 順序 printf / fprintf，名次 = 索引 + 1。", ""], ["Find：strcmp 比對 key，找到回傳 eax=位址、edx=名次；main 用 scanf 迴圈，end 結束。", "INVOKE strcmp, esi, ADDR key\ncmp eax, 0\nje fd_yes"]], "pit": ["fscanf 的參數要「位址」：欄位用 lea，不是 mov。", "sName 在 offset 0，所以結構起點 esi 本身就是名字位址。", "Total 會改 eax：名次要先存到 edi 再呼叫。", "輸入迴圈要檢查 scanf 回傳值，EOF 時離開，否則無窮迴圈。"], "code": "; L3 Student STRUCT：fscanf 讀 a3.txt → 指標陣列依總分泡沫排序 → 查詢名字 → 寫 result.txt\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\nfopen PROTO C :VARARG\nfclose PROTO C :VARARG\nfscanf PROTO C :VARARG\nfprintf PROTO C :VARARG\nstrcmp PROTO C :VARARG\n\nStudent STRUCT\n\tsName  byte 20 dup(0)\t\t; offset 0\n\tmath   dword 0\t\t\t\t; offset 20\n\tnature dword 0\t\t\t\t; offset 24\nStudent ENDS\t\t\t\t\t; SIZEOF Student = 28\n\n.data\ninFile   byte \"a3.txt\", 0\noutFile  byte \"result.txt\", 0\nmodeR    byte \"r\", 0\nmodeW    byte \"w\", 0\nfp       dword 0\nstu      Student 10 dup(<>)\t\t; 結構陣列\nptrs     dword 10 dup(0)\t\t; 指標陣列：只交換位址，不搬整個結構\ncnt      dword 0\nkey      byte 20 dup(0)\nfmtRead  byte \" %19[^,], %d, %d\", 0\nfmtRow   byte \"第%d名 %-8s 數學%3d 自然%3d 總分%3d\", 10, 0\nfmtFile  byte \"%d, %s, %d, %d, %d\", 10, 0\nfmtAsk   byte 10, \"輸入要查的名字(end 結束): \", 0\nfmtKey   byte \"%19s\", 0\nfmtFound byte \"找到 %s：第 %d 名，總分 %d\", 10, 0\nfmtNo    byte \"查無 %s\", 10, 0\nendStr   byte \"end\", 0\nerrMsg   byte \"開檔失敗\", 10, 0\nokMsg    byte \"已寫入 result.txt\", 10, 0\npauseCmd byte \"pause\", 0\n\n.code\n;----- Load：讀進結構陣列，並把每筆位址放進 ptrs -----\nLoad PROC\n\tINVOKE fopen, ADDR inFile, ADDR modeR\n\tcmp eax, 0\n\tje ld_fail\n\tmov fp, eax\nld_loop:\n\tcmp cnt, 10\n\tjge ld_close\n\tmov eax, cnt\n\timul eax, eax, SIZEOF Student\t; 第 cnt 筆 = cnt × 28\n\tlea esi, stu[eax]\t\t\t\t; esi = &stu[cnt]\n\tlea edx, (Student PTR [esi]).math\n\tlea ecx, (Student PTR [esi]).nature\n\tINVOKE fscanf, fp, ADDR fmtRead, esi, edx, ecx\t; sName 在 offset 0，所以傳 esi 就好\n\tcmp eax, 3\t\t\t\t\t\t; 三個欄位都讀到才算\n\tjne ld_close\n\tmov eax, cnt\n\tmov ptrs[eax*4], esi\t\t\t; 位址存進指標陣列\n\tinc cnt\n\tjmp ld_loop\nld_close:\n\tINVOKE fclose, fp\n\tmov eax, 1\n\tret\nld_fail:\n\tmov eax, 0\n\tret\nLoad ENDP\n\n;----- Total：輸入 esi=Student 位址，回傳 eax = 數學+自然 -----\nTotal PROC\n\tmov eax, (Student PTR [esi]).math\n\tadd eax, (Student PTR [esi]).nature\n\tret\nTotal ENDP\n\n;----- Sort：泡沫排序 ptrs（總分高→低）-----\nSort PROC\n\tmov ecx, cnt\n\tdec ecx\t\t\t\t\t\t\t; 外圈跑 cnt-1 次\n\tjle st_done\nst_outer:\n\tmov ebx, 0\t\t\t\t\t\t; ebx = j\nst_inner:\n\tcmp ebx, ecx\n\tjge st_next\n\tmov esi, ptrs[ebx*4]\n\tcall Total\n\tmov edx, eax\t\t\t\t\t; edx = ptrs[j] 總分\n\tmov esi, ptrs[ebx*4+4]\n\tcall Total\t\t\t\t\t\t; eax = ptrs[j+1] 總分\n\tcmp edx, eax\n\tjge st_noswap\t\t\t\t\t; 前面 >= 後面就不用換\n\tmov esi, ptrs[ebx*4]\t\t\t; 交換兩個指標\n\tmov edi, ptrs[ebx*4+4]\n\tmov ptrs[ebx*4], edi\n\tmov ptrs[ebx*4+4], esi\nst_noswap:\n\tinc ebx\n\tjmp st_inner\nst_next:\n\tdec ecx\n\tjnz st_outer\nst_done:\n\tret\nSort ENDP\n\n;----- Find：用 key 找人，找到 eax=位址、edx=名次；找不到 eax=0 -----\nFind PROC\n\tmov ebx, 0\nfd_loop:\n\tcmp ebx, cnt\n\tjge fd_no\n\tmov esi, ptrs[ebx*4]\n\tINVOKE strcmp, esi, ADDR key\t; 相同回傳 0\n\tcmp eax, 0\n\tje fd_yes\n\tinc ebx\n\tjmp fd_loop\nfd_yes:\n\tmov eax, esi\n\tmov edx, ebx\n\tinc edx\t\t\t\t\t\t\t; 名次從 1 開始\n\tret\nfd_no:\n\tmov eax, 0\n\tret\nFind ENDP\n\n;----- Export：依名次寫 result.txt -----\nExport PROC\n\tINVOKE fopen, ADDR outFile, ADDR modeW\n\tcmp eax, 0\n\tje ex_done\n\tmov fp, eax\n\tmov ebx, 0\nex_loop:\n\tcmp ebx, cnt\n\tjge ex_close\n\tmov esi, ptrs[ebx*4]\n\tcall Total\n\tmov edi, ebx\n\tinc edi\n\tINVOKE fprintf, fp, ADDR fmtFile, edi, esi, (Student PTR [esi]).math, (Student PTR [esi]).nature, eax\n\tinc ebx\n\tjmp ex_loop\nex_close:\n\tINVOKE fclose, fp\n\tINVOKE printf, ADDR okMsg\nex_done:\n\tret\nExport ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE Load\n\tcmp eax, 0\n\tjne ok\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\nok:\n\tINVOKE Sort\n\tmov ebx, 0\nshow:\n\tcmp ebx, cnt\n\tjge show_done\n\tmov esi, ptrs[ebx*4]\n\tcall Total\n\tmov edi, ebx\n\tinc edi\n\tINVOKE printf, ADDR fmtRow, edi, esi, (Student PTR [esi]).math, (Student PTR [esi]).nature, eax\n\tinc ebx\n\tjmp show\nshow_done:\n\tINVOKE Export\nask:\n\tINVOKE printf, ADDR fmtAsk\n\tINVOKE scanf, ADDR fmtKey, ADDR key\n\tcmp eax, 1\n\tjne quit\t\t\t\t\t\t; EOF 就離開，避免無窮迴圈\n\tINVOKE strcmp, ADDR key, ADDR endStr\n\tcmp eax, 0\n\tje quit\n\tINVOKE Find\n\tcmp eax, 0\n\tje not_found\n\tmov esi, eax\n\tmov edi, edx\t\t\t\t\t; 名次先存 edi（Total 會改 eax）\n\tcall Total\n\tINVOKE printf, ADDR fmtFound, esi, edi, eax\n\tjmp ask\nnot_found:\n\tINVOKE printf, ADDR fmtNo, ADDR key\n\tjmp ask\nquit:\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}, {"title": "遞迴：總和、階乘、二進位", "goal": "輸入 n，用三個遞迴函式算出 1+2+…+n、n!，並遞迴印出 n 的二進位。輸入負數結束。", "files": [["輸入", "5\n10\n-1"]], "out": "1+2+...+5 = 15\n5! = 120\n5 的二進位 = 101\n1+2+...+10 = 55\n10! = 3628800\n10 的二進位 = 1010", "steps": [["寫出堆疊框架：push ebp / mov ebp, esp，參數在 [ebp+8]。", ""], ["SumTo：n ≤ 0 回傳 0；否則 push n-1、call 自己、add esp,4，再加上 [ebp+8]。", "dec eax\npush eax\ncall SumTo\nadd esp, 4\nadd eax, [ebp+8]"], ["Fact：n ≤ 1 回傳 1；否則遞迴拿 (n-1)!，再 mul DWORD PTR [ebp+8]。", ""], ["PrintBin：n > 1 先遞迴 n/2（shr），回來後印 n%2（and 1）。用到 ebx 要 push/pop。", "push ebx\nmov ebx, [ebp+8]\ncmp ebx, 1\njbe pb_print\nmov eax, ebx\nshr eax, 1\npush eax\ncall PrintBin\nadd esp, 4\npb_print:\nand ebx, 1\nINVOKE printf, ADDR fmtBit, ebx\npop ebx"]], "pit": ["push 參數後忘記 add esp, 4（C 慣例）→ 堆疊越來越歪，最後 ret 到奇怪的地方當掉。", "遞迴回來後 eax 是子問題的答案，原本的 n 要從 [ebp+8] 重新拿，不要用暫存器存。", "printf 會改 eax/ecx/edx，遞迴印的時候 n 要放 ebx（並自己保存）。", "13! 超過 32 位元會溢位，題目通常限制 n ≤ 12。"], "code": "; L4 遞迴：SumTo(n)=n+SumTo(n-1)、Fact(n)、DecToBin(n) 遞迴印二進位\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\n\n.data\nn        dword 0\nfmtIn    byte \"%d\", 0\nfmtAsk   byte \"輸入 n (0~12，輸入負數結束): \", 0\nfmtSum   byte \"1+2+...+%d = %d\", 10, 0\nfmtFact  byte \"%d! = %d\", 10, 0\nfmtBinH  byte \"%d 的二進位 = \", 0\nfmtBit   byte \"%d\", 0\nfmtNL    byte 10, 0\npauseCmd byte \"pause\", 0\n\n.code\n;----- SumTo：參數 [ebp+8]=n，回傳 eax -----\nSumTo PROC\n\tpush ebp\n\tmov ebp, esp\n\tmov eax, [ebp+8]\t\t\t; eax = n\n\tcmp eax, 0\n\tjle st_base\t\t\t\t\t; base case：n <= 0 回傳 0\n\tdec eax\n\tpush eax\t\t\t\t\t; 參數 n-1\n\tcall SumTo\t\t\t\t\t; eax = SumTo(n-1)\n\tadd esp, 4\t\t\t\t\t; C 呼叫慣例：呼叫者清堆疊\n\tadd eax, [ebp+8]\t\t\t; eax = SumTo(n-1) + n\n\tjmp st_end\nst_base:\n\tmov eax, 0\nst_end:\n\tpop ebp\n\tret\nSumTo ENDP\n\n;----- Fact：n! ，mul 會把 edx:eax = eax × 運算元 -----\nFact PROC\n\tpush ebp\n\tmov ebp, esp\n\tmov eax, [ebp+8]\n\tcmp eax, 1\n\tjle f_base\t\t\t\t\t; 0! = 1! = 1\n\tdec eax\n\tpush eax\n\tcall Fact\t\t\t\t\t; eax = (n-1)!\n\tadd esp, 4\n\tmul DWORD PTR [ebp+8]\t\t; eax = (n-1)! × n\n\tjmp f_end\nf_base:\n\tmov eax, 1\nf_end:\n\tpop ebp\n\tret\nFact ENDP\n\n;----- PrintBin：先遞迴印 n/2，回來後再印 n%2（所以高位先印）-----\nPrintBin PROC\n\tpush ebp\n\tmov ebp, esp\n\tpush ebx\t\t\t\t\t; ebx 是 callee-saved，要自己保存\n\tmov ebx, [ebp+8]\n\tcmp ebx, 1\n\tjbe pb_print\t\t\t\t; n 是 0 或 1：直接印\n\tmov eax, ebx\n\tshr eax, 1\t\t\t\t\t; n / 2\n\tpush eax\n\tcall PrintBin\n\tadd esp, 4\npb_print:\n\tand ebx, 1\t\t\t\t\t; n % 2\n\tINVOKE printf, ADDR fmtBit, ebx\n\tpop ebx\n\tpop ebp\n\tret\nPrintBin ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\nagain:\n\tINVOKE printf, ADDR fmtAsk\n\tINVOKE scanf, ADDR fmtIn, ADDR n\n\tcmp eax, 1\n\tjne quit\n\tcmp n, 0\n\tjl quit\n\tpush n\n\tcall SumTo\n\tadd esp, 4\n\tINVOKE printf, ADDR fmtSum, n, eax\n\tpush n\n\tcall Fact\n\tadd esp, 4\n\tINVOKE printf, ADDR fmtFact, n, eax\n\tINVOKE printf, ADDR fmtBinH, n\n\tpush n\n\tcall PrintBin\n\tadd esp, 4\n\tINVOKE printf, ADDR fmtNL\n\tjmp again\nquit:\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}, {"title": ".IF / .WHILE / .REPEAT + MACRO：BMI 與奇數和", "goal": "用巨集讀正整數（不合法重問），算 BMI 到小數一位並用 .IF/.ELSEIF 判斷等級；再要求輸入正奇數 n，用 .WHILE 算 n+(n-2)+…+1。最後問要不要再算一次。", "files": [["輸入", "170\n-3\n65\n4\n7\nn"]], "out": "身高(cm): 170\n體重(kg): -3\n輸入必須 > 0！\n體重(kg): 65\nBMI = 22.4 → 正常\n奇數和：輸入正奇數 n: 4\n4 不是正奇數！\n奇數和：輸入正奇數 n: 7\n1+3+...+7 = 16\n再算一次? (y/n): n", "steps": [["寫兩個巨集：PRINT_STR（印字串）、READ_POS（讀正整數，裡面的標籤用 LOCAL）。", "READ_POS MACRO prompt:REQ, var:REQ\n LOCAL again, ok\nagain:\n INVOKE printf, ADDR prompt\n INVOKE scanf, ADDR fmtIn, ADDR var\n cmp var, 0\n jg ok\n INVOKE printf, ADDR errMsg\n jmp again\nok:\nENDM"], ["BMI×10 = w×100000 / h²：imul 算 h²，imul ecx 得 edx:eax，idiv；再 cdq / idiv 10 拆整數和小數。", ""], [".IF bmi10 < 185 / .ELSEIF < 240 / .ELSEIF < 270 / .ELSE 印等級。", ""], ["奇數驗證：先 .IF 正數，裡面再 test 判斷奇數，合法就 .BREAK。", ".REPEAT\n ...scanf n...\n mov eax, n\n .IF SDWORD PTR eax > 0\n   test eax, 1\n   .BREAK .IF !ZERO?\n .ENDIF\n INVOKE printf, ADDR errOdd, n\n.UNTIL 0"], ["外層 .REPEAT … .UNTIL (choice != 'y') && (choice != 'Y')。", ""]], "pit": [".IF (SDWORD PTR eax > 0) && !ZERO? 會出錯：.IF 產生的 cmp 蓋掉 test 的 ZF，偶數也會過。", "負數比較要 SDWORD PTR 或宣告成 sdword，否則 -3 > 0 會成立（無號）。", "巨集裡的標籤沒加 LOCAL → 用第二次就「標籤重複定義」。", "讀 y/n 的格式要 \" %c\"（前面空白）。"], "code": "; L5 高階指令+巨集：.REPEAT/.UNTIL 驗證輸入、.IF/.ELSEIF 判斷 BMI、.WHILE 奇數和、MACRO\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\n\n;----- 巨集：印字串（每次使用都會「複製貼上」展開）-----\nPRINT_STR MACRO msg:REQ\n\tINVOKE printf, ADDR msg\nENDM\n\n;----- 巨集：讀一個正整數到 var，不合法就重問（LOCAL 讓每次展開的標籤名字不重複）-----\nREAD_POS MACRO prompt:REQ, var:REQ\n\tLOCAL again, ok\nagain:\n\tINVOKE printf, ADDR prompt\n\tINVOKE scanf, ADDR fmtIn, ADDR var\n\tcmp var, 0\n\tjg ok\t\t\t\t\t\t; > 0 才合法（有號）\n\tINVOKE printf, ADDR errMsg\n\tjmp again\nok:\nENDM\n\n.data\nh        sdword 0\nw        sdword 0\nbmi10    sdword 0\nn        sdword 0\nchoice   byte 0\nfmtIn    byte \"%d\", 0\nfmtCh    byte \" %c\", 0\t\t\t\t; 前面空白：吃掉上一次留下的 Enter\naskH     byte \"身高(cm): \", 0\naskW     byte \"體重(kg): \", 0\naskN     byte \"奇數和：輸入正奇數 n: \", 0\naskY     byte \"再算一次? (y/n): \", 0\nerrMsg   byte \"輸入必須 > 0！\", 10, 0\nerrOdd   byte \"%d 不是正奇數！\", 10, 0\nfmtBMI   byte \"BMI = %d.%d → \", 0\nsUnder   byte \"過輕\", 10, 0\nsNormal  byte \"正常\", 10, 0\nsOver    byte \"過重\", 10, 0\nsObese   byte \"肥胖\", 10, 0\nfmtSum   byte \"1+3+...+%d = %d\", 10, 0\ntitle1   byte \"=== BMI 與奇數和 ===\", 10, 0\npauseCmd byte \"pause\", 0\n\n.code\n;----- OddSum：用 .WHILE 算 n + (n-2) + ... + 1，回傳 eax -----\nOddSum PROC\n\tmov ecx, n\n\tmov eax, 0\n\t.WHILE SDWORD PTR ecx >= 1\t\t; 有號比較一定要 SDWORD PTR\n\t\tadd eax, ecx\n\t\tsub ecx, 2\n\t.ENDW\n\tret\nOddSum ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tPRINT_STR title1\n\t.REPEAT\n\t\tREAD_POS askH, h\n\t\tREAD_POS askW, w\n\t\t; BMI×10 = w × 100000 / (h × h)\n\t\tmov eax, h\n\t\timul eax, eax\n\t\tmov ebx, eax\t\t\t\t; ebx = h²\n\t\tmov eax, w\n\t\tmov ecx, 100000\n\t\timul ecx\t\t\t\t\t; edx:eax = w × 100000\n\t\tidiv ebx\t\t\t\t\t; eax = 商\n\t\tmov bmi10, eax\n\t\tcdq\t\t\t\t\t\t\t; 除之前先把 eax 符號延伸到 edx\n\t\tmov ecx, 10\n\t\tidiv ecx\t\t\t\t\t; eax = 整數部分, edx = 小數一位\n\t\tINVOKE printf, ADDR fmtBMI, eax, edx\n\t\t.IF bmi10 < 185\n\t\t\tPRINT_STR sUnder\n\t\t.ELSEIF bmi10 < 240\n\t\t\tPRINT_STR sNormal\n\t\t.ELSEIF bmi10 < 270\n\t\t\tPRINT_STR sOver\n\t\t.ELSE\n\t\t\tPRINT_STR sObese\n\t\t.ENDIF\n\t\t; 奇數和：.REPEAT 至少做一次，直到輸入合法\n\t\t.REPEAT\n\t\t\tINVOKE printf, ADDR askN\n\t\t\tINVOKE scanf, ADDR fmtIn, ADDR n\n\t\t\tmov eax, n\n\t\t\t.IF SDWORD PTR eax > 0\t\t; 先判斷 > 0（這行會產生 cmp，改掉 ZF）\n\t\t\t\ttest eax, 1\t\t\t\t; 再測最低位元：奇數 → ZF = 0\n\t\t\t\t.BREAK .IF !ZERO?\t\t; 是奇數 → 合法，跳出這層 .REPEAT\n\t\t\t.ENDIF\n\t\t\tINVOKE printf, ADDR errOdd, n\n\t\t.UNTIL 0\t\t\t\t\t; 條件永遠不成立 = 無窮迴圈，靠 .BREAK 離開\n\t\tINVOKE OddSum\n\t\tINVOKE printf, ADDR fmtSum, n, eax\n\t\tINVOKE printf, ADDR askY\n\t\tINVOKE scanf, ADDR fmtCh, ADDR choice\n\t\t.BREAK .IF eax != 1\t\t\t; EOF 保護\n\t.UNTIL (choice != 'y') && (choice != 'Y')\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}, {"title": "鏈結串列：malloc 節點、等第、平均、free", "goal": "scores.txt 每行「名字, 分數」（可能有空行）。每行 malloc 一個 Node 接到串列尾巴，等第用中文字串（優 ≥90、甲 ≥80、乙 ≥70、其他丙）。走訪印出，算平均，最後 free 全部節點。", "files": [["scores.txt", "Alice, 92\nBob, 85\n\nCharlie Wu, 61\nDavid, 77"]], "out": "Alice       92  優\nBob         85  甲\nCharlie Wu  61  丙\nDavid       77  乙\n共 4 人，平均 78 分", "steps": [["Node STRUCT：sName 32、score、rank（字串位址）、next。", ""], ["fgets 讀一行 → sscanf 拆「%31[^,], %d」→ 回傳不是 2 就跳過（空行）。", "INVOKE sscanf, ADDR lineBuf, ADDR fmtScan, ADDR tmpName, ADDR tmpScore\ncmp eax, 2\njne b_loop"], ["malloc SIZEOF Node → ebx；rep movsb 複製名字；填 score、rank、next=0。", "INVOKE malloc, SIZEOF Node\nmov ebx, eax\nASSUME ebx:PTR Node\nlea esi, tmpName\nlea edi, [ebx].sName\nmov ecx, 32\nrep movsb"], ["接到尾巴：head 是 0 就頭尾都設成它，否則 tail.next = ebx、tail = ebx。", ""], ["走訪：esi = head，直到 0；printf 名字（lea）、分數、等第（%s）。", ""], ["平均：total / cnt（cdq + idiv）。free：先存 next 再 free。", "mov edi, [esi].next\nINVOKE free, esi\nmov esi, edi"]], "pit": ["中文等第要回傳「字串位址」用 %s 印，不能放進 al 用 %c。", "free 之後就不能讀 [esi].next，要先存起來。", "ASSUME 用完要 ASSUME esi:NOTHING。", "空行要跳過：sscanf 回傳值不是 2 就 continue。"], "code": "; L6 鏈結串列：fgets+sscanf 讀 scores.txt → malloc 節點接在尾巴 → 走訪印出等第 → free\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\nfopen PROTO C :VARARG\nfclose PROTO C :VARARG\nfgets PROTO C :VARARG\nsscanf PROTO C :VARARG\nmalloc PROTO C :VARARG\nfree PROTO C :VARARG\n\nNode STRUCT\n\tsName byte 32 dup(0)\t\t; offset 0\n\tscore dword 0\t\t\t\t; offset 32\n\trank  dword 0\t\t\t\t; offset 36：等第字串的位址\n\tnext  dword 0\t\t\t\t; offset 40：下一個節點的位址（0 = NULL）\nNode ENDS\t\t\t\t\t\t; SIZEOF Node = 44\n\n.data\nfileName byte \"scores.txt\", 0\nmodeR    byte \"r\", 0\nfp       dword 0\nlineBuf  byte 128 dup(0)\ntmpName  byte 32 dup(0)\ntmpScore dword 0\nheadPtr  dword 0\ntailPtr  dword 0\ncnt      dword 0\ntotal    dword 0\nfmtScan  byte \"%31[^,], %d\", 0\ngA       byte \"優\", 0\ngB       byte \"甲\", 0\ngC       byte \"乙\", 0\ngF       byte \"丙\", 0\nfmtRow   byte \"%-10s %3d  %s\", 10, 0\nfmtAvg   byte \"共 %d 人，平均 %d 分\", 10, 0\nerrMsg   byte \"找不到 scores.txt\", 10, 0\npauseCmd byte \"pause\", 0\n\n.code\n;----- GetRank：輸入 eax=分數，回傳 eax=等第字串位址 -----\nGetRank PROC\n\tcmp eax, 90\n\tjge r_a\n\tcmp eax, 80\n\tjge r_b\n\tcmp eax, 70\n\tjge r_c\n\tmov eax, OFFSET gF\n\tret\nr_a:\n\tmov eax, OFFSET gA\n\tret\nr_b:\n\tmov eax, OFFSET gB\n\tret\nr_c:\n\tmov eax, OFFSET gC\n\tret\nGetRank ENDP\n\n;----- Build：一行一行讀，每行 malloc 一個 Node 接到尾巴 -----\nBuild PROC\n\tINVOKE fopen, ADDR fileName, ADDR modeR\n\tcmp eax, 0\n\tje b_fail\n\tmov fp, eax\nb_loop:\n\tINVOKE fgets, ADDR lineBuf, 128, fp\n\tcmp eax, 0\n\tje b_close\t\t\t\t\t; 0 = 讀完了\n\tINVOKE sscanf, ADDR lineBuf, ADDR fmtScan, ADDR tmpName, ADDR tmpScore\n\tcmp eax, 2\n\tjne b_loop\t\t\t\t\t; 空行或格式不對就跳過\n\tINVOKE malloc, SIZEOF Node\n\tcmp eax, 0\n\tje b_close\n\tmov ebx, eax\t\t\t\t; ebx = 新節點位址\n\tASSUME ebx:PTR Node\t\t\t; 之後 [ebx].欄位 不用再寫 (Node PTR [ebx])\n\tlea esi, tmpName\n\tlea edi, [ebx].sName\n\tmov ecx, 32\n\trep movsb\t\t\t\t\t; 複製 32 bytes 名字\n\tmov eax, tmpScore\n\tmov [ebx].score, eax\n\tadd total, eax\n\tcall GetRank\n\tmov [ebx].rank, eax\n\tmov [ebx].next, 0\n\tinc cnt\n\tcmp headPtr, 0\n\tjne b_append\n\tmov headPtr, ebx\t\t\t; 第一個節點：頭尾都是它\n\tmov tailPtr, ebx\n\tjmp b_loop\nb_append:\n\tmov esi, tailPtr\n\tmov (Node PTR [esi]).next, ebx\t; 舊尾巴.next = 新節點\n\tmov tailPtr, ebx\n\tjmp b_loop\nb_close:\n\tASSUME ebx:NOTHING\n\tINVOKE fclose, fp\n\tmov eax, 1\n\tret\nb_fail:\n\tmov eax, 0\n\tret\nBuild ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE Build\n\tcmp eax, 0\n\tjne go\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\ngo:\n\tmov esi, headPtr\n\tASSUME esi:PTR Node\nwalk:\n\tcmp esi, 0\t\t\t\t\t; NULL 就結束\n\tje walk_done\n\tlea eax, [esi].sName\n\tINVOKE printf, ADDR fmtRow, eax, [esi].score, [esi].rank\n\tmov esi, [esi].next\t\t\t; esi = esi->next\n\tjmp walk\nwalk_done:\n\tcmp cnt, 0\n\tje free_list\n\tmov eax, total\n\tcdq\n\tidiv cnt\n\tINVOKE printf, ADDR fmtAvg, cnt, eax\nfree_list:\n\tmov esi, headPtr\nfr:\n\tcmp esi, 0\n\tje quit\n\tmov edi, [esi].next\t\t\t; 先記下一個，free 之後就不能讀了\n\tINVOKE free, esi\n\tmov esi, edi\n\tjmp fr\nquit:\n\tASSUME esi:NOTHING\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n"}];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='asmFinal.v1';
+let S={res:{},wrong:{},labs:{},topic:'all',mode:'rand'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+Q.forEach((q,i)=>q.id='q'+i);
+
+/* ---------- 統計 ---------- */
+function stats(){
+  const ids=Object.keys(S.res);let c=0,t=0;
+  ids.forEach(k=>{c+=S.res[k][0];t+=S.res[k][1]});
+  $('#sAcc').textContent=t?Math.round(c/t*100)+'%':'–';
+  $('#sDone').textContent=ids.length+'/'+Q.length;
+  $('#sLab').textContent=Object.values(S.labs).filter(Boolean).length+'/'+LABS.length;
+  $('#sWrong').textContent=Object.keys(S.wrong).length;
+}
+
+/* ---------- 主題 ---------- */
+function chips(){
+  const list=[['all','全部',Q.length],...Object.entries(TOPICS).map(([k,v])=>[k,v,Q.filter(q=>q.t===k).length])];
+  $('#chips').innerHTML=list.map(([k,v,n])=>`<button data-t="${k}" class="${S.topic===k?'on':''}">${esc(v)}<small>${n}</small></button>`).join('');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.topic=b.dataset.t;save();chips();deck=null;next()});
+
+/* ---------- 出題 ---------- */
+let deck=null,cur=-1,answered=false,wrongOnly=false;
+function pool(){
+  let p=Q.filter(q=>S.topic==='all'||q.t===S.topic);
+  if(wrongOnly)p=Q.filter(q=>S.wrong[q.id]);
+  return p;
+}
+function build(){
+  const p=pool().slice();
+  if(S.mode==='rand'){
+    // 沒做過、錯過的優先
+    p.sort(()=>Math.random()-.5);
+    p.sort((a,b)=>w(b)-w(a));
+  }
+  deck=p;cur=-1;
+}
+function w(q){const r=S.res[q.id];if(S.wrong[q.id])return 2;if(!r)return 1;return 0}
+function next(){
+  if(!deck||cur>=deck.length-1)build();
+  if(!deck.length){$('#qcard').innerHTML='<div class="empty">這裡沒有題目了，換個主題吧。</div>';$('#pos').textContent='';return}
+  cur++;show(deck[cur]);
+}
+function norm(x){return x.toLowerCase().replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').replace(/\s*([,()\[\]:+*])\s*/g,'$1')}
+function match(u,alts){
+  return alts.some(a=>{
+    if(a.startsWith(' '))return norm(u.trimEnd())===norm(a);
+    return norm(u.trim())===norm(a.trim());
+  });
+}
+function show(q){
+  answered=false;
+  $('#pos').textContent=(wrongOnly?'錯題 ':'')+(cur+1)+' / '+deck.length;
+  let h=`<div class="meta"><span class="tag">${esc(TOPICS[q.t])}</span><span>${q.mc?'選擇':'填空'}</span>${S.wrong[q.id]?'<span style="color:var(--bad)">● 錯過</span>':''}</div>
+  <div class="qtext">${esc(q.q)}</div>${q.v?`<div class="vocab">單字：${esc(q.v)}</div>`:''}`;
+  if(q.mc){
+    const o=q.o.map((x,i)=>[x,i]).sort(()=>Math.random()-.5);
+    h+=`<div class="opts">${o.map(([x,i])=>`<button data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`;
+  }else{
+    let k=0;
+    const parts=q.code.split(/\[\[(.*?)\]\]/);
+    h+='<div class="code">'+parts.map((p,i)=>{
+      if(i%2===0)return esc(p);
+      const alts=p.split('|');const len=Math.max(...alts.map(a=>a.length))+1;
+      return `<input data-k="${k++}" size="${Math.max(3,len)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${k}格">`;
+    }).join('')+'</div>';
+  }
+  h+=`<div id="res"></div><div class="acts">${q.mc?'':'<button class="pri" id="chk">檢查</button><button id="peek">看答案</button>'}<button id="nx">下一題</button></div>`;
+  $('#qcard').innerHTML=h;
+  const f=$('#qcard input');if(f&&matchMedia('(pointer:fine)').matches)f.focus();
+  if(q.mc){$('#qcard .opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!answered)gradeMC(q,+b.dataset.i)})}
+  else{$('#chk').onclick=()=>gradeFill(q,false);$('#peek').onclick=()=>gradeFill(q,true)}
+  $('#nx').onclick=next;
+}
+function record(q,ok){
+  const r=S.res[q.id]||[0,0,0];r[0]+=ok?1:0;r[1]++;r[2]=ok?(r[2]||0)+1:0;S.res[q.id]=r;
+  if(!ok)S.wrong[q.id]=1;else if(S.wrong[q.id]&&r[2]>=2)delete S.wrong[q.id];
+  save();stats();
+}
+function gradeFill(q,peek){
+  if(answered){next();return}
+  answered=true;
+  const alts=[...q.code.matchAll(/\[\[(.*?)\]\]/g)].map(m=>m[1].split('|'));
+  let all=true;const ins=[...document.querySelectorAll('#qcard input')];
+  const ex=ins.map((inp,i)=>{
+    const ok=!peek&&match(inp.value,alts[i]);if(!ok)all=false;
+    inp.classList.add(ok?'ok':'no');
+    if(!ok){inp.dataset.u=inp.value;inp.value=alts[i][0].trim()||alts[i][0];inp.size=Math.max(inp.size,inp.value.length+1)}
+    inp.readOnly=true;
+    return `<div class="${ok?'':'no'}">第 ${i+1} 格 <b>${esc(alts[i][0])}</b>${!ok&&inp.dataset.u?`（你寫 ${esc(inp.dataset.u)}）`:''}：${esc(q.ex[i])}</div>`;
+  });
+  $('#res').innerHTML=`<div class="verdict ${all?'ok':'no'}">${peek?'答案如下，記起來再練一次':all?'全對！':'有錯，看一下詳解'}</div><div class="exp">${ex.join('')}</div>`;
+  record(q,all);
+  $('#chk').textContent='下一題';$('#peek').remove();
+}
+function gradeMC(q,i){
+  answered=true;const ok=!!q.o[i][1];
+  document.querySelectorAll('#qcard .opts button').forEach(b=>{
+    const x=q.o[+b.dataset.i];
+    if(x[1])b.classList.add('ok');else if(+b.dataset.i===i)b.classList.add('no');
+    b.insertAdjacentHTML('beforeend',`<small>${x[1]?'✓ ':'✗ '}${esc(x[2])}</small>`);
+    b.disabled=true;
+  });
+  $('#res').innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'答對了！':'答錯了，每個選項都有說明'}</div>`;
+  record(q,ok);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!$('#v-fill').classList.contains('on'))return;
+  const q=deck&&deck[cur];if(!q)return;
+  if(answered){e.preventDefault();next()}
+  else if(!q.mc){e.preventDefault();gradeFill(q,false)}
+});
+$('#mRand').onclick=()=>{S.mode='rand';wrongOnly=false;save();modeBtn();build();next()};
+$('#mSeq').onclick=()=>{S.mode='seq';wrongOnly=false;save();modeBtn();build();next()};
+function modeBtn(){$('#mRand').className=S.mode==='rand'&&!wrongOnly?'pri':'';$('#mSeq').className=S.mode==='seq'&&!wrongOnly?'pri':''}
+
+/* ---------- 上機 ---------- */
+function labs(){
+  $('#labs').innerHTML=LABS.map((L,i)=>`<details class="lab" id="lab${i}" ${S.labs[i]?'data-done':''}>
+<summary><span class="no">L${i+1}</span><h3>${esc(L.title)}</h3></summary>
+<div class="lb">
+<p>${esc(L.goal)}</p>
+<div class="two">${L.files.map(f=>`<div><h4>${esc(f[0])}</h4><pre>${esc(f[1])}</pre></div>`).join('')}<div><h4>執行結果（範例）</h4><pre>${esc(L.out)}</pre></div></div>
+<h4>步驟（先自己寫，卡住再看提示）</h4>
+<ol>${L.steps.map(s=>`<li>${esc(s[0])}${s[1]?`<details><summary>提示</summary><pre>${esc(s[1])}</pre></details>`:''}</li>`).join('')}</ol>
+<h4>考場易錯</h4><ul class="pit">${L.pit.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+<details class="sol"><summary style="cursor:pointer;margin-top:16px;font-weight:600;color:var(--gd)">完整解答（已實際組譯執行過）</summary>
+<button class="cp" data-i="${i}">複製程式</button><pre style="margin-top:8px">${esc(L.code)}</pre></details>
+<div class="lab-act"><button class="${S.labs[i]?'':'pri'}" data-done="${i}">${S.labs[i]?'✓ 已完成（點一下取消）':'我寫完了'}</button></div>
+</div></details>`).join('');
+}
+$('#labs').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.done!==undefined){const i=b.dataset.done;S.labs[i]=!S.labs[i];save();stats();const open=$('#lab'+i).open;labs();$('#lab'+i).open=open}
+  if(b.classList.contains('cp')){try{await navigator.clipboard.writeText(LABS[b.dataset.i].code);b.textContent='已複製'}catch(err){b.textContent='請長按選取'}setTimeout(()=>b.textContent='複製程式',1500)}
+});
+let tLeft=50*60,tId=null;
+const tShow=()=>{$('#tm').textContent=String(Math.floor(tLeft/60)).padStart(2,'0')+':'+String(tLeft%60).padStart(2,'0')};
+$('#tGo').onclick=()=>{if(tId){clearInterval(tId);tId=null;$('#tGo').textContent='繼續';return}
+  tId=setInterval(()=>{tLeft=Math.max(0,tLeft-1);tShow();if(!tLeft){clearInterval(tId);tId=null;$('#tm').textContent='時間到'}},1000);$('#tGo').textContent='暫停'};
+$('#tRe').onclick=()=>{clearInterval(tId);tId=null;tLeft=50*60;tShow();$('#tGo').textContent='開始'};
+
+/* ---------- 大抄縮放 ---------- */
+const sw=$('#sw'),sc=$('#sc');
+const fit=new ResizeObserver(()=>{const W=sw.clientWidth-24;const a=sc.querySelector('.a4');if(!a)return;const k=Math.min(1,W/a.offsetWidth);sc.style.transform=`scale(${k})`;sc.parentElement.style.height=(sc.offsetHeight*k+24)+'px'});
+fit.observe(sw);
+$('#zm').onclick=()=>{sw.classList.toggle('zoom');$('#zm').textContent=sw.classList.contains('zoom')?'縮回整頁':'放大閱讀'};
+
+/* ---------- 錯題本 ---------- */
+function wrongList(){
+  const ids=Object.keys(S.wrong);
+  $('#wl').innerHTML=ids.length?ids.map(id=>{const q=Q.find(x=>x.id===id);if(!q)return'';const r=S.res[id]||[0,0];return `<div><span class="tag">${esc(TOPICS[q.t])}</span><p>${esc(q.q)}</p><b>${r[1]-r[0]}錯</b></div>`}).join(''):'<div class="empty">目前沒有錯題。去「填空特訓」刷幾題吧！</div>';
+}
+$('#wGo').onclick=()=>{if(!Object.keys(S.wrong).length)return;wrongOnly=true;deck=null;location.hash='fill';modeBtn();build();next()};
+$('#wClr').onclick=()=>{if(!$('#wClr').dataset.c){$('#wClr').dataset.c=1;$('#wClr').textContent='再點一次確認清空';return}S.res={};S.wrong={};save();stats();wrongList();$('#wClr').textContent='清空紀錄';delete $('#wClr').dataset.c};
+
+/* ---------- 分頁 ---------- */
+function route(){
+  const v=(location.hash||'#fill').slice(1);const ok=['fill','lab','sheet','wrong'].includes(v)?v:'fill';
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+  if(ok==='wrong')wrongList();
+}
+addEventListener('hashchange',route);
+chips();labs();stats();modeBtn();route();next();
+}
+</script>
+</body>
+</html>

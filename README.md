@@ -129,6 +129,7 @@ JUST [C](./Code/)ODE
 - [CH3](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/ch3.html)
 - [CH1 & 2](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/ch1n2.html)
 #### Assemble Language_web<br>
+- [期末](https://123456dr.github.io/RANDOM_CODE/Code/UT/Assemble/組語期末衝刺.html)
 - [期中](https://123456dr.github.io/RANDOM_CODE/Code/UT/Assemble/組語期中特訓.html)
 - [期中大抄](https://123456dr.github.io/RANDOM_CODE/Code/UT/Assemble/組語上機大抄_A4雙面.pdf)
 
