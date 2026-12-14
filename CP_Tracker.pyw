@@ -703,7 +703,8 @@ class CPTrackerApp:
                             "#27ae60", "#8e44ad", "#2980b9", "#c0392b"]
         
         self.init_db()
-        
+        self.ensure_daily_study_items()   # ★v13：啟動時先補上今天的每日安排項目
+
         # ===== 計時器狀態 =====
         self.WARMUP_SEC = 300        # 開始時先倒數 5 分鐘
         self.FOCUS_CYCLE_SEC = 1500  # 碼表每 25 分鐘提醒休息
@@ -895,6 +896,9 @@ class CPTrackerApp:
         try: cursor.execute("ALTER TABLE contests ADD COLUMN study_done INTEGER DEFAULT 0")
         except: pass
         try: cursor.execute("ALTER TABLE study_plan ADD COLUMN status INTEGER DEFAULT 0")
+        except: pass
+        # ★v13：每日安排自我精進項目（1 = 每天自動產生的刷題/聽英文）
+        try: cursor.execute("ALTER TABLE study_plan ADD COLUMN is_daily INTEGER DEFAULT 0")
         except: pass
         
         try: cursor.execute("UPDATE study_plan SET urgency='可以放棄的白色' WHERE urgency='可以放棄的灰色'")
@@ -2059,7 +2063,7 @@ class CPTrackerApp:
     # --- 課業安排 ---
     def build_tab_study(self):
         tab = ttk.Frame(self.notebook)
-        self.notebook.add(tab, text="課業安排")
+        self.notebook.add(tab, text="每日安排")
 
         input_frame = tk.Frame(tab)
         input_frame.pack(fill="x", padx=2, pady=2)
@@ -2129,6 +2133,9 @@ class CPTrackerApp:
         self.study_canvas.tag_bind("study_item", "<Double-1>", self.on_study_item_double_click)
         # ★v11：既定事項方塊也能雙擊切換灰色
         self.study_canvas.tag_bind("contest_item", "<Double-1>", self.on_study_contest_double_click)
+        # ★v13：每日安排項目 —— 單擊完成（變灰）、雙擊直接刪除
+        self.study_canvas.tag_bind("daily_item", "<Button-1>", self.on_daily_item_click)
+        self.study_canvas.tag_bind("daily_item", "<Double-1>", self.on_daily_item_double)
 
         paned_window.add(canvas_frame, weight=1)
 
@@ -2236,8 +2243,11 @@ class CPTrackerApp:
     def _draw_plan_box(self, p, x_center, col_width, y_offset):
         u = p[4]
         status = p[5] if len(p) > 5 else 0
+        is_daily = p[6] if len(p) > 6 else 0
         if status == 1:
             box_col = "#7f8fa6"
+        elif is_daily:
+            box_col = "#2ecc71"   # ★v13：每日精進項目用綠色，和一般課業區分
         else:
             if u == "紅色緊急": box_col = "#e74c3c"
             elif u == "可以放棄的白色": box_col = "#ffffff"
@@ -2247,12 +2257,56 @@ class CPTrackerApp:
         cont_disp = p[3][:4]
         text_disp = f"{subj_disp}\n{cont_disp}"
 
-        tags = ("study_item", f"plan_{p[0]}")
+        # ★v13：每日項目用虛線框 + 專屬 daily_item tag（單擊完成、雙擊刪除）
+        if is_daily:
+            tags = ("daily_item", f"plan_{p[0]}")
+            dash = (3, 2)
+        else:
+            tags = ("study_item", f"plan_{p[0]}")
+            dash = ()
         self.study_canvas.create_rectangle(x_center-col_width/2+2, y_offset, x_center+col_width/2-2, y_offset+30,
-                                           fill="#2f3542", outline=box_col, tags=tags)
+                                           fill="#2f3542", outline=box_col, dash=dash, tags=tags)
         self.study_canvas.create_text(x_center, y_offset+15, text=text_disp, fill=box_col,
                                       font=("", 8, ""), justify="center", tags=tags)
         return y_offset + 32
+
+    # ★v13：每日安排 —— 每天（含跨日）自動補上『刷題』『聽英文』，並清掉前天以上的舊項目
+    DAILY_ITEMS = [
+        ("💪刷題", "LeetCode/CF 擇一・1 題"),
+        ("🎧聽英文", "英文 1 篇・聽力 + 看文本"),
+    ]
+
+    def ensure_daily_study_items(self):
+        tw_year = datetime.now().year - 1911
+        today = datetime.now().date()
+        today_md = today.strftime("%m-%d")
+        yest_md = (today - timedelta(days=1)).strftime("%m-%d")
+        today_full = f"{tw_year}-{today_md}"
+
+        conn = sqlite3.connect(DB_FILE)
+        cursor = conn.cursor()
+
+        # 1) 清掉「前天或以上」的每日項目（只留今天 + 昨天，最多補救兩天）
+        cursor.execute(
+            "DELETE FROM study_plan WHERE is_daily=1 AND substr(date, -5) NOT IN (?, ?)",
+            (today_md, yest_md)
+        )
+
+        # 2) 今天的兩個項目若還沒長出來就補上（status=0 未完成、淺藍色不緊急）
+        for subj, content in self.DAILY_ITEMS:
+            cursor.execute(
+                "SELECT COUNT(*) FROM study_plan WHERE is_daily=1 AND date=? AND subject=?",
+                (today_full, subj)
+            )
+            if cursor.fetchone()[0] == 0:
+                cursor.execute(
+                    "INSERT INTO study_plan (subject, date, content, urgency, status, is_daily) "
+                    "VALUES (?, ?, ?, '淺藍色不緊急', 0, 1)",
+                    (subj, today_full, content)
+                )
+
+        conn.commit()
+        conn.close()
 
     def draw_study_calendar(self):
         self.study_canvas.delete("all")
@@ -2349,6 +2403,56 @@ class CPTrackerApp:
                 conn.commit()
             conn.close()
             self.draw_study_calendar()
+
+    # ★v13：每日安排項目的點擊邏輯
+    def _daily_plan_id_from_event(self):
+        item = self.study_canvas.find_withtag("current")
+        if not item:
+            return None
+        for t in self.study_canvas.gettags(item[0]):
+            if t.startswith("plan_"):
+                return t.split("_")[1]
+        return None
+
+    def on_daily_item_click(self, event):
+        # 單擊：先等一下，若緊接著是雙擊就取消（改走刪除）
+        plan_id = self._daily_plan_id_from_event()
+        if not plan_id:
+            return
+        if getattr(self, "_daily_click_job", None):
+            try: self.root.after_cancel(self._daily_click_job)
+            except Exception: pass
+        self._daily_click_job = self.root.after(260, lambda pid=plan_id: self._daily_do_single(pid))
+
+    def _daily_do_single(self, plan_id):
+        # 單擊 = 完成打勾（變灰）；再單擊一次可切回未完成
+        self._daily_click_job = None
+        conn = sqlite3.connect(DB_FILE)
+        cursor = conn.cursor()
+        cursor.execute("SELECT status FROM study_plan WHERE id=?", (plan_id,))
+        row = cursor.fetchone()
+        if row:
+            new_status = 1 if row[0] == 0 else 0
+            cursor.execute("UPDATE study_plan SET status=? WHERE id=?", (new_status, plan_id))
+            conn.commit()
+        conn.close()
+        self.draw_study_calendar()
+
+    def on_daily_item_double(self, event):
+        # 雙擊 = 直接刪掉（不想做就讓它消失，避免內耗）
+        if getattr(self, "_daily_click_job", None):
+            try: self.root.after_cancel(self._daily_click_job)
+            except Exception: pass
+            self._daily_click_job = None
+        plan_id = self._daily_plan_id_from_event()
+        if not plan_id:
+            return
+        conn = sqlite3.connect(DB_FILE)
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM study_plan WHERE id=?", (plan_id,))
+        conn.commit()
+        conn.close()
+        self.draw_study_calendar()
 
     # ★v11：雙擊課業頁的既定事項 → 切換灰色 / 原本
     def on_study_contest_double_click(self, event):
@@ -2633,11 +2737,14 @@ class CPTrackerApp:
 
         self.render_red_chips()
         self.render_red_grid()
+        self._red_prompted = set()   # 本次開啟期間，使用者已選「取消改期」的過期項目，不再重複追問
         self.root.after(700, self.check_expired_red_items)
 
     def check_expired_red_items(self):
         today_str = datetime.now().date().strftime("%Y-%m-%d")
-        expired = [it for it in self._red_items() if it["due"] and it["due"] < today_str]
+        prompted = getattr(self, "_red_prompted", set())
+        expired = [it for it in self._red_items()
+                   if it["due"] and it["due"] < today_str and it["id"] not in prompted]
         if not expired:
             return
         changed = False
@@ -2658,12 +2765,15 @@ class CPTrackerApp:
                     conn.execute("UPDATE red_list SET due_date=? WHERE id=?", (newdue, it["id"]))
                     conn.commit(); conn.close()
                     changed = True
+                else:
+                    prompted.add(it["id"])   # 取消改期 → 本次開啟期間先不再追問（重開會再提醒）
             else:
                 conn = sqlite3.connect(DB_FILE)
                 conn.execute("DELETE FROM red_item_checkins WHERE item_id=?", (it["id"],))
                 conn.execute("DELETE FROM red_list WHERE id=?", (it["id"],))
                 conn.commit(); conn.close()
                 changed = True
+        self._red_prompted = prompted
         if changed:
             self.render_red_chips()
             self.render_red_grid()
@@ -3777,7 +3887,12 @@ class CPTrackerApp:
             "• Other 類別可以自訂分類名稱，並單獨篩選。\n"
             "• 新增時可勾選「同步赤榜」並編輯相關參數。\n"
             "• 在「戰力與補題」雙擊比賽，可以勾選每一題的補題進度。\n"
-            "• 在「課業安排」雙擊既定事項，可以切換灰色 / 原本。\n"
+            "• 在「每日安排」雙擊既定事項，可以切換灰色 / 原本。\n"
+            "\n"
+            "💪 每日安排（自我精進）\n"
+            "• 每天（含跨日）會自動長出『刷題』和『聽英文』兩個項目。\n"
+            "• 單擊 = 完成打勾（變灰）；雙擊 = 直接刪掉（不想做就讓它消失，別內耗）。\n"
+            "• 昨天沒做完的不會消失，只有前天以上的才會自動清掉（最多補救今天+昨天）。\n"
             "\n"
             "🚩 猛的赤榜\n"
             "• 記錄一直想做、但還沒實現的願望與重要期限。\n"
@@ -3830,7 +3945,7 @@ class CPTrackerApp:
                 self.done_var(plat).set(False)
             cursor.execute("UPDATE app_config SET value=? WHERE key='last_startup'", (today,))
             conn.commit()
-            
+
             self.render_checkin_panel()
             self.update_target_default()
             self.refresh_stats()
@@ -3838,11 +3953,22 @@ class CPTrackerApp:
             if hasattr(self, 'red_chip_frame'):
                 self.render_red_chips()
                 self.render_red_grid()
-            
+            # ★v13：跨日 → 補上今天的每日安排項目、清掉前天以上的，並重畫
+            self.ensure_daily_study_items()
+            if hasattr(self, 'study_canvas'):
+                self.draw_study_calendar()
+
         conn.close()
 
         if self.shift_timeline_if_needed():
             self.render_hourly_timeline()
+
+        # 即時檢查猛的赤榜是否有項目剛過期（不必重啟程式就會跳提醒）
+        if hasattr(self, 'red_chip_frame'):
+            try:
+                self.check_expired_red_items()
+            except Exception:
+                pass
 
         self.root.after(60000, self.check_cross_day)
 
