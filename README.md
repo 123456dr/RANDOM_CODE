@@ -4,6 +4,7 @@ JUST [C](./Code/)ODE
 ![Repo Snake](https://raw.githubusercontent.com/123456dr/RANDOM_CODE/output/repo-snake-dark.svg)<!--[![GitHub Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=123456dr&repo=RANDOM_CODE&theme=github-dark)](https://github.com/123456dr/RANDOM_CODE) --><br>![GitHub last commit](https://img.shields.io/github/last-commit/123456dr/RANDOM_CODE?style=flat-square&color=green) ![GitHub commit activity](https://img.shields.io/github/commit-activity/m/123456dr/RANDOM_CODE?style=flat-square&color=green)
 <details><summary>NOTE</summary>
 
+- `deque` 可以 sort, `queue` 不能 sort
 - `vector .erase(指標或範圍)`
 - `GCD` 最大公因 `Greatest Common Divisor`
 - `LCM` 最小公倍 `Least Common Multiple`
@@ -43,7 +44,7 @@ JUST [C](./Code/)ODE
 | :--- | :--- | :--- | :--- | :--- |
 | | | [-](./Code)  | - | ![](https://img.shields.io/badge/--blue) |
 | | | [-](./Code)  | - | ![](https://img.shields.io/badge/--blue) |
-| | | [-](./Code)  | - | ![](https://img.shields.io/badge/--blue) |
+| | UT_ALGO | [PE4](./Code/UT/ALGO/PE/PE4_a.cpp) 讀入和寫入分開，避免相鄰病毒點被覆蓋掉 | 0 | ![](https://img.shields.io/badge/--blue) |
 | ✅ | UT_ALGO | [ME1](./Code/UT/ALGO/ME1/pD.cpp) 樹 DP & dfs | 5 | ![](https://img.shields.io/badge/--blue) |
 | | cses | [SortS_1629](./Code/cses/Sorting_Searching/1629_greedy_movie_schedule.cpp) 貪心排程問題 給開始、結尾時間 求安排最多電影數 [貪心最早結束電影]| 0 | ![](https://img.shields.io/badge/-greedy-blue) ![](https://img.shields.io/badge/-排程-blue) |
 | | cses | [SortS_1091](./Code/cses/Sorting_Searching/1091_multiset_upper_bound.cpp) 求多組第一個小於等於並不得重複選取 | 0 | ![](https://img.shields.io/badge/-multiset-blue) ![](https://img.shields.io/badge/-upper_bound_>-blue) ![](https://img.shields.io/badge/-lower_bound_>=-blue) |
@@ -124,10 +125,8 @@ JUST [C](./Code/)ODE
 - [n8n_with_PTjob](https://123456dr.github.io/RANDOM_CODE/Code/Self_Project/n8n.html) / GitHub: [123456dr/n8n-construction-plan-generator](https://github.com/123456dr/n8n-construction-plan-generator)
 - [RCvocPro](https://123456dr.github.io/RANDOM_CODE/Code/Self_Project/RCvocPro.html)
 #### ALGO_web<br>
+- [演算法期末 + 統整](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/final_and_ALL.html)
 - [演算法期中考古題詳解](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/演算法期中考古題詳解.html)
-- [CH4](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/ch4.html)
-- [CH3](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/ch3.html)
-- [CH1 & 2](https://123456dr.github.io/RANDOM_CODE/Code/UT/ALGO/筆試/ch1n2.html)
 #### Assemble Language_web<br>
 - [期末](https://123456dr.github.io/RANDOM_CODE/Code/UT/Assemble/組語期末衝刺.html)
 - [期中](https://123456dr.github.io/RANDOM_CODE/Code/UT/Assemble/組語期中特訓.html)

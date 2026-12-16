@@ -1,0 +1,509 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>日本地名與學校單字默寫</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column "study desk" — an ema-style wooden card holds the kanji, answers sit below like answer slips */
+:root{
+  --paper:#f5f3ee; --surface:#ffffff; --ink:#22252e; --muted:#6b6f7a; --line:#dcd8cf;
+  --ai:#2b4c8c; --ai-soft:#e3e9f6; --wood:#e9d3ae; --wood-edge:#c9a46c; --wood-ink:#4a3313;
+  --good:#1f7a4d; --good-soft:#dcf1e5; --bad:#b4372b; --bad-soft:#f8e1dd;
+  --f-kanji:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#16181d; --surface:#1f2229; --ink:#ebe8e1; --muted:#9a9ea8; --line:#343843;
+  --ai:#8fb0f0; --ai-soft:#24314d; --wood:#5a4527; --wood-edge:#7c6038; --wood-ink:#f6e6c8;
+  --good:#6fd3a0; --good-soft:#1c3a2b; --bad:#f08c80; --bad-soft:#40211e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#16181d; --surface:#1f2229; --ink:#ebe8e1; --muted:#9a9ea8; --line:#343843;
+  --ai:#8fb0f0; --ai-soft:#24314d; --wood:#5a4527; --wood-edge:#7c6038; --wood-ink:#f6e6c8;
+  --good:#6fd3a0; --good-soft:#1c3a2b; --bad:#f08c80; --bad-soft:#40211e; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--f-kanji);font-weight:600;font-size:1.5rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:500;padding:8px 4px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ai);color:var(--surface)}
+.settings{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.9rem}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.toggle input:checked{background:var(--ai)}
+.toggle input:checked::after{transform:translateX(16px)}
+select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.progress{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ai);transition:width .25s}
+/* ema card */
+.ema{position:relative;background:var(--wood);color:var(--wood-ink);border:2px solid var(--wood-edge);clip-path:polygon(18% 0,82% 0,100% 22%,100% 100%,0 100%,0 22%);padding:40px 16px 22px;text-align:center}
+.ema::before{content:"";position:absolute;top:14px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--wood-edge)}
+.kanji{font-family:var(--f-kanji);font-weight:600;font-size:clamp(2.4rem,11vw,3.6rem);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.meaning{font-size:.95rem;opacity:.85;margin-top:4px;min-height:1.5em}
+.speak{position:absolute;right:12px;bottom:10px;border:1px solid var(--wood-edge);background:transparent;color:var(--wood-ink);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+.speak svg{width:20px;height:20px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.choices{grid-template-columns:1fr}}
+.choice{font-family:var(--f-kanji);font-size:1.3rem;font-weight:600;text-align:left;display:flex;gap:10px;align-items:center;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-width:0}
+.choice .k{font-family:var(--f-body);font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px;flex:none}
+.choice:hover:not(:disabled){border-color:var(--ai)}
+.choice.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.choice.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.choice:disabled{cursor:default}
+.write{display:flex;gap:8px}
+.write input{flex:1;min-width:0;font-family:var(--f-kanji);font-size:1.4rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.write input:focus{outline:none;border-color:var(--ai)}
+.btn{font:inherit;font-weight:500;border:0;border-radius:10px;padding:10px 18px;background:var(--ai);color:var(--surface);cursor:pointer}
+.btn.ghost{background:var(--ai-soft);color:var(--ai)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.feedback{border-radius:10px;padding:12px 14px;font-size:.95rem;display:flex;flex-direction:column;gap:4px}
+.feedback.ok{background:var(--good-soft);color:var(--good)}
+.feedback.no{background:var(--bad-soft);color:var(--bad)}
+.feedback .ans{font-family:var(--f-kanji);font-size:1.3rem;font-weight:600}
+.feedback .tip{color:var(--ink);font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.note{font-size:.85rem;color:var(--muted)}
+.result{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:20px 0}
+.result .big{font-family:var(--f-kanji);font-size:3rem;font-weight:600;font-variant-numeric:tabular-nums}
+.table-box{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;letter-spacing:.06em;color:var(--muted);font-weight:500}
+td.kj{font-family:var(--f-kanji);font-weight:600;font-size:1.1rem}
+td.kn{font-family:var(--f-kanji)}
+tr:last-child td{border-bottom:0}
+.mini{border:0;background:none;color:var(--ai);cursor:pointer;padding:4px}
+.mini svg{width:18px;height:18px;vertical-align:middle}
+.tagwrong{font-size:.72rem;color:var(--bad);border:1px solid var(--bad);border-radius:4px;padding:0 5px;margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>日本單字默寫練習</h1>
+    <p class="sub">看漢字，選出或寫出正確的平假名。共 <span id="total"></span> 個單字。</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-write" aria-selected="true" data-mode="write">默寫</button>
+    <button role="tab" id="tab-choice" aria-selected="false" data-mode="choice">選擇題</button>
+    <button role="tab" id="tab-list" aria-selected="false" data-mode="list">單字表</button>
+  </div>
+
+  <div class="settings">
+    <label class="toggle"><input type="checkbox" id="auto" checked>自動播放發音</label>
+    <label>播放時機
+      <select id="when">
+        <option value="before">出題時</option>
+        <option value="after">作答後（不洩題）</option>
+      </select>
+    </label>
+    <label class="toggle"><input type="checkbox" id="onlyWrong">只練錯題</label>
+    <label class="toggle"><input type="checkbox" id="roma" checked>羅馬拼音自動轉平假名</label>
+  </div>
+  <p class="note" id="voiceNote" hidden>這台裝置找不到日文語音，發音可能無法播放。可改用 Chrome 或手機瀏覽器。</p>
+
+  <section id="quiz">
+    <div class="progress"><span id="prog"></span><span id="score"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div style="height:14px"></div>
+    <div class="ema">
+      <div class="kanji" id="kanji"></div>
+      <div class="meaning" id="meaning"></div>
+      <button class="speak" id="speakBtn" aria-label="播放發音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+    </div>
+    <div style="height:16px"></div>
+    <div class="choices" id="choices"></div>
+    <form class="write" id="writeForm" hidden>
+      <input id="writeInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="打平假名或羅馬拼音，例：toukyou" lang="ja">
+      <button class="btn" type="submit">送出</button>
+    </form>
+    <p class="note" id="romaHint" hidden>拼音小抄：長音照寫 <b>ou / uu</b>（toukyou）・促音重複子音 <b>kk / pp</b>（ippai）・ん 打 <b>nn</b> 或 n'・小字 <b>kyo / sha / chu</b></p>
+    <div style="height:14px"></div>
+    <div id="feedback" hidden></div>
+    <div style="height:12px"></div>
+    <div class="row"><button class="btn" id="nextBtn" hidden>下一題 ⏎</button></div>
+    <p class="note">默寫打錯會留在同一題，要打對才能進下一題。按 Enter 送出或下一題；選擇題可按 1–4 作答。</p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="result">
+      <div class="note">這一輪成績</div>
+      <div class="big" id="finalScore"></div>
+      <div id="finalMsg"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn ghost" id="retryWrong">只練這輪錯的</button>
+        <button class="btn" id="restart">再來一輪</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="list" hidden>
+    <div class="table-box"><table>
+      <thead><tr><th>漢字</th><th>平假名</th><th>中文</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div style="height:10px"></div>
+    <div class="row"><button class="btn ghost" id="clearWrong">清除錯題紀錄</button></div>
+  </section>
+</div>
+
+<script>
+/* ---------- 羅馬拼音 → 平假名 ---------- */
+const ROMA = (()=>{
+  const t={a:"あ",i:"い",u:"う",e:"え",o:"お","-":"ー"};
+  const rows={k:"かきくけこ",s:"さしすせそ",t:"たちつてと",n:"なにぬねの",h:"はひふへほ",m:"まみむめも",
+    r:"らりるれろ",g:"がぎぐげご",z:"ざじずぜぞ",d:"だぢづでど",b:"ばびぶべぼ",p:"ぱぴぷぺぽ"};
+  for(const [c,ks] of Object.entries(rows)) "aiueo".split("").forEach((v,i)=>t[c+v]=ks[i]);
+  Object.assign(t,{ya:"や",yu:"ゆ",yo:"よ",wa:"わ",wo:"を",
+    shi:"し",si:"し",chi:"ち",ti:"ち",tsu:"つ",tu:"つ",fu:"ふ",hu:"ふ",ji:"じ",zi:"じ",di:"ぢ",du:"づ",
+    sha:"しゃ",shu:"しゅ",sho:"しょ",she:"しぇ",cha:"ちゃ",chu:"ちゅ",cho:"ちょ",che:"ちぇ",
+    ja:"じゃ",ju:"じゅ",jo:"じょ",je:"じぇ",jya:"じゃ",jyu:"じゅ",jyo:"じょ",
+    tya:"ちゃ",tyu:"ちゅ",tyo:"ちょ",sya:"しゃ",syu:"しゅ",syo:"しょ",zya:"じゃ",zyu:"じゅ",zyo:"じょ",
+    xtu:"っ",ltu:"っ",xtsu:"っ",xya:"ゃ",xyu:"ゅ",xyo:"ょ",lya:"ゃ",lyu:"ゅ",lyo:"ょ",
+    xa:"ぁ",xi:"ぃ",xu:"ぅ",xe:"ぇ",xo:"ぉ",la:"ぁ",li:"ぃ",lu:"ぅ",le:"ぇ",lo:"ぉ",xn:"ん"});
+  for(const [c,ks] of Object.entries({k:"き",n:"に",h:"ひ",m:"み",r:"り",g:"ぎ",b:"び",p:"ぴ"}))
+    t[c+"ya"]=ks+"ゃ", t[c+"yu"]=ks+"ゅ", t[c+"yo"]=ks+"ょ";
+  return t;
+})();
+const ROMA_KEYS = Object.keys(ROMA);
+// final=true 時（按送出）把結尾的 n 當成 ん
+function romaToKana(s, final){
+  s=s.toLowerCase(); let out="", i=0;
+  const isV=c=>"aiueo".includes(c);
+  while(i<s.length){
+    const c=s[i], n1=s[i+1], n2=s[i+2];
+    if(!/[a-z\-']/.test(c)){out+=c; i++; continue;}
+    if(c==="n"){
+      if(n1==="'"){out+="ん"; i+=2; continue;}
+      if(n1==="n"){ // nn
+        if(n2!==undefined && (isV(n2)||n2==="y")){out+="ん"; i++; continue;} // konnichi → こんにち
+        if(n2===undefined && !final){out+=s.slice(i); break;}               // 還在打字，先等等
+        out+="ん"; i+=2; continue;
+      }
+      if(n1===undefined){ out+= final?"ん":"n"; i++; continue; }
+      if(!isV(n1) && n1!=="y"){out+="ん"; i++; continue;}
+    }
+    if(c===n1 && /[bcdfghjkmpqrstvwxyz]/.test(c)){out+="っ"; i++; continue;} // 雙子音 → 促音
+    if(c==="t" && n1==="c" && s[i+2]==="h"){out+="っ"; i++; continue;}      // tchi → っち
+    let hit=false;
+    for(const len of [4,3,2,1]){
+      const k=s.slice(i,i+len);
+      if(ROMA[k]){out+=ROMA[k]; i+=len; hit=true; break;}
+    }
+    if(hit) continue;
+    const rest=s.slice(i);
+    if(!final && ROMA_KEYS.some(k=>k.startsWith(rest))){out+=rest; break;} // 打到一半
+    out+=c; i++;
+  }
+  return out;
+}
+
+// q=顯示的題目, r=正確讀音, alt=也算對的讀音, m=中文, tip=小提醒
+const WORDS = [
+ {q:"神社",r:"じんじゃ",m:"神社"},
+ {q:"近畿",r:"きんき",m:"近畿地方"},
+ {q:"福島",r:"ふくしま",m:"福島"},
+ {q:"東北",r:"とうほく",m:"東北地方",tip:"「とう」是長音，別寫成「と」"},
+ {q:"北海道",r:"ほっかいどう",m:"北海道",tip:"有促音「っ」，還有長音「どう」"},
+ {q:"中国",r:"ちゅうごく",m:"中國（地方）",tip:"「ちゅう」：小ゅ＋長音う"},
+ {q:"富士山",r:"ふじさん",m:"富士山"},
+ {q:"平成",r:"へいせい",m:"平成（年號）",tip:"「へい」「せい」的い是長音，唸起來像 hē sē"},
+ {q:"お好み焼き",r:"おこのみやき",m:"大阪燒、御好燒"},
+ {q:"林檎",r:"りんご",m:"蘋果"},
+ {q:"仙台",r:"せんだい",m:"仙台"},
+ {q:"冬",r:"ふゆ",m:"冬天"},
+ {q:"感動",r:"かんどう",m:"感動"},
+ {q:"越光米",r:"こしひかり",m:"越光米（日文通常寫成コシヒカリ）"},
+ {q:"池上米",r:"いけがみまい",m:"池上米"},
+ {q:"料理",r:"りょうり",m:"料理",tip:"「りょう」是小ょ＋う"},
+ {q:"絵馬",r:"えま",m:"繪馬、許願牌"},
+ {q:"旅行",r:"りょこう",m:"旅行",tip:"「りょ」沒有長音，「こう」才有"},
+ {q:"文化",r:"ぶんか",m:"文化"},
+ {q:"春",r:"はる",m:"春天"},
+ {q:"夢",r:"ゆめ",m:"夢"},
+ {q:"一杯",r:"いっぱい",m:"滿滿的",tip:"有促音「っ」，「ぱ」是半濁音"},
+ {q:"味噌カツ",r:"みそかつ",m:"味噌豬排（諧音「勝」）"},
+ {q:"陰陽師",r:"おんみょうじ",m:"陰陽師",tip:"「みょう」：小ょ＋長音う"},
+ {q:"秋田犬",r:"あきたけん",m:"秋田犬"},
+ {q:"平安",r:"へいあん",m:"平安（時代）"},
+ {q:"海遊館",r:"かいゆうかん",m:"海遊館（大阪水族館）"},
+ {q:"桜",r:"さくら",m:"櫻花"},
+ {q:"日光",r:"にっこう",m:"日光",tip:"促音「っ」＋長音「こう」"},
+ {q:"桃太郎",r:"ももたろう",m:"桃太郎"},
+ {q:"青森市",r:"あおもりし",m:"青森市"},
+ {q:"声の形",r:"こえのかたち",m:"聲之形"},
+ {q:"東大寺",r:"とうだいじ",m:"東大寺"},
+ {q:"嵐山",r:"あらしやま",m:"嵐山"},
+ {q:"大阪城",r:"おおさかじょう",m:"大阪城",tip:"「おお」是兩個お，「じょう」有長音"},
+ {q:"中華街",r:"ちゅうかがい",m:"中華街"},
+ {q:"明治",r:"めいじ",m:"明治（年號）"},
+ {q:"渋谷",r:"しぶや",m:"澀谷"},
+ {q:"109",r:"いちまるきゅう",m:"109 百貨（0 唸 まる）",tip:"0 在這裡唸「まる」（圈圈）"},
+ {q:"松阪牛",r:"まつさかぎゅう",alt:["まつざかぎゅう"],m:"松阪牛（まつざか 也對）"},
+ {q:"東京",r:"とうきょう",m:"東京",tip:"兩個長音：とう、きょう"},
+ {q:"白い恋人",r:"しろいこいびと",m:"白色戀人"},
+ {q:"九州",r:"きゅうしゅう",m:"九州",tip:"兩個長音：きゅう、しゅう"},
+ {q:"担任",r:"たんにん",m:"班導"},
+ {q:"日直",r:"にっちょく",m:"值日生",tip:"促音「っ」＋小「ょ」"},
+ {q:"黒板",r:"こくばん",m:"黑板"},
+ {q:"修学旅行",r:"しゅうがくりょこう",m:"畢業旅行／校外教學旅行"},
+ {q:"部活動",r:"ぶかつどう",m:"社團活動"},
+ {q:"制服",r:"せいふく",m:"制服"},
+ {q:"班長",r:"はんちょう",m:"班長"},
+ {q:"委員長",r:"いいんちょう",m:"班代／委員長"},
+ {q:"校長",r:"こうちょう",m:"校長"},
+ {q:"入学式",r:"にゅうがくしき",m:"開學典禮"},
+ {q:"卒業式",r:"そつぎょうしき",m:"畢業典禮"},
+ {q:"放課後",r:"ほうかご",m:"放學後"},
+ {q:"相合傘",r:"あいあいがさ",m:"兩人共撐一把傘",tip:"「かさ」連在後面變濁音「がさ」"},
+ {q:"五円玉",r:"ごえんだま",m:"五圓硬幣",tip:"「たま」變濁音「だま」。五円＝ご縁（良緣），所以常被拿來祈福"},
+ {q:"御縁",r:"ごえん",m:"緣分、良緣"},
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let wrongSet = new Set(store.get("kanaWrong",[]));
+const settings = Object.assign({auto:true,when:"before",onlyWrong:false,mode:"write",roma:true}, store.get("kanaSettings2",{}));
+$("auto").checked=settings.auto; $("when").value=settings.when; $("onlyWrong").checked=settings.onlyWrong; $("roma").checked=settings.roma;
+$("total").textContent=WORDS.length;
+
+/* ---------- 發音 ---------- */
+let jaVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs=speechSynthesis.getVoices();
+  jaVoice = vs.find(v=>/ja[-_]JP/i.test(v.lang)) || vs.find(v=>/^ja/i.test(v.lang)) || null;
+  $("voiceNote").hidden = vs.length===0 || !!jaVoice;
+}
+if("speechSynthesis" in window){pickVoice(); speechSynthesis.onvoiceschanged=pickVoice;} else {$("voiceNote").hidden=false;}
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP"; if(jaVoice) u.voice=jaVoice; u.rate=0.85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- 干擾選項：故意做出長音、促音、濁音、拗音的陷阱 ---------- */
+const DAK = {か:"が",き:"ぎ",く:"ぐ",け:"げ",こ:"ご",さ:"ざ",し:"じ",す:"ず",せ:"ぜ",そ:"ぞ",た:"だ",ち:"ぢ",つ:"づ",て:"で",と:"ど",は:"ば",ひ:"び",ふ:"ぶ",へ:"べ",ほ:"ぼ"};
+const UND = Object.fromEntries(Object.entries(DAK).map(([a,b])=>[b,a]));
+const SMALL = {ゃ:"や",ゅ:"ゆ",ょ:"よ"};
+function mutations(r){
+  const out=new Set(), ch=[...r];
+  ch.forEach((c,i)=>{
+    const rep=(s)=>out.add(ch.slice(0,i).join("")+s+ch.slice(i+1).join(""));
+    if(c==="っ") rep("");                       // 拿掉促音
+    if(c==="う" && i>0 && /[おこそとのほもよろごぞどぼぽょ]/.test(ch[i-1])) rep(""); // 拿掉長音
+    if(c==="い" && i>0 && /[えけせてねへめれげぜでべ]/.test(ch[i-1])) rep("");
+    if(DAK[c]) rep(DAK[c]);                     // 加濁音
+    if(UND[c]) rep(UND[c]);                     // 去濁音
+    if(SMALL[c]) rep(SMALL[c]);                 // 小字變大字
+    if(c==="ぱ") rep("ば");
+    if(/[こょ]/.test(c) && ch[i+1]!=="う") rep(c+"う"); // 多加長音
+    if(c==="ん") rep("");
+  });
+  if(!r.includes("っ") && ch.length>2) out.add(ch[0]+"っ"+ch.slice(1).join(""));
+  out.delete(r);
+  return [...out];
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeChoices(w){
+  const bad=new Set([w.r,...(w.alt||[])]);
+  let pool=shuffle(mutations(w.r)).filter(x=>!bad.has(x));
+  const opts=pool.slice(0,2);
+  const others=shuffle(WORDS.filter(x=>x!==w)).sort((a,b)=>Math.abs(a.r.length-w.r.length)-Math.abs(b.r.length-w.r.length));
+  for(const o of others){ if(opts.length>=3)break; if(!bad.has(o.r)&&!opts.includes(o.r)) opts.push(o.r); }
+  for(const p of pool.slice(2)){ if(opts.length>=3)break; opts.push(p); }
+  return shuffle([w.r,...opts.slice(0,3)]);
+}
+
+/* ---------- 測驗流程 ---------- */
+let deck=[], idx=0, correct=0, answered=false, roundWrong=[], tries=0, revealed=false;
+function toHira(s){return s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
+function norm(s){return toHira(s).replace(/[\s　・、。()（）]/g,"")}
+
+function newRound(list){
+  const base = list || (settings.onlyWrong ? WORDS.filter(w=>wrongSet.has(w.q)) : WORDS);
+  deck = shuffle([...(base.length?base:WORDS)]);
+  idx=0; correct=0; roundWrong=[];
+  $("result").hidden=true; $("quiz").hidden=false;
+  show();
+}
+function show(){
+  answered=false; tries=0; revealed=false;
+  const w=deck[idx];
+  $("kanji").textContent=w.q;
+  $("meaning").textContent=w.m;
+  $("prog").textContent=`第 ${idx+1} / ${deck.length} 題`;
+  $("score").textContent=`答對 ${correct}`;
+  $("barFill").style.width=(idx/deck.length*100)+"%";
+  $("feedback").hidden=true; $("nextBtn").hidden=true;
+  const isWrite = settings.mode==="write";
+  $("choices").hidden=isWrite; $("writeForm").hidden=!isWrite; $("romaHint").hidden=!(isWrite&&settings.roma);
+  if(isWrite){
+    const inp=$("writeInput");
+    inp.value=""; inp.readOnly=false; inp.setAttribute("enterkeyhint","send");
+    // 同步 focus：手機上鍵盤才不會收起來
+    inp.focus({preventScroll:true});
+  }else{
+    const c=$("choices"); c.innerHTML="";
+    makeChoices(w).forEach((opt,i)=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.dataset.v=opt;
+      b.innerHTML=`<span class="k">${i+1}</span><span></span>`;
+      b.lastChild.textContent=opt;
+      b.onclick=()=>answer(opt);
+      c.appendChild(b);
+    });
+  }
+  if(settings.auto && settings.when==="before") speak(w.r);
+}
+function answer(val){
+  if(answered) return;
+  const w=deck[idx];
+  const ok=[w.r,...(w.alt||[])].map(norm).includes(norm(val));
+  if(settings.mode==="write") return answerWrite(w,val,ok);
+  answered=true;
+  if(ok){correct++; wrongSet.delete(w.q);} else {wrongSet.add(w.q); roundWrong.push(w);}
+  store.set("kanaWrong",[...wrongSet]);
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.v===w.r) b.classList.add("ok");
+    else if(b.dataset.v===val) b.classList.add("no");
+  });
+  showFeedback(ok, ok?"答對了！":"正確答案：", w, true);
+  finishQuestion(w);
+}
+// 默寫：錯了不跳下一題，要一直重打到對為止
+function answerWrite(w,val,ok){
+  const inp=$("writeInput");
+  if(ok){
+    answered=true;
+    if(tries===0){correct++; wrongSet.delete(w.q); store.set("kanaWrong",[...wrongSet]);}
+    inp.readOnly=true; inp.setAttribute("enterkeyhint","next"); // readOnly 不會讓鍵盤收起，disabled 會
+    showFeedback(true, tries===0?"答對了！":`訂正成功！（試了 ${tries+1} 次，這題算錯，已加入錯題）`, w, true);
+    finishQuestion(w);
+    return;
+  }
+  tries++;
+  if(tries===1){wrongSet.add(w.q); roundWrong.push(w); store.set("kanaWrong",[...wrongSet]);}
+  const reveal = tries>=2 || revealed;
+  showFeedback(false,
+    `你寫的是「${val||"（空白）"}」，不對。` + (reveal ? "照著正確答案再打一次：" : "再想想，重新輸入一次（第 2 次錯會顯示答案）"),
+    w, reveal);
+  if(!reveal){
+    const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.textContent="直接看答案";
+    b.style.alignSelf="flex-start"; b.style.marginTop="4px";
+    b.addEventListener("pointerdown",ev=>ev.preventDefault());
+    b.onclick=()=>{revealed=true; showFeedback(false,"照著正確答案再打一次：",w,true); if(settings.auto) speak(w.r); inp.focus();};
+    $("feedback").append(b);
+  } else if(settings.auto) speak(w.r);
+  inp.value=""; inp.focus();
+}
+function showFeedback(ok, headText, w, withAnswer){
+  const fb=$("feedback");
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.innerHTML="";
+  const head=document.createElement("div"); head.textContent=headText; fb.append(head);
+  if(withAnswer){
+    const ans=document.createElement("div"); ans.className="ans"; ans.textContent=`${w.q}（${w.r}）`; fb.append(ans);
+    if(w.tip){const t=document.createElement("div"); t.className="tip"; t.textContent="提醒："+w.tip; fb.append(t);}
+  }
+  fb.hidden=false;
+}
+function finishQuestion(w){
+  $("score").textContent=`答對 ${correct}`;
+  $("nextBtn").hidden=false; $("nextBtn").textContent = idx+1<deck.length ? "下一題 ⏎" : "看成績";
+  if(settings.auto && settings.when==="after") speak(w.r);
+}
+function next(){
+  if(!answered) return;
+  if(idx+1<deck.length){idx++; show();}
+  else finish();
+}
+function finish(){
+  $("quiz").hidden=true; $("result").hidden=false;
+  $("finalScore").textContent=`${correct} / ${deck.length}`;
+  const pct=correct/deck.length;
+  $("finalMsg").textContent = pct===1 ? "全對！可以去考試了。" : pct>=0.8 ? "很穩，把錯的那幾個再練一次就好。" : "先用「只練這輪錯的」把弱點補起來。";
+  $("retryWrong").hidden = roundWrong.length===0;
+}
+
+$("writeInput").addEventListener("input",e=>{
+  if(!settings.roma || e.isComposing) return;
+  const el=e.target, v=el.value;
+  if(!/[a-zA-Z']/.test(v)) return;
+  const nv=romaToKana(v,false);
+  if(nv!==v){el.value=nv; el.setSelectionRange(nv.length,nv.length);}
+});
+$("writeForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(answered){next(); return;}
+  let v=$("writeInput").value.trim();
+  if(settings.roma) v=romaToKana(v,true);
+  $("writeInput").value=v;
+  answer(v);
+});
+$("nextBtn").onclick=next;
+// 按鈕被點時不要搬走輸入框的焦點，鍵盤就會留著
+["nextBtn","speakBtn"].forEach(id=>$(id).addEventListener("pointerdown",e=>{if(settings.mode==="write") e.preventDefault();}));
+$("speakBtn").onclick=()=>speak(deck[idx]?.r||"");
+$("restart").onclick=()=>newRound();
+$("retryWrong").onclick=()=>newRound(roundWrong.slice());
+document.addEventListener("keydown",e=>{
+  if($("quiz").hidden || settings.mode==="list") return;
+  const typing = document.activeElement===$("writeInput");
+  if(e.key==="Enter" && answered && !typing){e.preventDefault(); next();}
+  if(settings.mode==="choice" && /^[1-4]$/.test(e.key) && !answered){
+    const b=document.querySelectorAll(".choice")[+e.key-1]; if(b) b.click();
+  }
+  if(e.key===" " && !typing){e.preventDefault(); speak(deck[idx].r);}
+});
+
+/* ---------- 設定 ---------- */
+function saveSettings(){store.set("kanaSettings2",settings)}
+$("auto").onchange=e=>{settings.auto=e.target.checked; saveSettings(); if(!settings.auto && "speechSynthesis" in window) speechSynthesis.cancel();};
+$("roma").onchange=e=>{settings.roma=e.target.checked; saveSettings(); $("romaHint").hidden=!(settings.mode==="write"&&settings.roma);};
+$("when").onchange=e=>{settings.when=e.target.value; saveSettings();};
+$("onlyWrong").onchange=e=>{
+  settings.onlyWrong=e.target.checked; saveSettings();
+  if(settings.onlyWrong && wrongSet.size===0){ $("onlyWrong").checked=false; settings.onlyWrong=false; alertNote("目前沒有錯題紀錄，先練一輪吧。"); return;}
+  newRound();
+};
+function alertNote(msg){const n=$("voiceNote"); const old=n.textContent; n.textContent=msg; n.hidden=false; setTimeout(()=>{n.textContent=old; pickVoice();},2500);}
+
+function setMode(m){
+  settings.mode=m; saveSettings();
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.mode===m));
+  $("list").hidden = m!=="list";
+  if(m==="list"){ $("quiz").hidden=true; $("result").hidden=true; renderList(); }
+  else newRound();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+function renderList(){
+  const tb=$("tbody"); tb.innerHTML="";
+  WORDS.forEach(w=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="kj"></td><td class="kn"></td><td></td><td><button class="mini" aria-label="播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button></td>`;
+    tr.children[0].textContent=w.q;
+    if(wrongSet.has(w.q)){const s=document.createElement("span");s.className="tagwrong";s.textContent="錯過";tr.children[0].append(s);}
+    tr.children[1].textContent=w.r+(w.alt?"／"+w.alt.join("／"):"");
+    tr.children[2].textContent=w.m;
+    tr.querySelector("button").onclick=()=>speak(w.r);
+    tb.appendChild(tr);
+  });
+}
+$("clearWrong").onclick=()=>{wrongSet.clear(); store.set("kanaWrong",[]); renderList();};
+
+setMode(settings.mode==="list"?"list":settings.mode);
+</script>
+
+</body></html>
