@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>組語期末衝刺</title>
-<meta name="claude:search" content="x86 MASM 組合語言期末考複習平台，分成填空特訓、上機實作、A4 雙面大抄和錯題本四個分頁。填空題每格即時對答並附逐空詳解，上機實作提供逐步提示、可複製的完整解答與計時器。綠色頁首、白底程式碼卡片，手機與電腦都能用。">
+<meta name="claude:search" content="x86 MASM 組合語言期末考複習平台，分成填空特訓、上機實作、A4 雙面大抄和錯題本四個分頁。填空題每格即時對答並附逐空詳解，上機實作提供逐步提示、可複製的完整解答與計時器。深藍頁首、白底程式碼卡片，手機與電腦都能用。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#55605a,#9fb3a7);--g:#00a862;--gd:light-dark(#00854d,#3fd08d);--mist:light-dark(#eafaf2,#0d2419);--line:light-dark(#d5e6dc,#1f3a2c);--code:light-dark(#f5f8f6,#0b1c13);--bad:light-dark(#c62828,#ff7a7a);--badbg:light-dark(#fdecec,#3a1414);--okbg:light-dark(#e3f7ec,#0f3322);--hl:light-dark(#ffd84a,#7a6200)}
+:root{color-scheme:light dark;--bg:light-dark(#F7F9FD,#0E1319);--card:light-dark(#fff,#151C24);--ink:light-dark(#121B2B,#E6EBF2);--mute:light-dark(#566275,#9AA7B6);--g:light-dark(#2B57E8,#7FA2FF);--gd:light-dark(#1E46CC,#9DB7FF);--mist:light-dark(#E8EEFF,#1B2742);--line:light-dark(#D5DDEA,#27313D);--code:light-dark(#F1F4FA,#10161D);--bad:light-dark(#C62F2F,#FF8379);--badbg:light-dark(#FDECEC,#331816);--okbg:light-dark(#E3F4EA,#12291F);--ok:light-dark(#178A50,#4CC48C);--hl:light-dark(#FFF4C7,#2E2412);--hdr:#0F1A33}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,"Noto Sans TC",sans-serif;line-height:1.1;margin:0}
-code,pre,.mono{font-family:"JetBrains Mono",Consolas,"Noto Sans Mono CJK TC",monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans",Inter,"Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,"Noto Sans Mono CJK TC",monospace}
 pre{overflow-x:auto;margin:0}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+button.pri{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0E1319);font-weight:600}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -26,12 +26,12 @@ button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
 <body>
 
 <style>
-header{background:var(--g);color:#fff;padding:28px 0 22px}
+header{background:linear-gradient(135deg,#0F1A33 0%,#1B2D5C 100%);color:#fff;padding:28px 0 22px;border-bottom:4px solid #3D6BFF}
 header h1{font-size:clamp(32px,6vw,50px)}
 header p{margin:8px 0 18px;opacity:.95;max-width:60ch}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.stats div{background:rgba(0,0,0,.16);border-radius:12px;padding:10px 12px}
-.stats b{display:block;font:700 clamp(22px,4vw,32px)/1.1 "Space Grotesk",sans-serif}
+.stats div{background:rgba(61,107,255,.22);border:1px solid rgba(125,160,255,.35);border-radius:12px;padding:10px 12px}
+.stats b{display:block;color:#9FBAFF;font:700 clamp(22px,4vw,32px)/1.1 "IBM Plex Sans",sans-serif}
 .stats span{font-size:13px;opacity:.9}
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -65,26 +65,47 @@ main{padding:22px 0 60px}
 .chips small{opacity:.7;margin-left:4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px}
 .bar .grow{flex:1}
-.card{border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.card{background:var(--card);box-shadow:0 1px 3px rgba(20,40,90,.06);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 .tag{background:var(--mist);color:var(--gd);border-radius:6px;padding:2px 8px;font-weight:600}
 .qtext{font-size:clamp(18px,2.6vw,21px);font-weight:600;margin:10px 0 6px}
 .vocab{font-size:14px;color:var(--mute);margin-bottom:12px}
-.code{font-family:"JetBrains Mono",Consolas,"Noto Sans Mono CJK TC",monospace;background:var(--code);border-radius:12px;padding:14px 16px;font-size:14px;line-height:2.05;white-space:pre;overflow-x:auto}
-.code input{font:600 16px "JetBrains Mono",monospace;border:0;border-bottom:2px solid var(--g);background:var(--hl);background:light-dark(#fff6cc,#2d2a10);color:var(--ink);padding:1px 4px;border-radius:4px 4px 0 0;min-width:3ch}
-.code input.ok{background:var(--okbg);border-color:var(--g)}
+.code{font-family:"IBM Plex Mono",Consolas,"Noto Sans Mono CJK TC",monospace;background:var(--code);border-radius:12px;padding:8px 6px;font-size:14px;line-height:1.5}
+.ln{border-radius:8px;padding:3px 8px;cursor:pointer}
+.ln:hover{background:light-dark(#E8EEFF,#1B2742)}
+.ln.nox{cursor:default}.ln.nox:hover{background:none}
+.lc{display:flex;flex-wrap:wrap;column-gap:14px;align-items:baseline;white-space:pre-wrap;overflow-wrap:anywhere}
+.cc{flex:none;max-width:100%}
+.cm{color:var(--mute);font-size:13px}
+.lx{background:var(--card)!important;font-family:"Noto Sans TC","IBM Plex Sans",sans-serif;font-size:14.5px;line-height:1.55;background:var(--bg);border-left:3px solid var(--g);border-radius:6px;padding:6px 10px;margin:4px 0 6px}
+.lx b{display:block;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--gd);font-weight:600}
+.code input{font:600 16px "IBM Plex Mono",monospace;border:0;border-bottom:2px solid var(--g);background:var(--hl);color:var(--ink);padding:3px 5px;border-radius:5px 5px 0 0;min-width:3ch;max-width:100%;margin:2px 0}
+.code input.ok{background:var(--okbg);border-color:var(--ok)}
 .code input.no{background:var(--badbg);border-color:var(--bad)}
+.tip{font-size:13px;color:var(--mute);margin:0 0 6px}
+.hn{margin-top:12px;background:var(--badbg);border-radius:10px;padding:10px 12px;font-size:15px}
+.hn div{margin-top:4px;font-family:"IBM Plex Mono","Noto Sans TC",monospace;font-size:14px}
+.lxbar{display:flex;align-items:center;gap:10px;margin-top:16px}.lxbar button{min-height:36px;font-size:14px}
+.exp s{opacity:.7}
+#kb{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:14px}
+#kb .row{display:flex;gap:6px}
+#tok{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+#tok button{flex:none;min-height:40px;padding:0 12px;font:600 14px "IBM Plex Mono",monospace;border-radius:8px}
+#kb .row button{flex:1;padding:0 8px}
+@media(pointer:fine) and (min-width:701px){#tok{display:none}}
+.solbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.solbar button{min-height:38px;font-size:14px}
 .opts{display:grid;gap:10px;margin-top:6px}
 .opts button{text-align:left;padding:10px 14px;line-height:1.45}
-.opts button.ok{background:var(--okbg);border-color:var(--g)}
+.opts button.ok{background:var(--okbg);border-color:var(--ok)}
 .opts button.no{background:var(--badbg);border-color:var(--bad)}
 .opts button small{display:block;margin-top:4px;color:var(--mute);font-size:14px}
 .exp{margin-top:16px;display:grid;gap:8px}
 .exp div{border-radius:10px;padding:10px 12px;background:var(--mist);font-size:15px}
 .exp div.no{background:var(--badbg)}
-.exp b{font-family:"JetBrains Mono",monospace}
+.exp b{font-family:"IBM Plex Mono",monospace}
 .verdict{font-weight:700;font-size:18px;margin-top:14px}
-.verdict.ok{color:var(--gd)}.verdict.no{color:var(--bad)}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .hint{font-size:13px;color:var(--mute);margin-top:10px}
 </style>
@@ -99,19 +120,20 @@ main{padding:22px 0 60px}
 <span class="meta" id="pos"></span>
 </div>
 <div class="card" id="qcard"></div>
-<p class="hint">電腦：Enter 檢查／下一題。答案不分大小寫，多的空白不影響。</p>
+<div id="kb" hidden><div id="tok"></div><div class="row"><button type="button" id="kPrev">◀ 上一格</button><button type="button" id="kNext">下一格 ▶</button><button type="button" id="kChk" class="pri">檢查</button></div></div>
+<p class="hint">Enter 跳到下一格，最後一格按 Enter 就檢查。答錯時游標會停在錯的那格，打對自動變綠跳下一格；全部對了按 Enter 進下一題。答案不分大小寫，多的空白不影響。</p>
 </section>
 
 <style>
 .timer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--mist);border-radius:16px;padding:14px 16px;margin-bottom:18px}
-.timer b{font:700 clamp(30px,6vw,42px)/1 "Space Grotesk",sans-serif;min-width:5ch}
+.timer b{font:700 clamp(30px,6vw,42px)/1 "IBM Plex Sans",sans-serif;min-width:5ch}
 .timer span{flex:1;color:var(--mute);font-size:14px;min-width:12em}
-details.lab{border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.lab{background:var(--card);border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px}
 details.lab>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center}
 details.lab>summary::-webkit-details-marker{display:none}
 details.lab>summary h3{font-size:19px;flex:1}
-details.lab>summary .no{font:700 15px "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 9px}
-details.lab[data-done] >summary .no{background:var(--g)}
+details.lab>summary .no{font:700 15px "IBM Plex Sans",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 9px}
+details.lab[data-done] >summary .no{background:var(--ok)}
 .lb{padding:0 18px 18px}
 .lb h4{margin:18px 0 6px;font-size:15px;color:var(--gd)}
 .lb .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -123,7 +145,7 @@ details.lab[data-done] >summary .no{background:var(--g)}
 .lb li details pre{margin-top:6px}
 .lb ul.pit{margin:0;padding-left:1.2em}
 .sol{position:relative}
-.sol button.cp{position:sticky;left:100%;float:right;min-height:36px;font-size:13px;margin:6px}
+
 .must{border:2px solid var(--g);border-radius:16px;padding:16px 18px;margin-bottom:18px}.must h3{font-size:18px;margin:14px 0 6px}.must h3:first-child{margin-top:0}.must ul,.must ol{margin:0;padding-left:1.3em}.must pre{background:var(--code);border-radius:10px;padding:10px 12px;font-size:13.5px}.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:700px){.two2{grid-template-columns:minmax(0,1fr)}}.two2>div{background:var(--mist);border-radius:12px;padding:12px}
 .lab-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 </style>
@@ -156,19 +178,19 @@ L8</pre>
 
 <style>
 .sheetwrap.zoom{overflow:auto;height:auto!important}.sheetwrap.zoom .scaler{transform:none!important}
-.sheetwrap{overflow:hidden;border-radius:12px;background:light-dark(#e9eeeb,#0b1c13);padding:12px}
+.sheetwrap{overflow:hidden;border-radius:12px;background:light-dark(#E3E9F4,#10161D);padding:12px}
 .sheetwrap .scaler{transform-origin:0 0}
 .sheetwrap .a4{box-shadow:0 2px 12px rgba(0,0,0,.18);margin-bottom:12px}
 .a4{width:210mm;height:297mm;padding:6mm 6mm 5mm;background:#fff;color:#000;font-family:"Noto Sans CJK TC","Noto Sans TC",sans-serif;font-size:10.2pt;line-height:1.22;overflow:hidden;page-break-after:always;box-sizing:border-box}
 .a4 h2{font-size:10pt;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:1.2pt solid #000;display:flex;justify-content:space-between}
 .a4 h2 small{font-weight:400;font-size:8pt}
 .a4 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5mm}
-.a4 h3{font-size:8pt;margin:1.6mm 0 .6mm;background:#00a862;color:#fff;padding:.3mm 1.2mm}
+.a4 h3{font-size:8pt;margin:1.6mm 0 .6mm;background:#2348C2;color:#fff;padding:.3mm 1.2mm}
 .a4 section>h3:first-child{margin-top:0}
-.a4 pre{font-family:"DejaVu Sans Mono","Noto Sans Mono CJK TC",monospace;font-size:8.4pt;line-height:1.2;margin:0;white-space:pre;background:#f3f6f4;padding:.8mm 1mm;overflow:hidden}
+.a4 pre{font-family:"DejaVu Sans Mono","Noto Sans Mono CJK TC",monospace;font-size:8.4pt;line-height:1.2;margin:0;white-space:pre;background:#F1F4FA;padding:.8mm 1mm;overflow:hidden}
 .a4 table{border-collapse:collapse;width:100%;font-size:8.7pt}
 .a4 td,.a4 th{border:.4pt solid #999;padding:.25mm .8mm;vertical-align:top;text-align:left}
-.a4 th{background:#e6efe9}
+.a4 th{background:#E2E8F8}
 .a4 p{margin:.6mm 0}
 .a4 .warn{border-left:1.4pt solid #d40000;padding-left:1mm}
 
@@ -525,17 +547,199 @@ printf "%f" 用 REAL8</pre>
 .wl{display:grid;gap:10px}
 .wl div{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .wl div p{flex:1;margin:0}
-.wl b{color:var(--bad);font-family:"Space Grotesk",sans-serif}
+.wl b{color:var(--bad);font-family:"IBM Plex Sans",sans-serif}
 .empty{background:var(--mist);border-radius:16px;padding:28px;text-align:center}
 </style>
 <section class="view" id="v-wrong">
 <div class="bar"><h2 style="font-size:26px" class="grow">錯題本</h2><button id="wGo" class="pri">只練錯題</button><button id="wClr">清空紀錄</button></div>
-<p class="hint" style="margin-top:-6px">答錯會自動加進來；同一題連續答對 2 次就自動移出。</p>
+<p class="hint" style="margin-top:-6px">第一次沒有全對就會加進來；之後重做時「一次全部答對」才會移出。</p>
 <div class="wl" id="wl"></div>
 </section>
 </main>
 
 <script>
+/* ===== 逐行解釋器：把一行組語翻成中文 ===== */
+const MN={mov:['move','搬移、複製'],movzx:['move with zero-extend','小搬大，前面補 0'],movsx:['move with sign-extend','小搬大，前面補符號位'],lea:['load effective address','載入位址'],add:['add','加法'],sub:['subtract','減法'],inc:['increment','加 1'],dec:['decrement','減 1'],imul:['integer multiply','有號乘法'],mul:['multiply','無號乘法'],idiv:['integer divide','有號除法'],div:['divide','無號除法'],cdq:['convert double to quad','eax 符號擴充到 edx'],neg:['negate','變號'],and:['and','位元 AND'],or:['or','位元 OR'],xor:['exclusive or','位元 XOR'],not:['not','位元反相'],test:['test','測試（AND 但不存結果）'],shl:['shift left','左移'],shr:['shift right','右移'],sar:['shift arithmetic right','有號右移'],cmp:['compare','比較'],jmp:['jump','無條件跳'],je:['jump if equal','相等就跳'],jz:['jump if zero','結果為 0 就跳'],jne:['jump if not equal','不相等就跳'],jnz:['jump if not zero','結果不為 0 就跳'],jl:['jump if less','小於就跳（有號）'],jle:['jump if less or equal','小於等於就跳（有號）'],jg:['jump if greater','大於就跳（有號）'],jge:['jump if greater or equal','大於等於就跳（有號）'],jb:['jump if below','小於就跳（無號）'],jbe:['jump if below or equal','小於等於就跳（無號）'],ja:['jump if above','大於就跳（無號）'],jae:['jump if above or equal','大於等於就跳（無號）'],call:['call','呼叫副程式'],ret:['return','返回'],push:['push','推進堆疊'],pop:['pop','從堆疊彈出'],pushfd:['push flags doubleword','把旗標推進堆疊'],popfd:['pop flags doubleword','從堆疊彈回旗標'],loop:['loop','ecx 減 1，不是 0 就跳'],rep:['repeat','重複 ecx 次'],movsb:['move string byte','複製 1 byte'],xchg:['exchange','交換'],fld:['float load','載入浮點數'],fadd:['float add','浮點加法'],fstp:['float store and pop','存回並彈出'],invoke:['invoke','呼叫函式（自動 push 參數）']};
+const JC={je:'兩者相等',jz:'結果是 0',jne:'兩者不相等',jnz:'結果不是 0',jl:'左邊 < 右邊（有號）',jle:'左邊 ≤ 右邊（有號）',jg:'左邊 > 右邊（有號）',jge:'左邊 ≥ 右邊（有號）',jb:'左邊 < 右邊（無號）',jbe:'左邊 ≤ 右邊（無號）',ja:'左邊 > 右邊（無號）',jae:'左邊 ≥ 右邊（無號）'};
+const FN={printf:['在螢幕印出文字',['格式字串','要填進 % 的值']],scanf:['從鍵盤讀輸入',['格式字串','存放的位置']],fopen:['開啟檔案',['檔名','模式（"r" 讀、"w" 覆蓋寫、"a" 接在後面）'],'eax = 檔案指標，0 代表失敗'],fclose:['關閉檔案（資料這時才真的寫進去）',['檔案指標']],fgets:['從檔案讀一整行',['存放的 buffer','最多讀幾 bytes','檔案指標'],'eax = buffer 位址，0 代表讀到檔尾'],fscanf:['從檔案照格式讀資料',['檔案指標','格式字串','存放的位置']],sscanf:['從字串照格式讀資料',['來源字串','格式字串','存放的位置']],fprintf:['把文字寫進檔案',['檔案指標','格式字串','要填進 % 的值']],strtok:['切字串',['要切的字串（之後傳 0 = 接著切）','分隔字元'],'eax = 這一段的位址，0 代表切完了'],strcpy:['複製字串',['目的地','來源']],strcmp:['比較兩個字串（分大小寫）',['字串 A','字串 B'],'eax = 0 代表相同，負數 A 比較小，正數 A 比較大'],_stricmp:['比較兩個字串（不分大小寫）',['字串 A','字串 B'],'eax = 0 代表相同'],malloc:['跟系統要一塊記憶體',['要幾 bytes'],'eax = 那塊記憶體的位址，0 代表失敗'],free:['把 malloc 要來的記憶體還回去',['位址']],system:['執行 cmd 指令',['指令字串（例如 "pause" 暫停）']],exit:['結束程式',['結束代碼']],ExitProcess:['結束程式',['結束代碼']],SetConsoleOutputCP:['設定主控台輸出的字碼頁',['字碼頁（65001 = UTF-8，才能顯示中文）']],GetStdHandle:['取得主控台的代碼',['-11 = 標準輸出']],SetConsoleTextAttribute:['設定文字顏色',['主控台代碼','顏色（高 4 位背景、低 4 位字）']]};
+FN._stricmp[2]='eax = 0 代表相同';
+const FNret={scanf:'eax = 成功讀到幾個（EOF 是 -1）',fscanf:'eax = 成功讀到幾個（檔尾是 -1）',sscanf:'eax = 成功讀到幾個',GetStdHandle:'eax = 主控台代碼'};
+const TY={byte:['BYTE',1],sbyte:['SBYTE（有號）',1],word:['WORD',2],dword:['DWORD',4],sdword:['SDWORD（有號）',4],real4:['REAL4',4],real8:['REAL8（double）',8]};
+const REG=/^(e?[abcd]x|[abcd][lh]|e?[sd]i|e?[sb]p)$/i;
+function splitArgs(s){const out=[];let d=0,q=null,cur='';for(const c of s){if(q){cur+=c;if(c===q)q=null;continue}if(c==='"'||c==="'"){q=c;cur+=c;continue}if('([<'.includes(c))d++;if(')]>'.includes(c))d--;if(c===','&&d===0){out.push(cur.trim());cur='';continue}cur+=c}if(cur.trim())out.push(cur.trim());return out}
+function num(s){let m=s.match(/^([0-9][0-9a-f]*)h$/i);if(m)return parseInt(m[1],16);if(/^-?\d+$/.test(s))return +s;return null}
+function opd(s){
+  s=s.trim();let m;
+  if(m=s.match(/^(ADDR|OFFSET)\s+(.+)$/i))return `${opd(m[2])} 的位址`;
+  if(m=s.match(/^(BYTE|WORD|DWORD|SDWORD)\s+PTR\s+(.+)$/i))return `${opd(m[2])}（當成 ${m[1].toUpperCase()}）`;
+  if(m=s.match(/^SIZEOF\s+(\w+)$/i))return `${m[1]} 的大小（bytes）`;
+  if(m=s.match(/^TYPE\s+(\w+)$/i))return `${m[1]} 一格的大小`;
+  if(m=s.match(/^\[ebp\s*\+\s*(\d+)\]$/i)){const k=+m[1];return k===4?'[ebp+4]（返回位址）':k>=8?`[ebp+${k}]（第 ${(k-4)/4} 個參數）`:s}
+  if(m=s.match(/^\[ebp\s*-\s*(\d+)\]$/i))return `${s}（區域變數）`;
+  if(m=s.match(/^\(\s*(\w+)\s+PTR\s+\[(\w+)\]\s*\)\.(\w+)$/i))return `${m[2]} 指到的 ${m[1]} 的 ${m[3]} 欄位`;
+  if(m=s.match(/^\[(\w+)\]\.(\w+)$/))return `${m[1]} 指到的結構的 ${m[2]} 欄位`;
+  if(m=s.match(/^\[(\w+)\s*\+\s*(\w+)\.(\w+)\]$/))return `${m[1]} 指到的 ${m[2]} 的 ${m[3]} 欄位`;
+  if(m=s.match(/^\[(\w+)\]$/))return `${m[1]} 指到的記憶體`;
+  if(m=s.match(/^\[(\w+)\s*\+\s*(\w+)\s*\*\s*(\d)\]$/))return `${m[1]} 往後第 ${m[2]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[(\w+)\s*\*\s*(\d)\s*\+\s*(\d+)\]$/))return `${m[1]} 第 ${m[2]}+${+m[4]/+m[3]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[(\w+)\s*\*\s*(\d)\]$/))return `${m[1]} 第 ${m[2]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[0\]$/))return `${m[1]} 第 0 格`;
+  if(m=s.match(/^(\w+)\[(\w+)\]$/))return `${m[1]} 往後 ${m[2]} bytes 的地方`;
+  if(m=s.match(/^'(.)'$/))return `字元 '${m[1]}'（ASCII ${m[1].charCodeAt(0)}）`;
+  const n=num(s);if(n!==null&&/h$/i.test(s))return `${s}（= ${n}）`;
+  return s;
+}
+function cond(c){
+  c=c.trim();if(c==='1')return '1（永遠成立）';if(c==='0')return '0（永遠不成立）';
+  const signed=/SDWORD\s+PTR/i.test(c);
+  c=c.replace(/SDWORD\s+PTR\s+/gi,'').replace(/!\s*ZERO\?/g,'結果不是 0').replace(/ZERO\?/g,'結果是 0').replace(/CARRY\?/g,'有進位（CF=1）').replace(/OVERFLOW\?/g,'有號溢位（OF=1）').replace(/SIGN\?/g,'結果是負的')
+   .replace(/==/g,' 等於 ').replace(/!=/g,' 不等於 ').replace(/>=/g,' ≥ ').replace(/<=/g,' ≤ ').replace(/&&/g,' 而且 ').replace(/\|\|/g,' 或 ').replace(/(\w+)\s*&\s*1\b/g,'$1 是奇數').replace(/\s+/g,' ').trim();
+  return c+(signed?'（有號比較）':'');
+}
+function explainCode(raw){
+  let s=raw.trim();if(!s||s.startsWith(';')||/^\.\.\.$/.test(s)||s==='...')return null;
+  let m,pre='';
+  // 只有中文敘述、不是程式
+  if(/^[\u4e00-\u9fff]/.test(s))return null;
+  // 標籤
+  if(m=s.match(/^([A-Za-z_?@][\w?@]*):\s*(.*)$/)){
+    if(!m[2])return {k:'label',t:`標籤 ${m[1]}：只是一個「位置名稱」，給跳躍指令當目的地，本身不做事`};
+    pre=`標籤 ${m[1]}：`;s=m[2];
+  }
+  const r=one(s);if(!r)return pre?{k:'label',t:pre.replace(/：$/,'')}:null;
+  r.t=pre+r.t;return r;
+}
+function one(s){
+  let m;const low=s.toLowerCase();
+  // 命令列
+  if(m=s.match(/^ml\s+(.*)$/i)){const a=m[1];let t='ml = MASM 組譯器。';if(/\/c\b/.test(a))t+='/c 只組譯不連結，產生 .obj。';if(/\/coff/.test(a))t+='/coff 指定目的檔格式。';if(/\/link/.test(a))t+='/link 後面的參數交給 link，組譯完直接連結成 .exe。';return {k:'cmd',w:'ml',t}}
+  if(m=s.match(/^link\s+(.*)$/i))return {k:'cmd',w:'link',t:'link = 連結器：把 .obj 和函式庫接成 .exe。/subsystem:console 代表是主控台（黑視窗）程式。'};
+  if(m=s.match(/^chcp\s+(\d+)/i))return {k:'cmd',w:'chcp',t:`chcp = change code page：把這個 cmd 視窗的字碼頁改成 ${m[1]}（${m[1]==='65001'?'UTF-8':m[1]==='950'?'Big5':''}）`};
+  if(m=s.match(/^cd\s+(.*)$/i))return {k:'cmd',w:'cd',t:`cd = change directory：切換到資料夾 ${m[1]}`};
+  if(/^powershell/i.test(s))return {k:'cmd',w:'powershell',t:'用 PowerShell 讀檔再用指定編碼寫回去（轉檔案編碼）'};
+  if(/^(hw|hw\.exe|L\d|L\d\.exe)$/i.test(s))return {k:'cmd',t:'直接打程式名稱就會執行 .exe'};
+  // 段落與設定
+  if(/^\.data$/i.test(s))return {k:'dir',t:'.data：下面開始宣告變數和字串（資料區）'};
+  if(/^\.code$/i.test(s))return {k:'dir',t:'.code：下面開始寫程式指令（程式區）'};
+  if(/^\.386$/.test(s))return {k:'dir',t:'.386：使用 32 位元 80386 指令集'};
+  if(/^\.model/i.test(s))return {k:'dir',t:'.model flat, c：平坦記憶體模式＋預設 C 呼叫慣例'};
+  if(m=s.match(/^includelib\s+(\S+)/i))return {k:'dir',t:`includelib：連結時要用的函式庫 ${m[1]}`};
+  if(m=s.match(/^(\w+)\s+PROTO\s+(C|STDCALL)?/i))return {k:'dir',t:`PROTO：宣告外部函式 ${m[1]} 長什麼樣子，INVOKE 才知道怎麼呼叫${m[2]?`（${m[2].toUpperCase()==='C'?'C 慣例：呼叫者清堆疊':'STDCALL：函式自己清堆疊'}）`:''}`};
+  if(m=s.match(/^(\w+)\s+PROC\b(.*)$/i))return {k:'dir',t:`${m[1]} PROC：副程式 ${m[1]} 從這裡開始${m[2].trim()?`，參數/設定：${m[2].trim()}`:''}`};
+  if(m=s.match(/^(\w+)\s+ENDP/i))return {k:'dir',t:`${m[1]} ENDP：副程式 ${m[1]} 到這裡結束`};
+  if(m=s.match(/^END\s+(\w+)/i))return {k:'dir',t:`END ${m[1]}：整個程式結束，執行時從 ${m[1]} 開始`};
+  if(m=s.match(/^(\w+)\s+STRUCT/i))return {k:'dir',t:`STRUCT：定義結構 ${m[1]}（像 C 的 struct），下面是它的欄位`};
+  if(m=s.match(/^(\w+)\s+ENDS/i))return {k:'dir',t:`ENDS：結構 ${m[1]} 定義結束`};
+  if(m=s.match(/^(\w+)\s+MACRO\s*(.*)$/i)){const ps=m[2]?splitArgs(m[2]).map(p=>p.replace(/:REQ/i,'（必填）').replace(/:=\s*<(.*)>/,'（預設 $1）')).join('、'):'';return {k:'dir',t:`MACRO：定義巨集 ${m[1]}${ps?`，參數：${ps}`:''}。組譯時會把內容「複製貼上」到使用的地方`}}
+  if(/^ENDM$/i.test(s))return {k:'dir',t:'ENDM：巨集定義結束'};
+  if(m=s.match(/^LOCAL\s+(.*)$/i))return {k:'dir',t:`LOCAL：${m[1]} 是區域名稱，巨集每次展開都會自動換名字，不會重複定義`};
+  if(m=s.match(/^ASSUME\s+(\w+)\s*:\s*PTR\s+(\w+)/i))return {k:'dir',t:`ASSUME：之後把 ${m[1]} 當成指向 ${m[2]} 的指標，可以直接寫 [${m[1]}].欄位`};
+  if(m=s.match(/^ASSUME\s+(\w+)\s*:\s*NOTHING/i))return {k:'dir',t:`ASSUME ${m[1]}:NOTHING：取消上面的假設，${m[1]} 回到一般暫存器`};
+  // 高階指令
+  if(m=s.match(/^\.IF\s+(.+)$/i))return {k:'hl',w:'.IF',t:`.IF：如果 ${cond(m[1])}，就執行下面到 .ELSEIF/.ELSE/.ENDIF 之前的程式`};
+  if(m=s.match(/^\.ELSEIF\s+(.+)$/i))return {k:'hl',w:'.ELSEIF',t:`.ELSEIF：前面不成立的話，再看 ${cond(m[1])} 成不成立`};
+  if(/^\.ELSE$/i.test(s))return {k:'hl',w:'.ELSE',t:'.ELSE：上面條件都不成立時做下面這段'};
+  if(/^\.ENDIF$/i.test(s))return {k:'hl',w:'.ENDIF',t:'.ENDIF：.IF 區塊結束'};
+  if(m=s.match(/^\.WHILE\s+(.+)$/i))return {k:'hl',w:'.WHILE',t:`.WHILE：先判斷 ${cond(m[1])}，成立就做一圈，做完回來再判斷`};
+  if(/^\.ENDW$/i.test(s))return {k:'hl',w:'.ENDW',t:'.ENDW：.WHILE 迴圈的結尾，回到 .WHILE 重新判斷'};
+  if(/^\.REPEAT$/i.test(s))return {k:'hl',w:'.REPEAT',t:'.REPEAT：迴圈開始，先做再判斷（至少做一次）'};
+  if(m=s.match(/^\.UNTIL\s+(.+)$/i))return {k:'hl',w:'.UNTIL',t:`.UNTIL：${cond(m[1])} 成立就停，不成立回到 .REPEAT`};
+  if(/^\.UNTILCXZ/i.test(s))return {k:'hl',w:'.UNTILCXZ',t:'.UNTILCXZ：ecx 減 1，不是 0 就回到 .REPEAT'};
+  if(m=s.match(/^\.BREAK(?:\s+\.IF\s+(.+))?$/i))return {k:'hl',w:'.BREAK',t:m[1]?`.BREAK .IF：如果 ${cond(m[1])}，就跳出目前的迴圈`:'.BREAK：直接跳出目前的迴圈'};
+  if(/^\.CONTINUE/i.test(s))return {k:'hl',w:'.CONTINUE',t:'.CONTINUE：跳過這一圈剩下的程式，回到迴圈開頭'};
+  // 常數
+  if(m=s.match(/^(\w+)\s*=\s*(.+)$/)&&!/^(mov|add)/i.test(s))return {k:'dir',t:`組譯時先算好常數 ${m[1]} = ${m[2]}${/\$/.test(m[2])?'（$ = 目前位址，$ - 陣列開頭 = 陣列總 bytes）':''}`};
+  // 資料宣告
+  if(m=s.match(/^([\w&]+)?\s*(byte|sbyte|word|dword|sdword|real4|real8)\s+(.+)$/i)){
+    const [nm,ty]=[m[1],TY[m[2].toLowerCase()]];const v=m[3];let d;
+    if(d=v.match(/^(\d+)\s+dup\s*\((.*)\)/i))return {k:'data',t:`宣告陣列${nm?' '+nm:''}：${d[1]} 個 ${ty[0]}（共 ${d[1]*ty[1]} bytes），全部填 ${d[2]}`};
+    if(/["']/.test(v)){const ns=splitArgs(v).filter(x=>!/^["']/.test(x));let ex=[];if(ns.some(x=>x==='10'||/^0ah$/i.test(x)))ex.push('10 = 換行');if(ns.includes('13'))ex.push('13 = 歸位 \\r');if(ns.includes('0'))ex.push('0 = 字串結尾');return {k:'data',t:`宣告字串${nm?' '+nm:''}（每個字元 1 byte）${ex.length?'：'+ex.join('、'):''}`}}
+    const vs=splitArgs(v);if(vs.length>1)return {k:'data',t:`宣告 ${vs.length} 個 ${ty[0]}${nm?' 叫 '+nm:''}，依序是 ${v}`};
+    return {k:'data',t:`宣告 ${ty[0]} 變數${nm?' '+nm:''}（${ty[1]} bytes），初值 ${v==='?'?'不指定':v}`};
+  }
+  if(m=s.match(/^(\w+)\s+(\w+)\s+(\d+)\s+dup\s*\(\s*<\s*>\s*\)/i))return {k:'data',t:`宣告 ${m[1]}：${m[3]} 個 ${m[2]} 結構的陣列，欄位用預設值`};
+  if(m=s.match(/^(\w+)\s+(\w+)\s+[<{](.*)[>}]$/))return {k:'data',t:`宣告一筆 ${m[2]} 結構 ${m[1]}，依欄位順序給初值 ${m[3]}`};
+  // 指令
+  const mm=s.match(/^(\w+)\s*(.*)$/);if(!mm)return null;
+  const op=mm[1].toLowerCase(),args=mm[2]?splitArgs(mm[2]):[];
+  if(op==='invoke'){
+    const f=args[0],ps=args.slice(1),info=FN[f];
+    let t=info?`呼叫 ${f}：${info[0]}。`:`呼叫自己寫的副程式 ${f}。`;
+    if(ps.length)t+=ps.map((p,i)=>`${'①②③④⑤⑥⑦'[i]||''} ${info&&info[1][Math.min(i,info[1].length-1)]?info[1][Math.min(i,info[1].length-1)]+'：':''}${opd(p)}`).join('　');
+    const rt=FNret[f]||(info&&info[2]);if(rt)t+=`。回傳：${rt}`;
+    return {k:'ins',w:'INVOKE:'+f,t};
+  }
+  if(op==='rep'&&/movsb/i.test(mm[2]))return {k:'ins',w:'rep movsb',t:'rep movsb：把 esi 指的 bytes 複製到 edi 指的地方，重複 ecx 次（每次 esi、edi 自動 +1）'};
+  if(!MN[op]){
+    if(/^[A-Z][A-Z0-9_]+$/.test(mm[1]))return {k:'ins',t:`使用巨集 ${mm[1]}${args.length?'，參數：'+args.join('、'):''}（組譯時展開成巨集裡的程式）`};
+    return null;
+  }
+  const [a,b,c]=args.map(opd),A=args[0],B=args[1];let t;
+  switch(op){
+    case 'mov':t=`把 ${b} 複製到 ${a}`;break;
+    case 'movzx':t=`把 ${b} 放進較大的 ${a}，前面補 0（無號）`;break;
+    case 'movsx':t=`把 ${b} 放進較大的 ${a}，前面補符號位元（有號）`;break;
+    case 'lea':t=`把 ${b} 的「位址」放進 ${a}（不是拿裡面的值）`;break;
+    case 'add':t=`${a} = ${a} + ${b}`;break;
+    case 'sub':t=`${a} = ${a} − ${b}`;break;
+    case 'inc':t=`${a} 加 1`;break;
+    case 'dec':t=`${a} 減 1（結果是 0 時 ZF=1）`;break;
+    case 'imul':t=args.length===1?`edx:eax = eax × ${a}（有號）`:args.length===2?`${a} = ${a} × ${b}`:`${a} = ${b} × ${c}`;break;
+    case 'mul':t=`edx:eax = eax × ${a}（無號，結果可能用到 edx）`;break;
+    case 'idiv':t=`用 edx:eax 除以 ${a}：商放 eax、餘數放 edx（有號）`;break;
+    case 'div':t=`用 edx:eax 除以 ${a}：商放 eax、餘數放 edx（無號）`;break;
+    case 'cdq':t='把 eax 的正負號擴充到 edx（edx:eax 組成 64 位元），idiv 前一定要做';break;
+    case 'neg':t=`${a} 變成負的（0 − ${a}）`;break;
+    case 'and':t=`${a} = ${a} AND ${b}（兩個位元都是 1 才是 1）；CF、OF 清成 0`;break;
+    case 'or':t=`${a} = ${a} OR ${b}（有一個是 1 就是 1）`;break;
+    case 'xor':t=A&&B&&A.toLowerCase()===B.toLowerCase()?`${a} XOR 自己 = 0，等於把 ${a} 清成 0`:`${a} = ${a} XOR ${b}（不一樣才是 1，可用來翻轉位元）`;break;
+    case 'not':t=`${a} 每個位元反過來`;break;
+    case 'test':t=`算 ${a} AND ${b} 但不存結果，只設旗標${B==='1'?'：測最低位元，奇數時 ZF=0、偶數時 ZF=1':''}`;break;
+    case 'shl':t=`${a} 左移 ${b} 位（= 乘以 ${2**(+B||1)}）`;break;
+    case 'shr':t=`${a} 右移 ${b} 位（= 無號除以 ${2**(+B||1)}）`;break;
+    case 'sar':t=`${a} 有號右移 ${b} 位`;break;
+    case 'cmp':t=`比較 ${a} 和 ${b}（偷偷算 ${A} − ${B}，只設旗標，下一行跳躍指令看結果）`;break;
+    case 'jmp':t=`無條件跳到標籤 ${A}`;break;
+    case 'call':t=`呼叫 ${A}（先把返回位址 push 進堆疊，再跳過去）`;break;
+    case 'ret':t=A?`回到呼叫的地方，順便清掉 ${A} bytes 參數（STDCALL）`:'回到呼叫的地方（返回位址從堆疊 pop 出來）';break;
+    case 'push':t=`把 ${a} 推進堆疊（esp 減 4）`;break;
+    case 'pop':t=`從堆疊拿出最上面的值放進 ${a}（esp 加 4）`;break;
+    case 'pushfd':t='把 32 位元旗標暫存器 EFLAGS 推進堆疊';break;
+    case 'popfd':t='從堆疊拿值放回 EFLAGS';break;
+    case 'loop':t=`ecx 減 1，不是 0 就跳回 ${A}`;break;
+    case 'movsb':t='把 [esi] 的 1 byte 複製到 [edi]，esi、edi 各 +1';break;
+    case 'xchg':t=`交換 ${a} 和 ${b}`;break;
+    case 'fld':t=`把浮點數 ${a} 推進 FPU 堆疊 ST(0)`;break;
+    case 'fadd':t=`ST(0) = ST(0) + ${a}`;break;
+    case 'fstp':t=`把 ST(0) 存到 ${a}，並從 FPU 堆疊彈出`;break;
+    default:if(JC[op])t=`如果上一個 cmp/test 的結果「${JC[op]}」，就跳到標籤 ${A}；不成立就往下一行`;
+  }
+  return t?{k:'ins',w:op,t}:null;
+}
+var mnInfo=function(w){if(!w)return '';const k=w.toLowerCase();const x=MN[k];return x?`${w} = ${x[0]}（${x[1]}）`:''}
+/* 整段解釋：記住上一個 cmp/test，讓跳躍說得更具體 */
+function splitCm(l){let q=null,d=0;for(let i=0;i<l.length;i++){const c=l[i];if(l.startsWith('[[',i))d++;if(l.startsWith(']]',i))d--;if(q){if(c===q)q=null;continue}if(c=='"'||c=="'"){q=c;continue}if(c===';'&&d===0)return [l.slice(0,i),l.slice(i)]}return [l,'']}
+function explainLines(lines){
+  let last=null;
+  return lines.map(l=>{
+    const [c]=splitCm(l);const r=explainCode(c);
+    const body=c.replace(/^\s*[A-Za-z_?@][\w?@]*:\s*/,'').trim();let m;
+    if(m=body.match(/^(cmp|test)\s+(.+)$/i)){const a=splitArgs(m[2]);last={op:m[1].toLowerCase(),a:a[0],b:a[1]}}
+    else if(r&&r.w&&JC[r.w]&&last){
+      const {op,a,b}=last,j=r.w,L=body.split(/\s+/)[1];let w=null;
+      if(op==='cmp'){const sym={je:'=',jz:'=',jne:'≠',jnz:'≠',jl:'<',jb:'<',jle:'≤',jbe:'≤',jg:'>',ja:'>',jge:'≥',jae:'≥'}[j];const sg=/^j[lg]/.test(j)?'（有號）':/^j[ab]/.test(j)?'（無號）':'';w=`${a} ${sym} ${b}${sg}`}
+      else if(op==='test'&&b==='1')w=/^(je|jz)$/.test(j)?`${a} 是偶數（最低位元是 0）`:/^(jne|jnz)$/.test(j)?`${a} 是奇數（最低位元是 1）`:null;
+      else if(op==='test'&&a===b)w=/^(je|jz)$/.test(j)?`${a} 等於 0`:/^(jne|jnz)$/.test(j)?`${a} 不等於 0`:null;
+      if(w)r.t=(r.k==='label'?'':'')+r.t.replace(/如果上一個 cmp\/test 的結果「.*?」/,`如果 ${w}`);
+    }
+    if(r&&/^(jmp|call|ret)$/i.test(r.w||''))last=null;
+    return r;
+  });
+}
+const FNE={printf:'print formatted 格式化輸出',scanf:'scan formatted 格式化輸入',fopen:'file open 開檔',fclose:'file close 關檔',fgets:'file get string 讀一行',fscanf:'file scan formatted 從檔案讀',sscanf:'string scan formatted 從字串讀',fprintf:'file print formatted 寫進檔案',strtok:'string token 切字串',strcpy:'string copy 複製字串',strcmp:'string compare 比較字串',_stricmp:'string insensitive compare 不分大小寫比較',malloc:'memory allocate 配置記憶體',free:'free 釋放記憶體',system:'system 執行系統指令',exit:'exit 結束',ExitProcess:'exit process 結束程式',SetConsoleOutputCP:'set console output code page 設定輸出字碼頁',GetStdHandle:'get standard handle 取得主控台代碼',SetConsoleTextAttribute:'set console text attribute 設定文字顏色'};
+const _mi=mnInfo;
+mnInfo=function(w){if(w&&w.startsWith('INVOKE:')){const f=w.slice(7);return FNE[f]?`INVOKE ${f}：${f} = ${FNE[f]}`:`INVOKE ${f}：呼叫自己寫的副程式`}return _mi(w)};
+
 const TOPICS={q1214:'12-14 小考',cmd:'命令列/中文',nohl:'不用高階指令',io:'檔案 I/O',fmt:'fscanf 格式',st:'STRUCT',ll:'鏈結串列',rc:'遞迴',hl:'.IF/.WHILE',mc:'MACRO',mid:'期中弱點',misc:'乘除/顏色/FPU'};
 /* 填空：code 內 [[答案|可接受答案]]；ex 依空格順序；v 單字 */
 const Q=[
@@ -1008,95 +1212,161 @@ function chips(){
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.topic=b.dataset.t;save();chips();deck=null;next()});
 
 /* ---------- 出題 ---------- */
-let deck=null,cur=-1,answered=false,wrongOnly=false;
-function pool(){
-  let p=Q.filter(q=>S.topic==='all'||q.t===S.topic);
-  if(wrongOnly)p=Q.filter(q=>S.wrong[q.id]);
-  return p;
-}
-function build(){
-  const p=pool().slice();
-  if(S.mode==='rand'){
-    // 沒做過、錯過的優先
-    p.sort(()=>Math.random()-.5);
-    p.sort((a,b)=>w(b)-w(a));
-  }
-  deck=p;cur=-1;
-}
+let deck=null,cur=-1,wrongOnly=false,st=null,lastIn=null;
+function pool(){let p=Q.filter(q=>S.topic==='all'||q.t===S.topic);if(wrongOnly)p=Q.filter(q=>S.wrong[q.id]);return p}
 function w(q){const r=S.res[q.id];if(S.wrong[q.id])return 2;if(!r)return 1;return 0}
+function build(){const p=pool().slice();if(S.mode==='rand'){p.sort(()=>Math.random()-.5);p.sort((a,b)=>w(b)-w(a))}deck=p;cur=-1}
+function prev(){if(!deck||cur<=0)return;cur--;show(deck[cur]);window.scrollTo({top:$('#chips').getBoundingClientRect().top+scrollY-70})}
 function next(){
   if(!deck||cur>=deck.length-1)build();
-  if(!deck.length){$('#qcard').innerHTML='<div class="empty">這裡沒有題目了，換個主題吧。</div>';$('#pos').textContent='';return}
-  cur++;show(deck[cur]);
+  if(!deck.length){$('#qcard').innerHTML='<div class="empty">這裡沒有題目了，換個主題吧。</div>';$('#pos').textContent='';kb(false);return}
+  cur++;show(deck[cur]);window.scrollTo({top:$('#chips').getBoundingClientRect().top+scrollY-70});
 }
 function norm(x){return x.toLowerCase().replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').replace(/\s*([,()\[\]:+*])\s*/g,'$1')}
-function match(u,alts){
-  return alts.some(a=>{
-    if(a.startsWith(' '))return norm(u.trimEnd())===norm(a);
-    return norm(u.trim())===norm(a.trim());
-  });
+function match(u,alts){return alts.some(a=>a.startsWith(' ')?norm(u.trimEnd())===norm(a):norm(u.trim())===norm(a.trim()))}
+const BL=/\[\[(.*?)\]\]/g;
+/* 一行一行畫程式碼：空格變輸入框，註解分開 */
+function codeHTML(code){
+  let k=0;
+  return code.split('\n').map((line,li)=>{
+    const [c,cm]=splitCm(line);const has=/\[\[/.test(line);
+    const part=t=>t.split(/\[\[(.*?)\]\]/).map((p,i)=>{
+      if(i%2===0)return esc(p);
+      const alts=p.split('|');const len=Math.max(...alts.map(a=>a.length));
+      return `<input data-k="${k++}" size="${Math.max(3,len+1)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="第${k}格">`;
+    }).join('');
+    const ind=(c.match(/^\s*/)[0].replace(/\t/g,'  ').length);
+    return `<div class="ln${has?' hb':''}" data-l="${li}"><div class="lc" style="padding-left:${Math.min(ind,8)*.6}ch"><span class="cc">${part(c.trimStart())||'&nbsp;'}</span>${cm?`<span class="cm">${part(cm)}</span>`:''}</div><div class="lx" hidden></div></div>`;
+  }).join('');
+}
+function lineEx(r){if(!r)return '';const mi=mnInfo(r.w);return `${mi?`<b>${esc(mi)}</b>`:''}${esc(r.t)}`}
+function fillLX(box,code,all){
+  const lines=code.split('\n').map(l=>l.replace(BL,(m,a)=>a.split('|')[0]));
+  const R=explainLines(lines);
+  box.querySelectorAll('.ln').forEach(el=>{const i=+el.dataset.l,x=el.querySelector('.lx');const h=lineEx(R[i]);x.innerHTML=h;if(all&&h)x.hidden=false;el.classList.toggle('nox',!h)});
 }
 function show(q){
-  answered=false;
+  st={q,att:1,done:false};
   $('#pos').textContent=(wrongOnly?'錯題 ':'')+(cur+1)+' / '+deck.length;
-  let h=`<div class="meta"><span class="tag">${esc(TOPICS[q.t])}</span><span>${q.mc?'選擇':'填空'}</span>${S.wrong[q.id]?'<span style="color:var(--bad)">● 錯過</span>':''}</div>
+  let h=`<div class="meta"><span class="tag">${esc(TOPICS[q.t])}</span><span>${q.mc?'選擇題':'填空題'}・錯了可以一直改到對</span>${S.wrong[q.id]?'<span style="color:var(--bad)">● 錯過</span>':''}</div>
   <div class="qtext">${esc(q.q)}</div>${q.v?`<div class="vocab">單字：${esc(q.v)}</div>`:''}`;
   if(q.mc){
     const o=q.o.map((x,i)=>[x,i]).sort(()=>Math.random()-.5);
     h+=`<div class="opts">${o.map(([x,i])=>`<button data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`;
   }else{
-    let k=0;
-    const parts=q.code.split(/\[\[(.*?)\]\]/);
-    h+='<div class="code">'+parts.map((p,i)=>{
-      if(i%2===0)return esc(p);
-      const alts=p.split('|');const len=Math.max(...alts.map(a=>a.length))+1;
-      return `<input data-k="${k++}" size="${Math.max(3,len)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${k}格">`;
-    }).join('')+'</div>';
+    h+=`<p class="tip">點沒有空格的那一行，可以先看它的中文解釋。</p><div class="code" id="cd">${codeHTML(q.code)}</div><div id="hint"></div>`;
   }
-  h+=`<div id="res"></div><div class="acts">${q.mc?'':'<button class="pri" id="chk">檢查</button><button id="peek">看答案</button>'}<button id="nx">下一題</button></div>`;
+  h+=`<div id="res"></div><div class="acts"><button id="pv" ${cur<=0?'disabled':''}>◀ 上一題</button>${q.mc?'':'<button class="pri" id="chk">檢查</button><button id="peek">直接看答案</button>'}<button id="nx">下一題 ▶</button></div>`;
   $('#qcard').innerHTML=h;
-  const f=$('#qcard input');if(f&&matchMedia('(pointer:fine)').matches)f.focus();
-  if(q.mc){$('#qcard .opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!answered)gradeMC(q,+b.dataset.i)})}
-  else{$('#chk').onclick=()=>gradeFill(q,false);$('#peek').onclick=()=>gradeFill(q,true)}
-  $('#nx').onclick=next;
+  if(q.mc){$('#qcard .opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!st.done)gradeMC(+b.dataset.i)})}
+  else{
+    $('#chk').onclick=()=>check();$('#peek').onclick=()=>finish(false,true);
+    const cd=$('#cd');fillLX(cd,q.code,false);
+    cd.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const ln=e.target.closest('.ln');if(!ln||ln.classList.contains('nox'))return;
+      const x=ln.querySelector('.lx');if(ln.classList.contains('hb')&&!st.done){x.innerHTML='這行有空格，作答完才會顯示解釋';}x.hidden=!x.hidden;
+      if(ln.classList.contains('hb')&&!st.done&&x.hidden)fillLX(cd,q.code,false)});
+    cd.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('focus',()=>{lastIn=inp;if(matchMedia('(max-width:700px)').matches)setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),250)});
+      inp.addEventListener('input',()=>{inp.size=Math.max(+inp.dataset.s||inp.size,inp.value.length+1);
+        if(st.att>=2&&!st.done&&!inp.readOnly&&match(inp.value,alts(st.q)[+inp.dataset.k])){lockOk(inp);const rest=open_();if(!rest.length)finish(false);else{rest[0].focus();refreshHint()}}});
+      inp.dataset.s=inp.size;
+    });
+    const f=cd.querySelector('input');lastIn=f;if(f&&matchMedia('(pointer:fine)').matches)f.focus();
+  }
+  $('#nx').onclick=next;$('#pv').onclick=prev;kb(!q.mc);
 }
+window.__st=()=>st;
+function open_(){return [...document.querySelectorAll('#cd input')].filter(i=>!i.readOnly)}
+function move(d){const ins=[...document.querySelectorAll('#cd input')];if(!ins.length)return;let i=ins.indexOf(document.activeElement);if(i<0)i=ins.indexOf(lastIn);
+  for(let s=1;s<=ins.length;s++){const j=(i+d*s+ins.length*2)%ins.length;if(!ins[j].readOnly){ins[j].focus();return}}}
 function record(q,ok){
   const r=S.res[q.id]||[0,0,0];r[0]+=ok?1:0;r[1]++;r[2]=ok?(r[2]||0)+1:0;S.res[q.id]=r;
-  if(!ok)S.wrong[q.id]=1;else if(S.wrong[q.id]&&r[2]>=2)delete S.wrong[q.id];
+  if(ok)delete S.wrong[q.id];else S.wrong[q.id]=1;   // 一次全對才移出錯題本
   save();stats();
 }
-function gradeFill(q,peek){
-  if(answered){next();return}
-  answered=true;
-  const alts=[...q.code.matchAll(/\[\[(.*?)\]\]/g)].map(m=>m[1].split('|'));
-  let all=true;const ins=[...document.querySelectorAll('#qcard input')];
+function alts(q){return [...q.code.matchAll(BL)].map(m=>m[1].split('|'))}
+function lockOk(inp){inp.classList.add('ok');inp.classList.remove('no');inp.readOnly=true}
+function refreshHint(){
+  const A=alts(st.q),bad=open_();if(!bad.length){$('#hint').innerHTML='';return}
+  $('#hint').innerHTML=`<div class="hn"><b>還有 ${bad.length} 格不對（紅色）。</b>游標已經在錯的那格，打對會自動變綠並跳到下一格。${bad.map(inp=>{const i=+inp.dataset.k,a=A[i][0].trim()||A[i][0];
+    return `<div>第 ${i+1} 格${st.tries>=2?`答案：<b>${esc(a)}</b>（照著打一次）`:`提示：以「${esc(a[0])}」開頭，共 ${a.length} 個字元${A[i].length>1?'（有多種寫法）':''}`}</div>`}).join('')}</div>`;
+}
+function check(){
+  if(st.done){next();return}
+  const q=st.q,A=alts(q),ins=[...document.querySelectorAll('#cd input')];
+  const empty=ins.filter(i=>!i.readOnly&&!i.value.trim());
+  if(st.att===1&&empty.length){$('#hint').innerHTML=`<div class="hn">還有 ${empty.length} 格沒填，先填完再檢查（不算錯）。</div>`;empty[0].focus();return}
+  ins.forEach((inp,i)=>{if(inp.readOnly)return;if(match(inp.value,A[i]))lockOk(inp);else inp.classList.add('no')});
+  const bad=open_();
+  if(!bad.length){finish(st.att===1);return}
+  if(st.att===1){st.att=2;st.tries=1;record(q,false)}else st.tries++;
+  refreshHint();
+  $('#chk').textContent='再檢查';$('#peek').textContent='看答案';
+  bad[0].focus();bad[0].select();
+}
+function finish(first,peek){
+  const q=st.q,A=alts(q),ins=[...document.querySelectorAll('#cd input')];st.done=true;
+  if(peek&&st.att===1)record(q,false);
   const ex=ins.map((inp,i)=>{
-    const ok=!peek&&match(inp.value,alts[i]);if(!ok)all=false;
-    inp.classList.add(ok?'ok':'no');
-    if(!ok){inp.dataset.u=inp.value;inp.value=alts[i][0].trim()||alts[i][0];inp.size=Math.max(inp.size,inp.value.length+1)}
+    const good=inp.classList.contains('ok');
+    if(!good){inp.dataset.u=inp.value;inp.value=A[i][0].trim()||A[i][0];inp.size=Math.max(inp.size,inp.value.length+1);inp.classList.add('no')}
     inp.readOnly=true;
-    return `<div class="${ok?'':'no'}">第 ${i+1} 格 <b>${esc(alts[i][0])}</b>${!ok&&inp.dataset.u?`（你寫 ${esc(inp.dataset.u)}）`:''}：${esc(q.ex[i])}</div>`;
+    return `<div class="${good?'':'no'}">第 ${i+1} 格 <b>${esc(A[i][0])}</b>${!good&&inp.dataset.u?`（你寫 <s>${esc(inp.dataset.u)}</s>）`:''}：${esc(q.ex[i])}</div>`;
   });
-  $('#res').innerHTML=`<div class="verdict ${all?'ok':'no'}">${peek?'答案如下，記起來再練一次':all?'全對！':'有錯，看一下詳解'}</div><div class="exp">${ex.join('')}</div>`;
-  record(q,all);
+  $('#hint').innerHTML='';const tp=$('#qcard .tip');if(tp)tp.remove();
+  $('#res').innerHTML=`<div class="verdict ${first?'ok':'no'}">${peek?'答案如下，已放進錯題本':first?'一次就全對！':'全部改對了！這題已放進錯題本，下次一次全對才會移出'}</div><p class="hint" style="margin:6px 0 0">按 Enter 進入下一題</p><div class="exp">${ex.join('')}</div>
+  <div class="lxbar"><b>逐行解釋</b><button id="lxt">收起</button></div>`;
+  fillLX($('#cd'),q.code,true);
+  $('#lxt').onclick=()=>{const on=$('#lxt').textContent==='收起';document.querySelectorAll('#cd .ln:not(.nox) .lx').forEach(x=>x.hidden=on);$('#lxt').textContent=on?'展開':'收起'};
+  if(first)record(q,true);
   $('#chk').remove();$('#peek').remove();$('#nx').className='pri';
+  if(document.activeElement)document.activeElement.blur();
+  kb(false);
 }
-function gradeMC(q,i){
-  answered=true;const ok=!!q.o[i][1];
+function gradeMC(i){
+  const q=st.q,ok=!!q.o[i][1];
+  const btn=document.querySelector(`#qcard .opts button[data-i="${i}"]`);
+  if(!ok){
+    if(st.att===1){st.att=2;record(q,false)}
+    btn.classList.add('no');btn.disabled=true;
+    btn.insertAdjacentHTML('beforeend',`<small>✗ ${esc(q.o[i][2])}</small>`);
+    $('#res').innerHTML='<div class="verdict no">不對，看一下為什麼，再選一次</div>';return;
+  }
+  st.done=true;
   document.querySelectorAll('#qcard .opts button').forEach(b=>{
-    const x=q.o[+b.dataset.i];
-    if(x[1])b.classList.add('ok');else if(+b.dataset.i===i)b.classList.add('no');
-    b.insertAdjacentHTML('beforeend',`<small>${x[1]?'✓ ':'✗ '}${esc(x[2])}</small>`);
-    b.disabled=true;
+    const x=q.o[+b.dataset.i];if(b.querySelector('small'))return;
+    if(x[1])b.classList.add('ok');
+    b.insertAdjacentHTML('beforeend',`<small>${x[1]?'✓ ':'✗ '}${esc(x[2])}</small>`);b.disabled=true;
   });
-  $('#res').innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'答對了！':'答錯了，每個選項都有說明'}</div>`;
-  record(q,ok);
+  const first=st.att===1;
+  $('#res').innerHTML=`<div class="verdict ${first?'ok':'no'}">${first?'答對了！':'答對了！這題已放進錯題本，下次一次答對才會移出'}</div><p class="hint" style="margin:6px 0 0">按 Enter 進入下一題</p>`;
+  if(first)record(q,true);$('#nx').className='pri';
+  if(document.activeElement)document.activeElement.blur();
 }
+/* 鍵盤：Enter 跳下一格；最後一格 Enter 檢查 */
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter'||!$('#v-fill').classList.contains('on'))return;
-  const q=deck&&deck[cur];if(!q)return;
-  if(answered){e.preventDefault();next()}
-  else if(!q.mc){e.preventDefault();gradeFill(q,false)}
+  if(e.key!=='Enter'||!$('#v-fill').classList.contains('on')||!st)return;
+  if(e.target.tagName==='BUTTON'&&!e.target.disabled&&!e.target.closest('.opts'))return;
+  if(st.done){e.preventDefault();next();return}
+  if(st.q.mc)return;
+  e.preventDefault();
+  if(st.att>=2){check();return}
+  const op=open_(),i=op.indexOf(document.activeElement);
+  if(i>=0&&i<op.length-1)op[i+1].focus();
+  else check();
+});
+/* 手機輸入列 */
+function kb(on){$('#kb').hidden=!on;document.body.classList.toggle('haskb',on)}
+const TOK=['eax','ebx','ecx','edx','esi','edi',',','[',']','0','1','4','cmp','jmp','je','jne','jl','jge','ADDR','OFFSET','PTR'];
+$('#tok').innerHTML=TOK.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+$('#kb').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#kb').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='kPrev')return move(-1);if(b.id==='kNext')return move(1);if(b.id==='kChk')return check();
+  const t=b.dataset.t;let inp=document.activeElement;if(!inp||inp.tagName!=='INPUT'||inp.readOnly)inp=lastIn&&!lastIn.readOnly?lastIn:open_()[0];if(!inp)return;
+  const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;
+  const add=(/^[a-z]/i.test(t)&&s>0&&/[\w\]]$/.test(inp.value.slice(0,s))?' ':'')+t;
+  inp.value=inp.value.slice(0,s)+add+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+add.length,s+add.length);inp.dispatchEvent(new Event('input'));
 });
 $('#mRand').onclick=()=>{S.mode='rand';wrongOnly=false;save();modeBtn();build();next()};
 $('#mSeq').onclick=()=>{S.mode='seq';wrongOnly=false;save();modeBtn();build();next()};
@@ -1113,12 +1383,15 @@ function labs(){
 <ol>${L.steps.map(s=>`<li>${esc(s[0])}${s[1]?`<details><summary>提示</summary><pre>${esc(s[1])}</pre></details>`:''}</li>`).join('')}</ol>
 <h4>考場易錯</h4><ul class="pit">${L.pit.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <details class="sol"><summary style="cursor:pointer;margin-top:16px;font-weight:600;color:var(--gd)">完整解答（已實際組譯執行過）</summary>
-<button class="cp" data-i="${i}">複製程式</button><pre style="margin-top:8px">${esc(L.code)}</pre></details>
+<div class="solbar"><button class="cp" data-i="${i}">複製程式</button><button class="lxs" data-i="${i}">逐行解釋：開</button></div><div class="code lab-code" data-i="${i}"></div></details>
 <div class="lab-act"><button class="${S.labs[i]?'':'pri'}" data-done="${i}">${S.labs[i]?'✓ 已完成（點一下取消）':'我寫完了'}</button></div>
 </div></details>`).join('');
 }
+$('#labs').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('sol')||!d.open)return;const box=d.querySelector('.lab-code');if(box.dataset.r)return;const L=LABS[box.dataset.i];box.innerHTML=codeHTML(L.code.replace(/\[\[/g,'[ ['));fillLX(box,L.code,true);box.dataset.r=1},true);
 $('#labs').addEventListener('click',async e=>{
+  const ln=e.target.closest('.lab-code .ln');if(ln&&!ln.classList.contains('nox')){const x=ln.querySelector('.lx');x.hidden=!x.hidden;return}
   const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('lxs')){const box=b.closest('.sol').querySelector('.lab-code');const on=b.textContent.endsWith('開');box.querySelectorAll('.ln:not(.nox) .lx').forEach(x=>x.hidden=on);b.textContent='逐行解釋：'+(on?'關':'開');return}
   if(b.dataset.done!==undefined){const i=b.dataset.done;S.labs[i]=!S.labs[i];save();stats();const open=$('#lab'+i).open;labs();$('#lab'+i).open=open}
   if(b.classList.contains('cp')){try{await navigator.clipboard.writeText(LABS[b.dataset.i].code);b.textContent='已複製'}catch(err){b.textContent='請長按選取'}setTimeout(()=>b.textContent='複製程式',1500)}
 });
