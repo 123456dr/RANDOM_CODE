@@ -71,8 +71,8 @@ main{padding:22px 0 60px}
 .qtext{font-size:clamp(18px,2.6vw,21px);font-weight:600;margin:10px 0 6px}
 .vocab{font-size:14px;color:var(--mute);margin-bottom:12px}
 .code{font-family:"IBM Plex Mono",Consolas,"Noto Sans Mono CJK TC",monospace;background:var(--code);border-radius:12px;padding:8px 6px;font-size:14px;line-height:1.5}
-.ln{border-radius:8px;padding:3px 8px;cursor:pointer}
-.ln:hover{background:light-dark(#E8EEFF,#1B2742)}
+.ln{border-radius:8px;padding:3px 8px}
+
 .ln.nox{cursor:default}.ln.nox:hover{background:none}
 .lc{display:flex;flex-wrap:wrap;column-gap:14px;align-items:baseline;white-space:pre-wrap;overflow-wrap:anywhere}
 .cc{flex:none;max-width:100%}
@@ -85,6 +85,22 @@ main{padding:22px 0 60px}
 .tip{font-size:13px;color:var(--mute);margin:0 0 6px}
 .hn{margin-top:12px;background:var(--badbg);border-radius:10px;padding:10px 12px;font-size:15px}
 .hn div{margin-top:4px;font-family:"IBM Plex Mono","Noto Sans TC",monospace;font-size:14px}
+.ref{margin:12px 0;border:1.5px solid var(--g);border-radius:12px;background:var(--mist);padding:10px 12px}
+.ref .rh{font-weight:700;color:var(--gd);font-size:15px;margin-bottom:6px}
+.ref pre{background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ref .rn{font-size:14px;margin-top:6px}
+.rt{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;background:var(--card);border-radius:8px}
+.rt th,.rt td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.rt th{font-size:13px;color:var(--mute);white-space:nowrap}
+.rt code{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.total{margin-top:20px;border-top:2px solid var(--line);padding-top:14px}
+.total h4{font-size:18px;margin:0 0 4px;color:var(--gd)}
+.tr{padding:8px 0;border-bottom:1px dashed var(--line)}
+.tr code{display:block;font-size:14px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:6px;padding:4px 8px}
+.tr code .cm{font-weight:400}
+.tr.nr code{font-weight:400;color:var(--mute);background:none}
+.te{font-size:14.5px;line-height:1.6;padding:6px 2px 0 10px;border-left:3px solid var(--g);margin:6px 0 0 4px}
+.te b{display:block;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--gd)}
 .lxbar{display:flex;align-items:center;gap:10px;margin-top:16px}.lxbar button{min-height:36px;font-size:14px}
 .exp s{opacity:.7}
 #kb{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:14px}
@@ -1225,6 +1241,26 @@ function next(){
 function norm(x){return x.toLowerCase().replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').replace(/\s*([,()\[\]:+*])\s*/g,'$1')}
 function match(u,alts){return alts.some(a=>a.startsWith(' ')?norm(u.trimEnd())===norm(a):norm(u.trim())===norm(a.trim()))}
 const BL=/\[\[(.*?)\]\]/g;
+const REFS=[
+ {re:/\bStudent\b|\bptrs\b/,def:/Student\s+STRUCT/,t:'Student 結構（一筆學生資料）',c:`Student STRUCT
+  sName  byte 20 dup(0)
+  math   dword 0
+  nature dword 0
+Student ENDS
+ptrs dword 10 dup(0)`,f:[['sName','0','20','名字字串'],['math','20','4','數學分數'],['nature','24','4','自然分數']],x:'整筆 SIZEOF Student = 28 bytes。ptrs 是指標陣列，每格存「一筆 Student 的位址」。',n:'題目裡 esi、edi 存的是某一筆 Student 的位址，所以 (Student PTR [esi]).math = 那一筆的數學分數。'},
+ {re:/\bNode\b|headPtr|tailPtr/,def:/Node\s+STRUCT/,t:'Node 結構（鏈結串列的一個節點）',c:`Node STRUCT
+  sName byte 32 dup(0)
+  score dword 0
+  rank  dword 0
+  next  dword 0
+Node ENDS
+headPtr dword 0
+tailPtr dword 0`,f:[['sName','0','32','名字字串'],['score','32','4','分數'],['rank','36','4','等第字串的位址'],['next','40','4','下一個節點的位址（0 = 沒有）']],x:'整個 SIZEOF Node = 44 bytes。headPtr = 第一個節點位址，tailPtr = 最後一個節點位址。',n:'題目裡 ebx、esi 存的是某個 Node 的位址，(Node PTR [esi]).next = 它下一個節點的位址。'}
+];
+function refHTML(q){const txt=(q.code||'')+q.q+JSON.stringify(q.o||'');
+  return REFS.filter(r=>r.re.test(txt)&&!r.def.test(q.code||'')).map(r=>`<div class="ref"><div class="rh">參考定義：${esc(r.t)}</div><pre>${esc(r.c)}</pre>
+  <table class="rt"><tr><th>欄位</th><th>offset</th><th>大小</th><th>意思</th></tr>${r.f.map(f=>`<tr><td><code>${f[0]}</code></td><td>${f[1]}</td><td>${f[2]}</td><td>${esc(f[3])}</td></tr>`).join('')}</table>
+  <div class="rn">${esc(r.x)}</div><div class="rn">${esc(r.n)}</div></div>`).join('')}
 /* 一行一行畫程式碼：空格變輸入框，註解分開 */
 function codeHTML(code){
   let k=0;
@@ -1249,22 +1285,19 @@ function show(q){
   st={q,att:1,done:false};
   $('#pos').textContent=(wrongOnly?'錯題 ':'')+(cur+1)+' / '+deck.length;
   let h=`<div class="meta"><span class="tag">${esc(TOPICS[q.t])}</span><span>${q.mc?'選擇題':'填空題'}・錯了可以一直改到對</span>${S.wrong[q.id]?'<span style="color:var(--bad)">● 錯過</span>':''}</div>
-  <div class="qtext">${esc(q.q)}</div>${q.v?`<div class="vocab">單字：${esc(q.v)}</div>`:''}`;
+  <div class="qtext">${esc(q.q)}</div>${q.v?`<div class="vocab">單字：${esc(q.v)}</div>`:''}${refHTML(q)}`;
   if(q.mc){
     const o=q.o.map((x,i)=>[x,i]).sort(()=>Math.random()-.5);
     h+=`<div class="opts">${o.map(([x,i])=>`<button data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`;
   }else{
-    h+=`<p class="tip">點沒有空格的那一行，可以先看它的中文解釋。</p><div class="code" id="cd">${codeHTML(q.code)}</div><div id="hint"></div>`;
+    h+=`<div class="code" id="cd">${codeHTML(q.code)}</div><div id="hint"></div>`;
   }
   h+=`<div id="res"></div><div class="acts"><button id="pv" ${cur<=0?'disabled':''}>◀ 上一題</button>${q.mc?'':'<button class="pri" id="chk">檢查</button><button id="peek">直接看答案</button>'}<button id="nx">下一題 ▶</button></div>`;
   $('#qcard').innerHTML=h;
   if(q.mc){$('#qcard .opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!st.done)gradeMC(+b.dataset.i)})}
   else{
     $('#chk').onclick=()=>check();$('#peek').onclick=()=>finish(false,true);
-    const cd=$('#cd');fillLX(cd,q.code,false);
-    cd.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const ln=e.target.closest('.ln');if(!ln||ln.classList.contains('nox'))return;
-      const x=ln.querySelector('.lx');if(ln.classList.contains('hb')&&!st.done){x.innerHTML='這行有空格，作答完才會顯示解釋';}x.hidden=!x.hidden;
-      if(ln.classList.contains('hb')&&!st.done&&x.hidden)fillLX(cd,q.code,false)});
+    const cd=$('#cd');
     cd.querySelectorAll('input').forEach(inp=>{
       inp.addEventListener('focus',()=>{lastIn=inp;if(matchMedia('(max-width:700px)').matches)setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),250)});
       inp.addEventListener('input',()=>{inp.size=Math.max(+inp.dataset.s||inp.size,inp.value.length+1);
@@ -1304,6 +1337,13 @@ function check(){
   $('#chk').textContent='再檢查';$('#peek').textContent='看答案';
   bad[0].focus();bad[0].select();
 }
+function totalHTML(q){
+  const lines=q.code.split('\n').map(l=>l.replace(BL,(m,a)=>a.split('|')[0]));
+  const R=explainLines(lines);
+  const rows=lines.map((l,i)=>{if(!l.trim())return '';const [c,cm]=splitCm(l);const r=R[i];
+    return `<div class="tr${r?'':' nr'}"><code>${esc(c.trim()||'')}${cm?`<span class="cm"> ${esc(cm)}</span>`:''}</code>${r?`<div class="te">${lineEx(r)}</div>`:''}</div>`}).join('');
+  return `<div class="total"><h4>總詳解：逐行解釋</h4><p class="hint" style="margin:0 0 8px">答案已經填進程式裡，一行一行對照看。</p>${rows}</div>`;
+}
 function finish(first,peek){
   const q=st.q,A=alts(q),ins=[...document.querySelectorAll('#cd input')];st.done=true;
   if(peek&&st.att===1)record(q,false);
@@ -1315,9 +1355,7 @@ function finish(first,peek){
   });
   $('#hint').innerHTML='';const tp=$('#qcard .tip');if(tp)tp.remove();
   $('#res').innerHTML=`<div class="verdict ${first?'ok':'no'}">${peek?'答案如下，已放進錯題本':first?'一次就全對！':'全部改對了！這題已放進錯題本，下次一次全對才會移出'}</div><p class="hint" style="margin:6px 0 0">按 Enter 進入下一題</p><div class="exp">${ex.join('')}</div>
-  <div class="lxbar"><b>逐行解釋</b><button id="lxt">收起</button></div>`;
-  fillLX($('#cd'),q.code,true);
-  $('#lxt').onclick=()=>{const on=$('#lxt').textContent==='收起';document.querySelectorAll('#cd .ln:not(.nox) .lx').forEach(x=>x.hidden=on);$('#lxt').textContent=on?'展開':'收起'};
+  ${totalHTML(q)}`;
   if(first)record(q,true);
   $('#chk').remove();$('#peek').remove();$('#nx').className='pri';
   if(document.activeElement)document.activeElement.blur();
@@ -1389,7 +1427,6 @@ function labs(){
 }
 $('#labs').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('sol')||!d.open)return;const box=d.querySelector('.lab-code');if(box.dataset.r)return;const L=LABS[box.dataset.i];box.innerHTML=codeHTML(L.code.replace(/\[\[/g,'[ ['));fillLX(box,L.code,true);box.dataset.r=1},true);
 $('#labs').addEventListener('click',async e=>{
-  const ln=e.target.closest('.lab-code .ln');if(ln&&!ln.classList.contains('nox')){const x=ln.querySelector('.lx');x.hidden=!x.hidden;return}
   const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lxs')){const box=b.closest('.sol').querySelector('.lab-code');const on=b.textContent.endsWith('開');box.querySelectorAll('.ln:not(.nox) .lx').forEach(x=>x.hidden=on);b.textContent='逐行解釋：'+(on?'關':'開');return}
   if(b.dataset.done!==undefined){const i=b.dataset.done;S.labs[i]=!S.labs[i];save();stats();const open=$('#lab'+i).open;labs();$('#lab'+i).open=open}
