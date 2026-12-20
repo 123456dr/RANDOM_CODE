@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>組語手打特訓</title>
+<meta name="claude:search" content="x86 MASM 組合語言逐行手打練習網頁。選一支老師作業或期末範本程式，用照著打、看中文解釋打、默寫三種模式一行一行輸入，按 Enter 即時檢查，打錯會標出從哪裡開始不同。深藍頁首、白底程式碼區，手機電腦都能用，進度會保存。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F9FD,#0E1319);--card:light-dark(#fff,#151C24);--ink:light-dark(#121B2B,#E6EBF2);--mute:light-dark(#566275,#9AA7B6);--g:light-dark(#2B57E8,#7FA2FF);--gd:light-dark(#1E46CC,#9DB7FF);--mist:light-dark(#E8EEFF,#1B2742);--line:light-dark(#D5DDEA,#27313D);--code:light-dark(#F1F4FA,#10161D);--bad:light-dark(#C62F2F,#FF8379);--badbg:light-dark(#FDECEC,#331816);--okbg:light-dark(#E3F4EA,#12291F);--ok:light-dark(#178A50,#4CC48C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","IBM Plex Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans","Noto Sans TC",sans-serif;line-height:1.15;margin:0}
+code,pre,.mono{font-family:"IBM Plex Mono",Consolas,"Noto Sans Mono CJK TC",monospace}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button.pri{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0E1319);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(135deg,#0F1A33 0%,#1B2D5C 100%);color:#fff;padding:24px 0 18px;border-bottom:4px solid #3D6BFF}
+header h1{font-size:clamp(30px,6vw,46px)}
+header p{margin:6px 0 14px;opacity:.95;max-width:62ch}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st div{background:rgba(61,107,255,.22);border:1px solid rgba(125,160,255,.35);border-radius:12px;padding:8px 12px}
+.st b{display:block;font:700 clamp(20px,4vw,28px)/1.1 "IBM Plex Sans",sans-serif;color:#9FBAFF}
+.st span{font-size:13px;opacity:.9}
+</style>
+<header><div class="wrap">
+<h1>組語手打特訓</h1>
+<p>明天上機：讀檔放進陣列、迴圈、分析、命令列組譯執行，<b>不准用 .IF/.WHILE</b>。挑一支程式，一行一行打到手熟。程式都已實際組譯執行過。</p>
+<div class="st"><div><b id="sLines">0</b><span>今天打對的行數</span></div><div><b id="sAcc">–</b><span>一次打對率</span></div><div><b id="sDone">0/6</b><span>打完的程式</span></div></div>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+.list{display:grid;gap:12px}
+.pc{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.pc h3{font-size:18px}
+.pc p{margin:0;color:var(--mute);font-size:15px}
+.pc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--g)}
+.pc .row span{font-size:14px;color:var(--mute)}
+.tips{margin-top:22px;border:2px solid var(--g);border-radius:16px;padding:14px 16px;background:var(--card)}
+.tips h3{font-size:18px;margin:10px 0 6px}.tips h3:first-child{margin-top:0}
+.tips pre{background:var(--code);border-radius:10px;padding:10px 12px;font-size:14px;overflow-x:auto;margin:0}
+.tips table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tips td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.tips td:first-child{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap;padding-right:10px}
+</style>
+<main class="wrap">
+<section id="home">
+<h2 style="font-size:24px;margin-bottom:12px">選一支程式開始打</h2>
+<div class="list" id="list"></div>
+<div class="tips">
+<h3>命令列三步驟（x86 Native Tools Command Prompt for VS）</h3>
+<pre>cd C:\Users\USER\Downloads\assembleTMP
+ml /c /coff a.asm
+link /subsystem:console a.obj
+a</pre>
+<h3>常見錯誤怎麼看</h3>
+<table>
+<tr><td>A2088 END directive required</td><td>檔案最後沒有 <code>END main</code>，或是檔案根本沒存完整（你剛才就是只存到 PROTO）。存檔後 <code>type a.asm</code> 看一下內容。</td></tr>
+<tr><td>LNK1181 無法開啟 a.obj</td><td>上一步 ml 失敗，所以沒有 .obj。先把 ml 的錯誤修好。</td></tr>
+<tr><td>A2160 INVOKE requires prototype</td><td>函式少了 PROTO，或自己的 PROC 寫在 main 下面。</td></tr>
+<tr><td>A2008 / A2210 syntax error</td><td>名字撞到保留字（例如 ge、lt、eq、name、str、mask），換個名字如 grE、sName。</td></tr>
+<tr><td>A1000 cannot open file</td><td>不在 .asm 所在資料夾：先 cd、再 dir 確認。</td></tr>
+<tr><td>LNK2019 _printf</td><td>少了 includelib legacy_stdio_definitions.lib。</td></tr>
+<tr><td>中文亂碼</td><td>.asm 存 UTF-8 ＋ SetConsoleOutputCP 65001 ＋ chcp 65001。</td></tr>
+<tr><td>執行完當掉／沒結束</td><td>main 最後少了 INVOKE ExitProcess, 0。</td></tr>
+</table>
+</div>
+</section>
+
+<style>
+#prac[hidden]{display:none}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.top .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top h2{font-size:18px;flex:1;min-width:12em}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;font-size:14px;padding:0 12px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+select{font:inherit;font-size:15px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;max-width:100%}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.done{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--code);border-radius:12px;padding:8px 10px;margin-top:12px;max-height:38vh;overflow:auto}
+.done div{white-space:pre;color:var(--mute)}
+.done div.ok{color:var(--ok)}
+.done div.tpl{opacity:.45}
+.done div.fix{color:light-dark(#9A6300,#E9B652)}
+.cur{margin-top:12px;border:2px solid var(--g);border-radius:16px;background:var(--card);padding:14px}
+.cur .meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px}
+.cur .tag{background:var(--mist);color:var(--gd);border-radius:6px;padding:1px 8px;font-weight:600}
+.target{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:600;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.exp{font-size:15.5px;margin:8px 0;line-height:1.6}
+.exp b{display:block;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--gd)}
+.cmt{font-size:14px;color:var(--mute);margin:4px 0}
+#inp{width:100%;font:500 17px "IBM Plex Mono",Consolas,monospace;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--code);color:var(--ink)}
+#inp.no{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:10px;font-size:15px}
+.fb .diff{font-family:"IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14.5px}
+.fb .diff mark{background:var(--badbg);color:var(--bad);font-weight:700;border-bottom:2px solid var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.next{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--mute);margin-top:12px;white-space:pre;overflow-x:auto;opacity:.7}
+.fin{margin-top:14px;background:var(--okbg);border-radius:16px;padding:16px}
+.fin h3{font-size:22px;color:var(--ok)}
+.io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:700px){.io{grid-template-columns:minmax(0,1fr)}}
+.io h4{margin:0 0 4px;font-size:15px;color:var(--gd)}
+.io pre{background:var(--code);border-radius:10px;padding:10px;font-size:13.5px;overflow-x:auto;margin:0}
+</style>
+<section id="prac" hidden>
+<div class="top">
+<div class="r1"><button id="back">◀ 程式列表</button><h2 id="pt"></h2></div>
+<div class="r1">
+<div class="seg" id="mode"><button data-m="0">照著打</button><button data-m="1">看解釋打</button><button data-m="2">默寫</button></div>
+<select id="sec" aria-label="跳到某一段"></select>
+<label style="font-size:14px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="skipHead"> 跳過開頭 PROTO</label>
+<label style="font-size:14px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="tplFill"> 模板行自動填好</label>
+</div>
+<div class="prog"><div class="bar"><i id="pb"></i></div><span id="pn"></span></div>
+</div>
+<div class="done" id="done"></div>
+<div id="curBox"></div>
+<div class="io" id="io"></div>
+</section>
+</main>
+
+<script>
+/* ===== 逐行解釋器：把一行組語翻成中文 ===== */
+const MN={mov:['move','搬移、複製'],movzx:['move with zero-extend','小搬大，前面補 0'],movsx:['move with sign-extend','小搬大，前面補符號位'],lea:['load effective address','載入位址'],add:['add','加法'],sub:['subtract','減法'],inc:['increment','加 1'],dec:['decrement','減 1'],imul:['integer multiply','有號乘法'],mul:['multiply','無號乘法'],idiv:['integer divide','有號除法'],div:['divide','無號除法'],cdq:['convert double to quad','eax 符號擴充到 edx'],neg:['negate','變號'],and:['and','位元 AND'],or:['or','位元 OR'],xor:['exclusive or','位元 XOR'],not:['not','位元反相'],test:['test','測試（AND 但不存結果）'],shl:['shift left','左移'],shr:['shift right','右移'],sar:['shift arithmetic right','有號右移'],cmp:['compare','比較'],jmp:['jump','無條件跳'],je:['jump if equal','相等就跳'],jz:['jump if zero','結果為 0 就跳'],jne:['jump if not equal','不相等就跳'],jnz:['jump if not zero','結果不為 0 就跳'],jl:['jump if less','小於就跳（有號）'],jle:['jump if less or equal','小於等於就跳（有號）'],jg:['jump if greater','大於就跳（有號）'],jge:['jump if greater or equal','大於等於就跳（有號）'],jb:['jump if below','小於就跳（無號）'],jbe:['jump if below or equal','小於等於就跳（無號）'],ja:['jump if above','大於就跳（無號）'],jae:['jump if above or equal','大於等於就跳（無號）'],call:['call','呼叫副程式'],ret:['return','返回'],push:['push','推進堆疊'],pop:['pop','從堆疊彈出'],pushfd:['push flags doubleword','把旗標推進堆疊'],popfd:['pop flags doubleword','從堆疊彈回旗標'],loop:['loop','ecx 減 1，不是 0 就跳'],rep:['repeat','重複 ecx 次'],movsb:['move string byte','複製 1 byte'],xchg:['exchange','交換'],fld:['float load','載入浮點數'],fadd:['float add','浮點加法'],fstp:['float store and pop','存回並彈出'],invoke:['invoke','呼叫函式（自動 push 參數）']};
+const JC={je:'兩者相等',jz:'結果是 0',jne:'兩者不相等',jnz:'結果不是 0',jl:'左邊 < 右邊（有號）',jle:'左邊 ≤ 右邊（有號）',jg:'左邊 > 右邊（有號）',jge:'左邊 ≥ 右邊（有號）',jb:'左邊 < 右邊（無號）',jbe:'左邊 ≤ 右邊（無號）',ja:'左邊 > 右邊（無號）',jae:'左邊 ≥ 右邊（無號）'};
+const FN={printf:['在螢幕印出文字',['格式字串','要填進 % 的值']],scanf:['從鍵盤讀輸入',['格式字串','存放的位置']],fopen:['開啟檔案',['檔名','模式（"r" 讀、"w" 覆蓋寫、"a" 接在後面）'],'eax = 檔案指標，0 代表失敗'],fclose:['關閉檔案（資料這時才真的寫進去）',['檔案指標']],fgets:['從檔案讀一整行',['存放的 buffer','最多讀幾 bytes','檔案指標'],'eax = buffer 位址，0 代表讀到檔尾'],fscanf:['從檔案照格式讀資料',['檔案指標','格式字串','存放的位置']],sscanf:['從字串照格式讀資料',['來源字串','格式字串','存放的位置']],fprintf:['把文字寫進檔案',['檔案指標','格式字串','要填進 % 的值']],strtok:['切字串',['要切的字串（之後傳 0 = 接著切）','分隔字元'],'eax = 這一段的位址，0 代表切完了'],strcpy:['複製字串',['目的地','來源']],strcmp:['比較兩個字串（分大小寫）',['字串 A','字串 B'],'eax = 0 代表相同，負數 A 比較小，正數 A 比較大'],_stricmp:['比較兩個字串（不分大小寫）',['字串 A','字串 B'],'eax = 0 代表相同'],malloc:['跟系統要一塊記憶體',['要幾 bytes'],'eax = 那塊記憶體的位址，0 代表失敗'],free:['把 malloc 要來的記憶體還回去',['位址']],system:['執行 cmd 指令',['指令字串（例如 "pause" 暫停）']],exit:['結束程式',['結束代碼']],ExitProcess:['結束程式',['結束代碼']],SetConsoleOutputCP:['設定主控台輸出的字碼頁',['字碼頁（65001 = UTF-8，才能顯示中文）']],GetStdHandle:['取得主控台的代碼',['-11 = 標準輸出']],SetConsoleTextAttribute:['設定文字顏色',['主控台代碼','顏色（高 4 位背景、低 4 位字）']]};
+FN._stricmp[2]='eax = 0 代表相同';
+const FNret={scanf:'eax = 成功讀到幾個（EOF 是 -1）',fscanf:'eax = 成功讀到幾個（檔尾是 -1）',sscanf:'eax = 成功讀到幾個',GetStdHandle:'eax = 主控台代碼'};
+const TY={byte:['BYTE',1],sbyte:['SBYTE（有號）',1],word:['WORD',2],dword:['DWORD',4],sdword:['SDWORD（有號）',4],real4:['REAL4',4],real8:['REAL8（double）',8]};
+const REG=/^(e?[abcd]x|[abcd][lh]|e?[sd]i|e?[sb]p)$/i;
+function splitArgs(s){const out=[];let d=0,q=null,cur='';for(const c of s){if(q){cur+=c;if(c===q)q=null;continue}if(c==='"'||c==="'"){q=c;cur+=c;continue}if('([<'.includes(c))d++;if(')]>'.includes(c))d--;if(c===','&&d===0){out.push(cur.trim());cur='';continue}cur+=c}if(cur.trim())out.push(cur.trim());return out}
+function num(s){let m=s.match(/^([0-9][0-9a-f]*)h$/i);if(m)return parseInt(m[1],16);if(/^-?\d+$/.test(s))return +s;return null}
+function opd(s){
+  s=s.trim();let m;
+  if(m=s.match(/^(ADDR|OFFSET)\s+(.+)$/i))return `${opd(m[2])} 的位址`;
+  if(m=s.match(/^(BYTE|WORD|DWORD|SDWORD)\s+PTR\s+(.+)$/i))return `${opd(m[2])}（當成 ${m[1].toUpperCase()}）`;
+  if(m=s.match(/^SIZEOF\s+(\w+)$/i))return `${m[1]} 的大小（bytes）`;
+  if(m=s.match(/^TYPE\s+(\w+)$/i))return `${m[1]} 一格的大小`;
+  if(m=s.match(/^\[ebp\s*\+\s*(\d+)\]$/i)){const k=+m[1];return k===4?'[ebp+4]（返回位址）':k>=8?`[ebp+${k}]（第 ${(k-4)/4} 個參數）`:s}
+  if(m=s.match(/^\[ebp\s*-\s*(\d+)\]$/i))return `${s}（區域變數）`;
+  if(m=s.match(/^\(\s*(\w+)\s+PTR\s+\[(\w+)\]\s*\)\.(\w+)$/i))return `${m[2]} 指到的 ${m[1]} 的 ${m[3]} 欄位`;
+  if(m=s.match(/^\[(\w+)\]\.(\w+)$/))return `${m[1]} 指到的結構的 ${m[2]} 欄位`;
+  if(m=s.match(/^\[(\w+)\s*\+\s*(\w+)\.(\w+)\]$/))return `${m[1]} 指到的 ${m[2]} 的 ${m[3]} 欄位`;
+  if(m=s.match(/^\[(\w+)\]$/))return `${m[1]} 指到的記憶體`;
+  if(m=s.match(/^\[(\w+)\s*\+\s*(\w+)\s*\*\s*(\d)\]$/))return `${m[1]} 往後第 ${m[2]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[(\w+)\s*\*\s*(\d)\s*\+\s*(\d+)\]$/))return `${m[1]} 第 ${m[2]}+${+m[4]/+m[3]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[(\w+)\s*\*\s*(\d)\]$/))return `${m[1]} 第 ${m[2]} 格（每格 ${m[3]} bytes）`;
+  if(m=s.match(/^(\w+)\[0\]$/))return `${m[1]} 第 0 格`;
+  if(m=s.match(/^(\w+)\[(\w+)\]$/))return `${m[1]} 往後 ${m[2]} bytes 的地方`;
+  if(m=s.match(/^'(.)'$/))return `字元 '${m[1]}'（ASCII ${m[1].charCodeAt(0)}）`;
+  const n=num(s);if(n!==null&&/h$/i.test(s))return `${s}（= ${n}）`;
+  return s;
+}
+function cond(c){
+  c=c.trim();if(c==='1')return '1（永遠成立）';if(c==='0')return '0（永遠不成立）';
+  const signed=/SDWORD\s+PTR/i.test(c);
+  c=c.replace(/SDWORD\s+PTR\s+/gi,'').replace(/!\s*ZERO\?/g,'結果不是 0').replace(/ZERO\?/g,'結果是 0').replace(/CARRY\?/g,'有進位（CF=1）').replace(/OVERFLOW\?/g,'有號溢位（OF=1）').replace(/SIGN\?/g,'結果是負的')
+   .replace(/==/g,' 等於 ').replace(/!=/g,' 不等於 ').replace(/>=/g,' ≥ ').replace(/<=/g,' ≤ ').replace(/&&/g,' 而且 ').replace(/\|\|/g,' 或 ').replace(/(\w+)\s*&\s*1\b/g,'$1 是奇數').replace(/\s+/g,' ').trim();
+  return c+(signed?'（有號比較）':'');
+}
+function explainCode(raw){
+  let s=raw.trim();if(!s||s.startsWith(';')||/^\.\.\.$/.test(s)||s==='...')return null;
+  let m,pre='';
+  // 只有中文敘述、不是程式
+  if(/^[\u4e00-\u9fff]/.test(s))return null;
+  // 標籤
+  if(m=s.match(/^([A-Za-z_?@][\w?@]*):\s*(.*)$/)){
+    if(!m[2])return {k:'label',t:`標籤 ${m[1]}：只是一個「位置名稱」，給跳躍指令當目的地，本身不做事`};
+    pre=`標籤 ${m[1]}：`;s=m[2];
+  }
+  const r=one(s);if(!r)return pre?{k:'label',t:pre.replace(/：$/,'')}:null;
+  r.t=pre+r.t;return r;
+}
+function one(s){
+  let m;const low=s.toLowerCase();
+  // 命令列
+  if(m=s.match(/^ml\s+(.*)$/i)){const a=m[1];let t='ml = MASM 組譯器。';if(/\/c\b/.test(a))t+='/c 只組譯不連結，產生 .obj。';if(/\/coff/.test(a))t+='/coff 指定目的檔格式。';if(/\/link/.test(a))t+='/link 後面的參數交給 link，組譯完直接連結成 .exe。';return {k:'cmd',w:'ml',t}}
+  if(m=s.match(/^link\s+(.*)$/i))return {k:'cmd',w:'link',t:'link = 連結器：把 .obj 和函式庫接成 .exe。/subsystem:console 代表是主控台（黑視窗）程式。'};
+  if(m=s.match(/^chcp\s+(\d+)/i))return {k:'cmd',w:'chcp',t:`chcp = change code page：把這個 cmd 視窗的字碼頁改成 ${m[1]}（${m[1]==='65001'?'UTF-8':m[1]==='950'?'Big5':''}）`};
+  if(m=s.match(/^cd\s+(.*)$/i))return {k:'cmd',w:'cd',t:`cd = change directory：切換到資料夾 ${m[1]}`};
+  if(/^powershell/i.test(s))return {k:'cmd',w:'powershell',t:'用 PowerShell 讀檔再用指定編碼寫回去（轉檔案編碼）'};
+  if(/^(hw|hw\.exe|L\d|L\d\.exe)$/i.test(s))return {k:'cmd',t:'直接打程式名稱就會執行 .exe'};
+  // 段落與設定
+  if(/^\.data$/i.test(s))return {k:'dir',t:'.data：下面開始宣告變數和字串（資料區）'};
+  if(/^\.code$/i.test(s))return {k:'dir',t:'.code：下面開始寫程式指令（程式區）'};
+  if(/^\.386$/.test(s))return {k:'dir',t:'.386：使用 32 位元 80386 指令集'};
+  if(/^\.model/i.test(s))return {k:'dir',t:'.model flat, c：平坦記憶體模式＋預設 C 呼叫慣例'};
+  if(m=s.match(/^includelib\s+(\S+)/i))return {k:'dir',t:`includelib：連結時要用的函式庫 ${m[1]}`};
+  if(m=s.match(/^(\w+)\s+PROTO\s+(C|STDCALL)?/i))return {k:'dir',t:`PROTO：宣告外部函式 ${m[1]} 長什麼樣子，INVOKE 才知道怎麼呼叫${m[2]?`（${m[2].toUpperCase()==='C'?'C 慣例：呼叫者清堆疊':'STDCALL：函式自己清堆疊'}）`:''}`};
+  if(m=s.match(/^(\w+)\s+PROC\b(.*)$/i))return {k:'dir',t:`${m[1]} PROC：副程式 ${m[1]} 從這裡開始${m[2].trim()?`，參數/設定：${m[2].trim()}`:''}`};
+  if(m=s.match(/^(\w+)\s+ENDP/i))return {k:'dir',t:`${m[1]} ENDP：副程式 ${m[1]} 到這裡結束`};
+  if(m=s.match(/^END\s+(\w+)/i))return {k:'dir',t:`END ${m[1]}：整個程式結束，執行時從 ${m[1]} 開始`};
+  if(m=s.match(/^(\w+)\s+STRUCT/i))return {k:'dir',t:`STRUCT：定義結構 ${m[1]}（像 C 的 struct），下面是它的欄位`};
+  if(m=s.match(/^(\w+)\s+ENDS/i))return {k:'dir',t:`ENDS：結構 ${m[1]} 定義結束`};
+  if(m=s.match(/^(\w+)\s+MACRO\s*(.*)$/i)){const ps=m[2]?splitArgs(m[2]).map(p=>p.replace(/:REQ/i,'（必填）').replace(/:=\s*<(.*)>/,'（預設 $1）')).join('、'):'';return {k:'dir',t:`MACRO：定義巨集 ${m[1]}${ps?`，參數：${ps}`:''}。組譯時會把內容「複製貼上」到使用的地方`}}
+  if(/^ENDM$/i.test(s))return {k:'dir',t:'ENDM：巨集定義結束'};
+  if(m=s.match(/^LOCAL\s+(.*)$/i))return {k:'dir',t:`LOCAL：${m[1]} 是區域名稱，巨集每次展開都會自動換名字，不會重複定義`};
+  if(m=s.match(/^ASSUME\s+(\w+)\s*:\s*PTR\s+(\w+)/i))return {k:'dir',t:`ASSUME：之後把 ${m[1]} 當成指向 ${m[2]} 的指標，可以直接寫 [${m[1]}].欄位`};
+  if(m=s.match(/^ASSUME\s+(\w+)\s*:\s*NOTHING/i))return {k:'dir',t:`ASSUME ${m[1]}:NOTHING：取消上面的假設，${m[1]} 回到一般暫存器`};
+  // 高階指令
+  if(m=s.match(/^\.IF\s+(.+)$/i))return {k:'hl',w:'.IF',t:`.IF：如果 ${cond(m[1])}，就執行下面到 .ELSEIF/.ELSE/.ENDIF 之前的程式`};
+  if(m=s.match(/^\.ELSEIF\s+(.+)$/i))return {k:'hl',w:'.ELSEIF',t:`.ELSEIF：前面不成立的話，再看 ${cond(m[1])} 成不成立`};
+  if(/^\.ELSE$/i.test(s))return {k:'hl',w:'.ELSE',t:'.ELSE：上面條件都不成立時做下面這段'};
+  if(/^\.ENDIF$/i.test(s))return {k:'hl',w:'.ENDIF',t:'.ENDIF：.IF 區塊結束'};
+  if(m=s.match(/^\.WHILE\s+(.+)$/i))return {k:'hl',w:'.WHILE',t:`.WHILE：先判斷 ${cond(m[1])}，成立就做一圈，做完回來再判斷`};
+  if(/^\.ENDW$/i.test(s))return {k:'hl',w:'.ENDW',t:'.ENDW：.WHILE 迴圈的結尾，回到 .WHILE 重新判斷'};
+  if(/^\.REPEAT$/i.test(s))return {k:'hl',w:'.REPEAT',t:'.REPEAT：迴圈開始，先做再判斷（至少做一次）'};
+  if(m=s.match(/^\.UNTIL\s+(.+)$/i))return {k:'hl',w:'.UNTIL',t:`.UNTIL：${cond(m[1])} 成立就停，不成立回到 .REPEAT`};
+  if(/^\.UNTILCXZ/i.test(s))return {k:'hl',w:'.UNTILCXZ',t:'.UNTILCXZ：ecx 減 1，不是 0 就回到 .REPEAT'};
+  if(m=s.match(/^\.BREAK(?:\s+\.IF\s+(.+))?$/i))return {k:'hl',w:'.BREAK',t:m[1]?`.BREAK .IF：如果 ${cond(m[1])}，就跳出目前的迴圈`:'.BREAK：直接跳出目前的迴圈'};
+  if(/^\.CONTINUE/i.test(s))return {k:'hl',w:'.CONTINUE',t:'.CONTINUE：跳過這一圈剩下的程式，回到迴圈開頭'};
+  // 常數
+  if(m=s.match(/^(\w+)\s*=\s*(.+)$/)&&!/^(mov|add)/i.test(s))return {k:'dir',t:`組譯時先算好常數 ${m[1]} = ${m[2]}${/\$/.test(m[2])?'（$ = 目前位址，$ - 陣列開頭 = 陣列總 bytes）':''}`};
+  // 資料宣告
+  if(m=s.match(/^([\w&]+)?\s*(byte|sbyte|word|dword|sdword|real4|real8)\s+(.+)$/i)){
+    const [nm,ty]=[m[1],TY[m[2].toLowerCase()]];const v=m[3];let d;
+    if(d=v.match(/^(\d+)\s+dup\s*\((.*)\)/i))return {k:'data',t:`宣告陣列${nm?' '+nm:''}：${d[1]} 個 ${ty[0]}（共 ${d[1]*ty[1]} bytes），全部填 ${d[2]}`};
+    if(/["']/.test(v)){const ns=splitArgs(v).filter(x=>!/^["']/.test(x));let ex=[];if(ns.some(x=>x==='10'||/^0ah$/i.test(x)))ex.push('10 = 換行');if(ns.includes('13'))ex.push('13 = 歸位 \\r');if(ns.includes('0'))ex.push('0 = 字串結尾');return {k:'data',t:`宣告字串${nm?' '+nm:''}（每個字元 1 byte）${ex.length?'：'+ex.join('、'):''}`}}
+    const vs=splitArgs(v);if(vs.length>1)return {k:'data',t:`宣告 ${vs.length} 個 ${ty[0]}${nm?' 叫 '+nm:''}，依序是 ${v}`};
+    return {k:'data',t:`宣告 ${ty[0]} 變數${nm?' '+nm:''}（${ty[1]} bytes），初值 ${v==='?'?'不指定':v}`};
+  }
+  if(m=s.match(/^(\w+)\s+(\w+)\s+(\d+)\s+dup\s*\(\s*<\s*>\s*\)/i))return {k:'data',t:`宣告 ${m[1]}：${m[3]} 個 ${m[2]} 結構的陣列，欄位用預設值`};
+  if(m=s.match(/^(\w+)\s+(\w+)\s+[<{](.*)[>}]$/))return {k:'data',t:`宣告一筆 ${m[2]} 結構 ${m[1]}，依欄位順序給初值 ${m[3]}`};
+  // 指令
+  const mm=s.match(/^(\w+)\s*(.*)$/);if(!mm)return null;
+  const op=mm[1].toLowerCase(),args=mm[2]?splitArgs(mm[2]):[];
+  if(op==='invoke'){
+    const f=args[0],ps=args.slice(1),info=FN[f];
+    let t=info?`呼叫 ${f}：${info[0]}。`:`呼叫自己寫的副程式 ${f}。`;
+    if(ps.length)t+=ps.map((p,i)=>`${'①②③④⑤⑥⑦'[i]||''} ${info&&info[1][Math.min(i,info[1].length-1)]?info[1][Math.min(i,info[1].length-1)]+'：':''}${opd(p)}`).join('　');
+    const rt=FNret[f]||(info&&info[2]);if(rt)t+=`。回傳：${rt}`;
+    return {k:'ins',w:'INVOKE:'+f,t};
+  }
+  if(op==='rep'&&/movsb/i.test(mm[2]))return {k:'ins',w:'rep movsb',t:'rep movsb：把 esi 指的 bytes 複製到 edi 指的地方，重複 ecx 次（每次 esi、edi 自動 +1）'};
+  if(!MN[op]){
+    if(/^[A-Z][A-Z0-9_]+$/.test(mm[1]))return {k:'ins',t:`使用巨集 ${mm[1]}${args.length?'，參數：'+args.join('、'):''}（組譯時展開成巨集裡的程式）`};
+    return null;
+  }
+  const [a,b,c]=args.map(opd),A=args[0],B=args[1];let t;
+  switch(op){
+    case 'mov':t=`把 ${b} 複製到 ${a}`;break;
+    case 'movzx':t=`把 ${b} 放進較大的 ${a}，前面補 0（無號）`;break;
+    case 'movsx':t=`把 ${b} 放進較大的 ${a}，前面補符號位元（有號）`;break;
+    case 'lea':t=`把 ${b} 的「位址」放進 ${a}（不是拿裡面的值）`;break;
+    case 'add':t=`${a} = ${a} + ${b}`;break;
+    case 'sub':t=`${a} = ${a} − ${b}`;break;
+    case 'inc':t=`${a} 加 1`;break;
+    case 'dec':t=`${a} 減 1（結果是 0 時 ZF=1）`;break;
+    case 'imul':t=args.length===1?`edx:eax = eax × ${a}（有號）`:args.length===2?`${a} = ${a} × ${b}`:`${a} = ${b} × ${c}`;break;
+    case 'mul':t=`edx:eax = eax × ${a}（無號，結果可能用到 edx）`;break;
+    case 'idiv':t=`用 edx:eax 除以 ${a}：商放 eax、餘數放 edx（有號）`;break;
+    case 'div':t=`用 edx:eax 除以 ${a}：商放 eax、餘數放 edx（無號）`;break;
+    case 'cdq':t='把 eax 的正負號擴充到 edx（edx:eax 組成 64 位元），idiv 前一定要做';break;
+    case 'neg':t=`${a} 變成負的（0 − ${a}）`;break;
+    case 'and':t=`${a} = ${a} AND ${b}（兩個位元都是 1 才是 1）；CF、OF 清成 0`;break;
+    case 'or':t=`${a} = ${a} OR ${b}（有一個是 1 就是 1）`;break;
+    case 'xor':t=A&&B&&A.toLowerCase()===B.toLowerCase()?`${a} XOR 自己 = 0，等於把 ${a} 清成 0`:`${a} = ${a} XOR ${b}（不一樣才是 1，可用來翻轉位元）`;break;
+    case 'not':t=`${a} 每個位元反過來`;break;
+    case 'test':t=`算 ${a} AND ${b} 但不存結果，只設旗標${B==='1'?'：測最低位元，奇數時 ZF=0、偶數時 ZF=1':''}`;break;
+    case 'shl':t=`${a} 左移 ${b} 位（= 乘以 ${2**(+B||1)}）`;break;
+    case 'shr':t=`${a} 右移 ${b} 位（= 無號除以 ${2**(+B||1)}）`;break;
+    case 'sar':t=`${a} 有號右移 ${b} 位`;break;
+    case 'cmp':t=`比較 ${a} 和 ${b}（偷偷算 ${A} − ${B}，只設旗標，下一行跳躍指令看結果）`;break;
+    case 'jmp':t=`無條件跳到標籤 ${A}`;break;
+    case 'call':t=`呼叫 ${A}（先把返回位址 push 進堆疊，再跳過去）`;break;
+    case 'ret':t=A?`回到呼叫的地方，順便清掉 ${A} bytes 參數（STDCALL）`:'回到呼叫的地方（返回位址從堆疊 pop 出來）';break;
+    case 'push':t=`把 ${a} 推進堆疊（esp 減 4）`;break;
+    case 'pop':t=`從堆疊拿出最上面的值放進 ${a}（esp 加 4）`;break;
+    case 'pushfd':t='把 32 位元旗標暫存器 EFLAGS 推進堆疊';break;
+    case 'popfd':t='從堆疊拿值放回 EFLAGS';break;
+    case 'loop':t=`ecx 減 1，不是 0 就跳回 ${A}`;break;
+    case 'movsb':t='把 [esi] 的 1 byte 複製到 [edi]，esi、edi 各 +1';break;
+    case 'xchg':t=`交換 ${a} 和 ${b}`;break;
+    case 'fld':t=`把浮點數 ${a} 推進 FPU 堆疊 ST(0)`;break;
+    case 'fadd':t=`ST(0) = ST(0) + ${a}`;break;
+    case 'fstp':t=`把 ST(0) 存到 ${a}，並從 FPU 堆疊彈出`;break;
+    default:if(JC[op])t=`如果上一個 cmp/test 的結果「${JC[op]}」，就跳到標籤 ${A}；不成立就往下一行`;
+  }
+  return t?{k:'ins',w:op,t}:null;
+}
+var mnInfo=function(w){if(!w)return '';const k=w.toLowerCase();const x=MN[k];return x?`${w} = ${x[0]}（${x[1]}）`:''}
+/* 整段解釋：記住上一個 cmp/test，讓跳躍說得更具體 */
+function splitCm(l){let q=null,d=0;for(let i=0;i<l.length;i++){const c=l[i];if(l.startsWith('[[',i))d++;if(l.startsWith(']]',i))d--;if(q){if(c===q)q=null;continue}if(c=='"'||c=="'"){q=c;continue}if(c===';'&&d===0)return [l.slice(0,i),l.slice(i)]}return [l,'']}
+function explainLines(lines){
+  let last=null;
+  return lines.map(l=>{
+    const [c]=splitCm(l);const r=explainCode(c);
+    const body=c.replace(/^\s*[A-Za-z_?@][\w?@]*:\s*/,'').trim();let m;
+    if(m=body.match(/^(cmp|test)\s+(.+)$/i)){const a=splitArgs(m[2]);last={op:m[1].toLowerCase(),a:a[0],b:a[1]}}
+    else if(r&&r.w&&JC[r.w]&&last){
+      const {op,a,b}=last,j=r.w,L=body.split(/\s+/)[1];let w=null;
+      if(op==='cmp'){const sym={je:'=',jz:'=',jne:'≠',jnz:'≠',jl:'<',jb:'<',jle:'≤',jbe:'≤',jg:'>',ja:'>',jge:'≥',jae:'≥'}[j];const sg=/^j[lg]/.test(j)?'（有號）':/^j[ab]/.test(j)?'（無號）':'';w=`${a} ${sym} ${b}${sg}`}
+      else if(op==='test'&&b==='1')w=/^(je|jz)$/.test(j)?`${a} 是偶數（最低位元是 0）`:/^(jne|jnz)$/.test(j)?`${a} 是奇數（最低位元是 1）`:null;
+      else if(op==='test'&&a===b)w=/^(je|jz)$/.test(j)?`${a} 等於 0`:/^(jne|jnz)$/.test(j)?`${a} 不等於 0`:null;
+      if(w)r.t=(r.k==='label'?'':'')+r.t.replace(/如果上一個 cmp\/test 的結果「.*?」/,`如果 ${w}`);
+    }
+    if(r&&/^(jmp|call|ret)$/i.test(r.w||''))last=null;
+    return r;
+  });
+}
+const FNE={printf:'print formatted 格式化輸出',scanf:'scan formatted 格式化輸入',fopen:'file open 開檔',fclose:'file close 關檔',fgets:'file get string 讀一行',fscanf:'file scan formatted 從檔案讀',sscanf:'string scan formatted 從字串讀',fprintf:'file print formatted 寫進檔案',strtok:'string token 切字串',strcpy:'string copy 複製字串',strcmp:'string compare 比較字串',_stricmp:'string insensitive compare 不分大小寫比較',malloc:'memory allocate 配置記憶體',free:'free 釋放記憶體',system:'system 執行系統指令',exit:'exit 結束',ExitProcess:'exit process 結束程式',SetConsoleOutputCP:'set console output code page 設定輸出字碼頁',GetStdHandle:'get standard handle 取得主控台代碼',SetConsoleTextAttribute:'set console text attribute 設定文字顏色'};
+const _mi=mnInfo;
+mnInfo=function(w){if(w&&w.startsWith('INVOKE:')){const f=w.slice(7);return FNE[f]?`INVOKE ${f}：${f} = ${FNE[f]}`:`INVOKE ${f}：呼叫自己寫的副程式`}return _mi(w)};
+
+const PROGS=[{"id": "p0", "title": "暖身：最小可跑程式（你的程式修正版）", "desc": "開頭 PROTO、.data、.code、main、ExitProcess 的最基本骨架。你剛才 A2088 就是少了後半段；而且一定要 INVOKE ExitProcess。", "code": ".386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nsystem PROTO C :VARARG\n\n.data\ns       dword 0\noutfmt  byte \"等於 %d\", 10, 0\npauseC  byte \"pause\", 0\n\n.code\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\t; 中文要 UTF-8\n\tmov eax, s\t\t\t\t\t\t\t; eax = s\n\tinc eax\t\t\t\t\t\t\t\t; eax + 1\n\tmov s, eax\t\t\t\t\t\t\t; 存回 s\n\tINVOKE printf, ADDR outfmt, s\t\t; 印出「等於 1」\n\tINVOKE system, ADDR pauseC\t\t\t; 暫停，看得到結果\n\tINVOKE ExitProcess, 0\t\t\t\t; 一定要結束程式\nmain ENDP\nEND main\n", "files": [], "out": "等於 1\n"}, {"id": "g", "title": "通用模板（大抄正面那支）：讀檔 → 陣列 → 選單 1全部 2分析 3搜尋 4存檔 0結束", "desc": "先把這支打熟一次。之後其他題目只要打「跟模板不一樣」的行，模板行會自動填好。", "code": ".386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf  PROTO C :VARARG\nscanf   PROTO C :VARARG\nfopen   PROTO C :VARARG\nfclose  PROTO C :VARARG\nfgets   PROTO C :VARARG\nfprintf PROTO C :VARARG\nstrtok  PROTO C :VARARG\nstrcpy  PROTO C :VARARG\nstrcmp  PROTO C :VARARG\natoi    PROTO C :VARARG\nsystem  PROTO C :VARARG\n\n.data\ninName  byte \"data.txt\", 0\t\t;★改 檔名\noutName byte \"result.txt\", 0\nmodeR   byte \"r\", 0\nmodeW   byte \"w\", 0\ndelim   byte \",\", 13, 10, 0\nfp      dword 0\nlineBuf byte 128 dup(0)\nnames   byte 50*32 dup(0)\t\t;★改 欄位陣列\nscores  dword 50 dup(0)\ncnt     dword 0\nsum     dword 0\nmaxV    dword 0\nminV    dword 0\npassN   dword 0\nchoice  sdword 0\nkey     byte 32 dup(0)\nendStr  byte \"end\", 0\nfmtD    byte \"%d\", 0\nfmtS    byte \"%31s\", 0\nfmtRow  byte \"%-10s %3d\", 10, 0\t\t;★改 顯示格式\nfmtRes  byte \"共%d人 總分%d 平均%d 最高%d 最低%d 及格%d\", 10, 0\nfmtFound byte \"%s：%d 分\", 10, 0\nfmtNo   byte \"找不到 %s\", 10, 0\nfmtFile byte \"%s,%d\", 10, 0\nmenu    byte 10, \"1.全部 2.分析 3.搜尋 4.存檔 0.結束：\", 0\naskKey  byte \"姓名(end結束)：\", 0\nerrMsg  byte \"開檔失敗\", 10, 0\npauseC  byte \"pause\", 0\n\n.code\nLoadData PROC\n\tINVOKE fopen, ADDR inName, ADDR modeR\n\tcmp eax, 0\n\tje ld_fail\n\tmov fp, eax\nld_line:\n\tcmp cnt, 50\n\tjge ld_close\n\tINVOKE fgets, ADDR lineBuf, 128, fp\n\tcmp eax, 0\n\tje ld_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\t\t;第1欄\n\tcmp eax, 0\n\tje ld_line\n\tmov ecx, cnt\n\timul ecx, ecx, 32\n\tlea edx, names[ecx]\n\tINVOKE strcpy, edx, eax\n\tINVOKE strtok, 0, ADDR delim\t\t;第2欄 ★改 欄位多就照抄這段\n\tcmp eax, 0\n\tje ld_line\n\tINVOKE atoi, eax\n\tmov ecx, cnt\n\tmov scores[ecx*4], eax\n\tinc cnt\n\tjmp ld_line\nld_close:\n\tINVOKE fclose, fp\n\tmov eax, 1\n\tret\nld_fail:\n\tmov eax, 0\n\tret\nLoadData ENDP\n\nPrintAll PROC\n\tmov ebx, 0\npa_loop:\n\tcmp ebx, cnt\n\tjge pa_done\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE printf, ADDR fmtRow, esi, scores[ebx*4]\n\tinc ebx\n\tjmp pa_loop\npa_done:\n\tret\nPrintAll ENDP\n\nAnalyze PROC\n\tmov sum, 0\n\tmov passN, 0\n\tmov eax, scores[0]\n\tmov maxV, eax\n\tmov minV, eax\n\tmov ebx, 0\nan_loop:\n\tcmp ebx, cnt\n\tjge an_done\n\tmov eax, scores[ebx*4]\n\tadd sum, eax\n\tcmp eax, maxV\n\tjle an_min\n\tmov maxV, eax\nan_min:\n\tcmp eax, minV\n\tjge an_pass\n\tmov minV, eax\nan_pass:\n\tcmp eax, 60\t\t\t\t\t;★改 條件\n\tjl an_next\n\tinc passN\nan_next:\n\tinc ebx\n\tjmp an_loop\nan_done:\n\tmov eax, sum\n\tcdq\n\tidiv cnt\n\tINVOKE printf, ADDR fmtRes, cnt, sum, eax, maxV, minV, passN\n\tret\nAnalyze ENDP\n\nSearch PROC\nse_ask:\n\tINVOKE printf, ADDR askKey\n\tINVOKE scanf, ADDR fmtS, ADDR key\n\tcmp eax, 1\n\tjne se_done\n\tINVOKE strcmp, ADDR key, ADDR endStr\n\tcmp eax, 0\n\tje se_done\n\tmov ebx, 0\nse_loop:\n\tcmp ebx, cnt\n\tjge se_no\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE strcmp, esi, ADDR key\n\tcmp eax, 0\n\tje se_found\n\tinc ebx\n\tjmp se_loop\nse_found:\n\tINVOKE printf, ADDR fmtFound, esi, scores[ebx*4]\n\tjmp se_ask\nse_no:\n\tINVOKE printf, ADDR fmtNo, ADDR key\n\tjmp se_ask\nse_done:\n\tret\nSearch ENDP\n\nSaveData PROC\n\tINVOKE fopen, ADDR outName, ADDR modeW\n\tcmp eax, 0\n\tje sv_done\n\tmov fp, eax\n\tmov ebx, 0\nsv_loop:\n\tcmp ebx, cnt\n\tjge sv_close\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE fprintf, fp, ADDR fmtFile, esi, scores[ebx*4]\n\tinc ebx\n\tjmp sv_loop\nsv_close:\n\tINVOKE fclose, fp\nsv_done:\n\tret\nSaveData ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE LoadData\n\tcmp eax, 0\n\tjne m_menu\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\nm_menu:\n\tINVOKE printf, ADDR menu\n\tINVOKE scanf, ADDR fmtD, ADDR choice\n\tcmp eax, 1\n\tjne quit\t\t\t\t\t;亂打/EOF 離開\n\tcmp choice, 1\n\tje m1\n\tcmp choice, 2\n\tje m2\n\tcmp choice, 3\n\tje m3\n\tcmp choice, 4\n\tje m4\n\tcmp choice, 0\n\tje quit\n\tjmp m_menu\nm1: INVOKE PrintAll\n\tjmp m_menu\nm2: cmp cnt, 0\n\tje m_menu\t\t\t\t\t;沒資料不除\n\tINVOKE Analyze\n\tjmp m_menu\nm3: INVOKE Search\n\tjmp m_menu\nm4: INVOKE SaveData\n\tjmp m_menu\nquit:\n\tINVOKE system, ADDR pauseC\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n", "files": [["data.txt", "Amy,78\nBen Lin,92\n\nCathy,45\nDan,88"]], "out": "1.全部 2.分析 3.搜尋 4.存檔 0.結束：1\nAmy         78\nBen Lin     92\nCathy       45\nDan         88\n\n1.全部 2.分析 3.搜尋 4.存檔 0.結束：2\n共4人 總分303 平均75 最高92 最低45 及格3\n\n1.全部 2.分析 3.搜尋 4.存檔 0.結束：3\n姓名(end結束)：Cathy\nCathy：45 分\n姓名(end結束)：end"}, {"id": "t", "title": "期末範本：讀檔放進陣列 → 迴圈分析 → 中文輸出 → 寫檔", "desc": "最像期末上機：read text file, put into array, loop, analyze。讀 data.txt（名字,分數），存平行陣列，算總分、平均、最高，寫 result.txt。", "code": ".386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf  PROTO C :VARARG\nscanf   PROTO C :VARARG\nfopen   PROTO C :VARARG\nfclose  PROTO C :VARARG\nfgets   PROTO C :VARARG\nfprintf PROTO C :VARARG\nstrtok  PROTO C :VARARG\nstrcpy  PROTO C :VARARG\natoi    PROTO C :VARARG\nsystem  PROTO C :VARARG\n\n.data\ninName  byte \"data.txt\", 0\noutName byte \"result.txt\", 0\nmodeR   byte \"r\", 0\nmodeW   byte \"w\", 0\ndelim   byte \",\", 13, 10, 0\nfp      dword 0\nfpOut   dword 0\nlineBuf byte 128 dup(0)\nnames   byte 50*32 dup(0)\nscores  dword 50 dup(0)\ncnt     dword 0\nsum     dword 0\nmaxV    dword 0\nmaxIdx  dword 0\nfmtRow  byte \"%-10s %3d 分\", 10, 0\nfmtSum  byte \"共 %d 人，總分 %d，平均 %d\", 10, 0\nfmtMax  byte \"最高：%s %d 分\", 10, 0\nfmtFile byte \"%s,%d\", 10, 0\nerrMsg  byte \"開檔失敗！\", 10, 0\npauseC  byte \"pause\", 0\n\n.code\nLoadData PROC\n\tINVOKE fopen, ADDR inName, ADDR modeR\n\tcmp eax, 0\n\tje ld_fail\n\tmov fp, eax\nld_line:\n\tcmp cnt, 50\n\tjge ld_close\n\tINVOKE fgets, ADDR lineBuf, 128, fp\n\tcmp eax, 0\n\tje ld_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\n\tcmp eax, 0\n\tje ld_line\n\tmov ecx, cnt\n\timul ecx, ecx, 32\n\tlea edx, names[ecx]\n\tINVOKE strcpy, edx, eax\n\tINVOKE strtok, 0, ADDR delim\n\tcmp eax, 0\n\tje ld_line\n\tINVOKE atoi, eax\n\tmov ecx, cnt\n\tmov scores[ecx*4], eax\n\tinc cnt\n\tjmp ld_line\nld_close:\n\tINVOKE fclose, fp\n\tmov eax, 1\n\tret\nld_fail:\n\tmov eax, 0\n\tret\nLoadData ENDP\n\nAnalyze PROC\n\tmov ebx, 0\nan_loop:\n\tcmp ebx, cnt\n\tjge an_done\n\tmov eax, scores[ebx*4]\n\tadd sum, eax\n\tcmp eax, maxV\n\tjle an_next\n\tmov maxV, eax\n\tmov maxIdx, ebx\nan_next:\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE printf, ADDR fmtRow, esi, scores[ebx*4]\n\tinc ebx\n\tjmp an_loop\nan_done:\n\tret\nAnalyze ENDP\n\nSaveData PROC\n\tINVOKE fopen, ADDR outName, ADDR modeW\n\tcmp eax, 0\n\tje sv_done\n\tmov fpOut, eax\n\tmov ebx, 0\nsv_loop:\n\tcmp ebx, cnt\n\tjge sv_close\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE fprintf, fpOut, ADDR fmtFile, esi, scores[ebx*4]\n\tinc ebx\n\tjmp sv_loop\nsv_close:\n\tINVOKE fclose, fpOut\nsv_done:\n\tret\nSaveData ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE LoadData\n\tcmp eax, 0\n\tjne ok\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\nok:\n\tcmp cnt, 0\n\tje quit\n\tINVOKE Analyze\n\tmov eax, sum\n\tcdq\n\tidiv cnt\n\tINVOKE printf, ADDR fmtSum, cnt, sum, eax\n\tmov eax, maxIdx\n\timul eax, eax, 32\n\tlea esi, names[eax]\n\tINVOKE printf, ADDR fmtMax, esi, maxV\n\tINVOKE SaveData\nquit:\n\tINVOKE system, ADDR pauseC\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n", "files": [["data.txt", "Amy,78\nBen Lin,92\n\nCathy,65\nDan,88"]], "out": "Amy         78 分\nBen Lin     92 分\nCathy       65 分\nDan         88 分\n共 4 人，總分 323，平均 80\n最高：Ben Lin 92 分\n"}, {"id": "p1", "title": "實作測驗 2：輸入姓名成績 → 分析 → 印全部 → 搜尋", "desc": "鍵盤輸入 5~20 位，成績 < 0 結束；Analyze 算最高、最低、平均（整數）、及格/不及格；PrintAll；Search 輸入姓名找成績，end 結束。全部用 PROC。", "code": "; 實作測驗2：輸入姓名、成績存入平行陣列 → 分析 → 印全部 → 搜尋（不用高階指令）\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf  PROTO C :VARARG\nstrcmp PROTO C :VARARG\nsystem PROTO C :VARARG\n\n.data\nnames    byte 20*20 dup(0)\t\t\t; 20 人 × 20 bytes\nscores   dword 20 dup(0)\t\t\t; 20 個成績\ncnt      dword 0\t\t\t\t\t; 人數\nmaxV     dword 0\nminV     dword 0\navg      dword 0\npassN    dword 0\nfailN    dword 0\ntmpScore sdword 0\t\t\t\t\t; 剛輸入的成績（可能是負數）\nkey      byte 20 dup(0)\t\t\t\t; 要搜尋的姓名\nendStr   byte \"end\", 0\nfmtS     byte \"%19s\", 0\nfmtD     byte \"%d\", 0\naskName  byte \"第 %d 位姓名：\", 0\naskScore byte \"成績(0~100，負數結束)：\", 0\nmsgLess  byte \"至少要輸入 5 位，請繼續。\", 10, 0\nmsgBad   byte \"成績要 0~100，請重打。\", 10, 0\nfmtAll   byte \"%-10s %3d\", 10, 0\nfmtRes   byte \"人數 %d，最高 %d，最低 %d，平均 %d\", 10, \"及格 %d 人，不及格 %d 人\", 10, 0\naskKey   byte 10, \"輸入要找的姓名(end 結束)：\", 0\nfmtPass  byte \"%s 的成績 %d，及格\", 10, 0\nfmtFail  byte \"%s 的成績 %d，不及格\", 10, 0\nfmtNo    byte \"找不到 %s\", 10, 0\ntitle2   byte 10, \"=== 全部學生 ===\", 10, 0\npauseC   byte \"pause\", 0\n\n.code\n;----- InputData：輸入到成績 < 0 為止，最多 20 人 -----\nInputData PROC\nin_loop:\n\tcmp cnt, 20\n\tjge in_done\t\t\t\t\t\t; 滿 20 人\n\tmov eax, cnt\n\tinc eax\n\tINVOKE printf, ADDR askName, eax\n\tmov eax, cnt\n\timul eax, eax, 20\t\t\t\t; 第 cnt 格的位移\n\tlea esi, names[eax]\n\tINVOKE scanf, ADDR fmtS, esi\t; 讀姓名直接放進陣列\nin_score:\n\tINVOKE printf, ADDR askScore\n\tINVOKE scanf, ADDR fmtD, ADDR tmpScore\n\tcmp eax, 1\n\tjne in_done\t\t\t\t\t\t; 輸入錯誤/EOF 就結束\n\tcmp tmpScore, 0\n\tjl in_neg\t\t\t\t\t\t; 負數 → 想結束\n\tcmp tmpScore, 100\n\tjg in_bad\t\t\t\t\t\t; > 100 不合法\n\tmov eax, tmpScore\n\tmov ecx, cnt\n\tmov scores[ecx*4], eax\t\t\t; 存成績\n\tinc cnt\n\tjmp in_loop\nin_bad:\n\tINVOKE printf, ADDR msgBad\n\tjmp in_score\nin_neg:\n\tcmp cnt, 5\n\tjge in_done\t\t\t\t\t\t; 已經 ≥ 5 人才可以結束\n\tINVOKE printf, ADDR msgLess\n\tjmp in_loop\nin_done:\n\tret\nInputData ENDP\n\n;----- Analyze：最高、最低、平均、及格/不及格 -----\nAnalyze PROC\n\tmov eax, scores[0]\n\tmov maxV, eax\n\tmov minV, eax\n\tmov ebx, 0\t\t\t\t\t\t; i\n\tmov edi, 0\t\t\t\t\t\t; 總分\nan_loop:\n\tcmp ebx, cnt\n\tjge an_done\n\tmov eax, scores[ebx*4]\n\tadd edi, eax\n\tcmp eax, maxV\n\tjle an_min\n\tmov maxV, eax\nan_min:\n\tcmp eax, minV\n\tjge an_pass\n\tmov minV, eax\nan_pass:\n\tcmp eax, 60\n\tjl an_fail\n\tinc passN\n\tjmp an_next\nan_fail:\n\tinc failN\nan_next:\n\tinc ebx\n\tjmp an_loop\nan_done:\n\tmov eax, edi\n\tcdq\n\tidiv cnt\t\t\t\t\t\t; eax = 平均（整數部分）\n\tmov avg, eax\n\tINVOKE printf, ADDR fmtRes, cnt, maxV, minV, avg, passN, failN\n\tret\nAnalyze ENDP\n\n;----- PrintAll：印全部姓名和成績 -----\nPrintAll PROC\n\tINVOKE printf, ADDR title2\n\tmov ebx, 0\npa_loop:\n\tcmp ebx, cnt\n\tjge pa_done\n\tmov eax, ebx\n\timul eax, eax, 20\n\tlea esi, names[eax]\n\tINVOKE printf, ADDR fmtAll, esi, scores[ebx*4]\n\tinc ebx\n\tjmp pa_loop\npa_done:\n\tret\nPrintAll ENDP\n\n;----- Search：輸入姓名找成績，end 結束 -----\nSearch PROC\nse_ask:\n\tINVOKE printf, ADDR askKey\n\tINVOKE scanf, ADDR fmtS, ADDR key\n\tcmp eax, 1\n\tjne se_done\n\tINVOKE strcmp, ADDR key, ADDR endStr\n\tcmp eax, 0\n\tje se_done\t\t\t\t\t\t; 輸入 end 結束\n\tmov ebx, 0\nse_loop:\n\tcmp ebx, cnt\n\tjge se_no\t\t\t\t\t\t; 全部找完都沒有\n\tmov eax, ebx\n\timul eax, eax, 20\n\tlea esi, names[eax]\n\tINVOKE strcmp, esi, ADDR key\n\tcmp eax, 0\n\tje se_found\n\tinc ebx\n\tjmp se_loop\nse_found:\n\tmov eax, scores[ebx*4]\n\tcmp eax, 60\n\tjl se_fail\n\tINVOKE printf, ADDR fmtPass, esi, scores[ebx*4]\n\tjmp se_ask\nse_fail:\n\tINVOKE printf, ADDR fmtFail, esi, scores[ebx*4]\n\tjmp se_ask\nse_no:\n\tINVOKE printf, ADDR fmtNo, ADDR key\n\tjmp se_ask\nse_done:\n\tret\nSearch ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE InputData\n\tcmp cnt, 0\n\tje quit\t\t\t\t\t\t\t; 沒資料不能算平均\n\tINVOKE Analyze\n\tINVOKE PrintAll\n\tINVOKE Search\nquit:\n\tINVOKE system, ADDR pauseC\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n", "files": [["鍵盤輸入範例", "Amy 78 / Ben 92 / Cat 45 / Dan 60 / Eve 88 / Fay -5\n搜尋：Ben → Zoe → Cat → end"]], "out": "人數 5，最高 92，最低 45，平均 72\n及格 4 人，不及格 1 人\n\n=== 全部學生 ===\nAmy         78\nBen         92\nCat         45\nDan         60\nEve         88\n\n輸入要找的姓名(end 結束)：Ben 的成績 92，及格\n輸入要找的姓名(end 結束)：找不到 Zoe\n輸入要找的姓名(end 結束)：Cat 的成績 45，不及格"}, {"id": "l1", "title": "英文單字挑戰（精簡版）：fgets + strtok → 測驗 → 錯題 append → 重測", "desc": "HW6 的核心：讀題庫檔、逐題測驗、不分大小寫比對、答錯 append 到 wrong.txt（補救學習檔）、錯題重測。", "code": "; L1 單字測驗：讀 exam.txt（第一行中文、第二行英文，逗號分隔）\n;    strtok 切字 → strcpy 存平行陣列 → 測驗 → 答錯 append 到 wrong.txt → 錯題重測\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf PROTO C :VARARG\nscanf PROTO C :VARARG\nsystem PROTO C :VARARG\nfopen PROTO C :VARARG\nfclose PROTO C :VARARG\nfgets PROTO C :VARARG\nfprintf PROTO C :VARARG\nstrtok PROTO C :VARARG\nstrcpy PROTO C :VARARG\n_stricmp PROTO C :VARARG\n\n.data\nfileName  byte \"exam.txt\", 0\nwrongFile byte \"wrong.txt\", 0\nmodeR     byte \"r\", 0\t\t\t\t; 讀\nmodeA     byte \"a\", 0\t\t\t\t; 接在最後面寫\ndelim     byte \",\", 13, 10, 0\t\t; 逗號、\\r、\\n 都當分隔符號\nlineBuf   byte 256 dup(0)\t\t\t; fgets 讀進來的一行\nfp        dword 0\t\t\t\t\t; 題目檔指標\nwfp       dword 0\t\t\t\t\t; 錯題檔指標\nzhArr     byte 320 dup(0)\t\t\t; 中文：10 格 × 32 bytes\nenArr     byte 320 dup(0)\t\t\t; 英文：10 格 × 32 bytes\nzhCnt     dword 0\nenCnt     dword 0\ntotal     dword 0\t\t\t\t\t; 題數 = min(zhCnt, enCnt)\nscore     dword 0\nwrongList dword 10 dup(0)\t\t\t; 答錯的題號\nwrongCnt  dword 0\nuserAns   byte 32 dup(0)\nfmtScan   byte \"%31s\", 0\nfmtAsk    byte \"「%s」的英文: \", 0\nfmtRight  byte \"答對了！\", 10, 0\nfmtWrong  byte \"答錯了！正確答案是 %s\", 10, 0\nfmtSave   byte \"%s, %s\", 10, 0\t\t; 寫進 wrong.txt 的格式\nfmtResult byte 10, \"總共 %d 題，答對 %d 題\", 10, 0\nfmtRetry  byte 10, \"=== 錯題重測（共 %d 題）===\", 10, 0\nerrMsg    byte \"找不到 exam.txt\", 10, 0\npauseCmd  byte \"pause\", 0\n\n.code\n;----- LoadFile：讀兩行存進平行陣列，成功 eax=1，失敗 eax=0 -----\nLoadFile PROC\n\tINVOKE fopen, ADDR fileName, ADDR modeR\n\tmov fp, eax\n\tcmp eax, 0\n\tje lf_fail\t\t\t\t\t\t\t; fopen 失敗回傳 0\n\tINVOKE fgets, ADDR lineBuf, 256, fp\t; 第一行（中文）\n\tcmp eax, 0\n\tje lf_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\t; 第一次：傳字串位址\nzh_loop:\n\tcmp eax, 0\n\tje zh_done\t\t\t\t\t\t\t; 回傳 0 = 切完了\n\tcmp zhCnt, 10\n\tjge zh_done\n\tmov ecx, zhCnt\n\timul ecx, ecx, 32\t\t\t\t\t; 第 zhCnt 格 = zhCnt × 32\n\tlea edx, zhArr[ecx]\n\tINVOKE strcpy, edx, eax\t\t\t\t; 複製到陣列（lineBuf 等一下會被蓋掉）\n\tinc zhCnt\n\tINVOKE strtok, 0, ADDR delim\t\t; 之後：傳 0 接著切\n\tjmp zh_loop\nzh_done:\n\tINVOKE fgets, ADDR lineBuf, 256, fp\t; 第二行（英文）\n\tcmp eax, 0\n\tje lf_close\n\tINVOKE strtok, ADDR lineBuf, ADDR delim\nen_loop:\n\tcmp eax, 0\n\tje lf_close\n\tcmp enCnt, 10\n\tjge lf_close\n\tmov ecx, enCnt\n\timul ecx, ecx, 32\n\tlea edx, enArr[ecx]\n\tINVOKE strcpy, edx, eax\n\tinc enCnt\n\tINVOKE strtok, 0, ADDR delim\n\tjmp en_loop\nlf_close:\n\tINVOKE fclose, fp\n\tmov eax, zhCnt\t\t\t\t\t\t; total = 較小的那個\n\tcmp eax, enCnt\n\tjle lf_set\n\tmov eax, enCnt\nlf_set:\n\tmov total, eax\n\tmov eax, 1\n\tret\nlf_fail:\n\tmov eax, 0\n\tret\nLoadFile ENDP\n\n;----- Quiz：逐題考，答錯記題號並 append 到 wrong.txt -----\nQuiz PROC\n\tmov ebx, 0\t\t\t\t\t\t\t; ebx = 題號 i（printf 不會改 ebx）\nq_loop:\n\tcmp ebx, total\n\tjge q_done\n\tmov eax, ebx\n\timul eax, eax, 32\n\tlea esi, zhArr[eax]\t\t\t\t\t; esi = zhArr[i]\n\tlea edi, enArr[eax]\t\t\t\t\t; edi = enArr[i]\n\tINVOKE printf, ADDR fmtAsk, esi\n\tINVOKE scanf, ADDR fmtScan, ADDR userAns\n\tINVOKE _stricmp, ADDR userAns, edi\t; 不分大小寫比對，相同回傳 0\n\tcmp eax, 0\n\tjne q_wrong\n\tinc score\n\tINVOKE printf, ADDR fmtRight\n\tjmp q_next\nq_wrong:\n\tINVOKE printf, ADDR fmtWrong, edi\n\tmov ecx, wrongCnt\n\tmov wrongList[ecx*4], ebx\t\t\t; 記下答錯的題號\n\tinc wrongCnt\n\tINVOKE fopen, ADDR wrongFile, ADDR modeA\n\tmov wfp, eax\n\tcmp eax, 0\n\tje q_next\n\tINVOKE fprintf, wfp, ADDR fmtSave, esi, edi\n\tINVOKE fclose, wfp\t\t\t\t\t; 關檔資料才會真的寫進去\nq_next:\n\tinc ebx\n\tjmp q_loop\nq_done:\n\tINVOKE printf, ADDR fmtResult, total, score\n\tret\nQuiz ENDP\n\n;----- Retest：把 wrongList 裡的題目再考一次 -----\nRetest PROC\n\tcmp wrongCnt, 0\n\tje rt_done\n\tINVOKE printf, ADDR fmtRetry, wrongCnt\n\tmov ebx, 0\t\t\t\t\t\t\t; ebx = wrongList 的索引 j\nrt_loop:\n\tcmp ebx, wrongCnt\n\tjge rt_done\n\tmov eax, wrongList[ebx*4]\t\t\t; 取出原本的題號\n\timul eax, eax, 32\n\tlea esi, zhArr[eax]\n\tlea edi, enArr[eax]\n\tINVOKE printf, ADDR fmtAsk, esi\n\tINVOKE scanf, ADDR fmtScan, ADDR userAns\n\tINVOKE _stricmp, ADDR userAns, edi\n\tcmp eax, 0\n\tjne rt_wrong\n\tINVOKE printf, ADDR fmtRight\n\tjmp rt_next\nrt_wrong:\n\tINVOKE printf, ADDR fmtWrong, edi\nrt_next:\n\tinc ebx\n\tjmp rt_loop\nrt_done:\n\tret\nRetest ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE LoadFile\n\tcmp eax, 0\n\tjne go\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\ngo:\n\tINVOKE Quiz\n\tINVOKE Retest\nquit:\n\tINVOKE system, ADDR pauseCmd\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n", "files": [["exam.txt", "貓,狗,豬,羊,虎\ncat,dog,pig,goat,tiger"]], "out": "「貓」的英文: 答對了！\n「狗」的英文: 答錯了！正確答案是 dog\n「豬」的英文: 答對了！\n「羊」的英文: 答對了！\n「虎」的英文: 答錯了！正確答案是 tiger\n\n總共 5 題，答對 3 題\n\n=== 錯題重測（共 2 題）===\n「狗」的英文: 答對了！\n「虎」的英文: 答對了！\n"}, {"id": "p3", "title": "結構陣列成績系統：讀檔 → 總分/等第/名次 → 插入排序 → 男女最高 → 寫檔 → 搜尋", "desc": "成績結構陣列作業的考試版：fscanf 讀 6 個欄位進 Student 結構、程式算總分、名次、等第，指標陣列插入排序（降冪），男女生最高分，寫 rank.txt，輸入座號查詢（<=0 結束）。", "code": "; 結構陣列成績系統：讀 stu.txt → 算總分、等第、名次 → 插入排序 → 男女最高 → 搜尋座號 → 寫檔（不用高階指令）\n.386\n.model flat, c\nincludelib kernel32.lib\nincludelib msvcrt.lib\nincludelib legacy_stdio_definitions.lib\nincludelib ucrt.lib\nExitProcess PROTO STDCALL :DWORD\nSetConsoleOutputCP PROTO STDCALL :DWORD\nprintf  PROTO C :VARARG\nscanf   PROTO C :VARARG\nfopen   PROTO C :VARARG\nfclose  PROTO C :VARARG\nfscanf  PROTO C :VARARG\nfprintf PROTO C :VARARG\nsystem  PROTO C :VARARG\n\nStudent STRUCT\n\tseat   dword 0\t\t\t\t\t; offset 0  座號\n\tsName  byte 16 dup(0)\t\t\t; offset 4  姓名\n\tgender dword 0\t\t\t\t\t; offset 20 1男 2女\n\tmath   dword 0\t\t\t\t\t; offset 24\n\teng    dword 0\t\t\t\t\t; offset 28\n\tsci    dword 0\t\t\t\t\t; offset 32\n\ttotal  dword 0\t\t\t\t\t; offset 36 總分（程式算）\n\trank   dword 0\t\t\t\t\t; offset 40 名次（程式算）\nStudent ENDS\t\t\t\t\t\t; SIZEOF = 44\n\n.data\ninName   byte \"stu.txt\", 0\noutName  byte \"rank.txt\", 0\nmodeR    byte \"r\", 0\nmodeW    byte \"w\", 0\nfp       dword 0\nstu      Student 30 dup(<>)\t\t\t; 結構陣列\nptrs     dword 30 dup(0)\t\t\t; 指標陣列（排序用）\ncnt      dword 0\nseatKey  sdword 0\nfmtRead  byte \" %d,%15[^,],%d,%d,%d,%d\", 0\ngrA byte \"優\", 0\ngrB byte \"甲\", 0\ngrC byte \"乙\", 0\ngrD byte \"丙\", 0\ngrE byte \"丁\", 0\nfmtRow   byte \"第%2d名 %2d號 %s 數%3d 英%3d 自%3d 總%3d %s\", 10, 0\nfmtFile  byte \"%d,%d,%s,%d\", 10, 0\nfmtSex   byte \"%s生最高：%s %d 分\", 10, 0\nsMale    byte \"男\", 0\nsFemale  byte \"女\", 0\naskSeat  byte 10, \"輸入座號查詢(<=0 結束)：\", 0\nfmtD     byte \"%d\", 0\nfmtNo    byte \"查無 %d 號\", 10, 0\nerrMsg   byte \"找不到 stu.txt\", 10, 0\nokMsg    byte \"已寫入 rank.txt\", 10, 0\npauseC   byte \"pause\", 0\n\n.code\n;----- LoadData：fscanf 讀進結構陣列 -----\nLoadData PROC\n\tINVOKE fopen, ADDR inName, ADDR modeR\n\tcmp eax, 0\n\tje ld_fail\n\tmov fp, eax\nld_loop:\n\tcmp cnt, 30\n\tjge ld_close\n\tmov eax, cnt\n\timul eax, eax, SIZEOF Student\n\tlea esi, stu[eax]\t\t\t\t; esi = &stu[cnt]\n\tlea edi, (Student PTR [esi]).sName\n\tlea ebx, (Student PTR [esi]).gender\n\tlea ecx, (Student PTR [esi]).math\n\tlea edx, (Student PTR [esi]).eng\n\tlea eax, (Student PTR [esi]).sci\n\tINVOKE fscanf, fp, ADDR fmtRead, esi, edi, ebx, ecx, edx, eax\t; seat 在 offset 0 → 傳 esi\n\tcmp eax, 6\t\t\t\t\t\t; 6 個欄位都讀到\n\tjne ld_close\n\tmov eax, (Student PTR [esi]).math\n\tadd eax, (Student PTR [esi]).eng\n\tadd eax, (Student PTR [esi]).sci\n\tmov (Student PTR [esi]).total, eax\t; 總分由程式算\n\tmov eax, cnt\n\tmov ptrs[eax*4], esi\t\t\t; 位址存進指標陣列\n\tinc cnt\n\tjmp ld_loop\nld_close:\n\tINVOKE fclose, fp\n\tmov eax, 1\n\tret\nld_fail:\n\tmov eax, 0\n\tret\nLoadData ENDP\n\n;----- GetGrade：eax = 總分 → eax = 等第字串位址（平均 = 總分/3）-----\nGetGrade PROC\n\tcdq\n\tmov ecx, 3\n\tidiv ecx\t\t\t\t\t\t; eax = 平均\n\tcmp eax, 90\n\tjge g_a\n\tcmp eax, 80\n\tjge g_b\n\tcmp eax, 70\n\tjge g_c\n\tcmp eax, 60\n\tjge g_d\n\tmov eax, OFFSET grE\n\tret\ng_a: mov eax, OFFSET grA\n\tret\ng_b: mov eax, OFFSET grB\n\tret\ng_c: mov eax, OFFSET grC\n\tret\ng_d: mov eax, OFFSET grD\n\tret\nGetGrade ENDP\n\n;----- SetRank：名次 = 1 + 總分比我高的人數 -----\nSetRank PROC\n\tmov ebx, 0\t\t\t\t\t\t; i\nrk_i:\n\tcmp ebx, cnt\n\tjge rk_done\n\tmov esi, ptrs[ebx*4]\n\tmov edx, 1\t\t\t\t\t\t; 名次從 1 開始\n\tmov ecx, 0\t\t\t\t\t\t; j\nrk_j:\n\tcmp ecx, cnt\n\tjge rk_set\n\tmov edi, ptrs[ecx*4]\n\tmov eax, (Student PTR [edi]).total\n\tcmp eax, (Student PTR [esi]).total\n\tjle rk_next\n\tinc edx\t\t\t\t\t\t\t; 有人比我高 → 名次 +1\nrk_next:\n\tinc ecx\n\tjmp rk_j\nrk_set:\n\tmov (Student PTR [esi]).rank, edx\n\tinc ebx\n\tjmp rk_i\nrk_done:\n\tret\nSetRank ENDP\n\n;----- InsertSort：指標陣列依總分由高到低（插入排序）-----\nInsertSort PROC\n\tmov ebx, 1\t\t\t\t\t\t; i = 1\nis_i:\n\tcmp ebx, cnt\n\tjge is_done\n\tmov esi, ptrs[ebx*4]\t\t\t; key = ptrs[i]\n\tmov ecx, ebx\n\tdec ecx\t\t\t\t\t\t\t; j = i - 1\nis_j:\n\tcmp ecx, 0\n\tjl is_put\t\t\t\t\t\t; j < 0 就停\n\tmov edi, ptrs[ecx*4]\n\tmov eax, (Student PTR [edi]).total\n\tcmp eax, (Student PTR [esi]).total\n\tjge is_put\t\t\t\t\t\t; ptrs[j] 總分 >= key 就停（降冪）\n\tmov ptrs[ecx*4+4], edi\t\t\t; ptrs[j+1] = ptrs[j]（往後搬）\n\tdec ecx\n\tjmp is_j\nis_put:\n\tmov ptrs[ecx*4+4], esi\t\t\t; ptrs[j+1] = key\n\tinc ebx\n\tjmp is_i\nis_done:\n\tret\nInsertSort ENDP\n\n;----- PrintAll：依排序後的順序印出 -----\nPrintAll PROC\n\tmov ebx, 0\npa_loop:\n\tcmp ebx, cnt\n\tjge pa_done\n\tmov esi, ptrs[ebx*4]\n\tmov eax, (Student PTR [esi]).total\n\tcall GetGrade\t\t\t\t\t; eax = 等第字串\n\tlea edi, (Student PTR [esi]).sName\n\tINVOKE printf, ADDR fmtRow, (Student PTR [esi]).rank, (Student PTR [esi]).seat, edi, (Student PTR [esi]).math, (Student PTR [esi]).eng, (Student PTR [esi]).sci, (Student PTR [esi]).total, eax\n\tinc ebx\n\tjmp pa_loop\npa_done:\n\tret\nPrintAll ENDP\n\n;----- BestOf：參數 [ebp+8] = 性別，印該性別最高分 -----\nBestOf PROC\n\tpush ebp\n\tmov ebp, esp\n\tpush ebx\n\tpush esi\n\tpush edi\n\tmov edi, 0\t\t\t\t\t\t; 目前最高的那筆位址（0 = 還沒有）\n\tmov ebx, 0\nbo_loop:\n\tcmp ebx, cnt\n\tjge bo_show\n\tmov esi, ptrs[ebx*4]\n\tmov eax, (Student PTR [esi]).gender\n\tcmp eax, [ebp+8]\n\tjne bo_next\t\t\t\t\t\t; 性別不同跳過\n\tcmp edi, 0\n\tje bo_take\n\tmov eax, (Student PTR [esi]).total\n\tcmp eax, (Student PTR [edi]).total\n\tjle bo_next\nbo_take:\n\tmov edi, esi\nbo_next:\n\tinc ebx\n\tjmp bo_loop\nbo_show:\n\tcmp edi, 0\n\tje bo_end\n\tmov eax, OFFSET sMale\n\tcmp DWORD PTR [ebp+8], 1\n\tje bo_print\n\tmov eax, OFFSET sFemale\nbo_print:\n\tlea esi, (Student PTR [edi]).sName\n\tINVOKE printf, ADDR fmtSex, eax, esi, (Student PTR [edi]).total\nbo_end:\n\tpop edi\n\tpop esi\n\tpop ebx\n\tpop ebp\n\tret\nBestOf ENDP\n\n;----- Search：輸入座號，<=0 結束 -----\nSearch PROC\nse_ask:\n\tINVOKE printf, ADDR askSeat\n\tINVOKE scanf, ADDR fmtD, ADDR seatKey\n\tcmp eax, 1\n\tjne se_done\n\tcmp seatKey, 0\n\tjle se_done\n\tmov ebx, 0\nse_loop:\n\tcmp ebx, cnt\n\tjge se_no\n\tmov esi, ptrs[ebx*4]\n\tmov eax, (Student PTR [esi]).seat\n\tcmp eax, seatKey\n\tje se_found\n\tinc ebx\n\tjmp se_loop\nse_found:\n\tmov eax, (Student PTR [esi]).total\n\tcall GetGrade\n\tlea edi, (Student PTR [esi]).sName\n\tINVOKE printf, ADDR fmtRow, (Student PTR [esi]).rank, (Student PTR [esi]).seat, edi, (Student PTR [esi]).math, (Student PTR [esi]).eng, (Student PTR [esi]).sci, (Student PTR [esi]).total, eax\n\tjmp se_ask\nse_no:\n\tINVOKE printf, ADDR fmtNo, seatKey\n\tjmp se_ask\nse_done:\n\tret\nSearch ENDP\n\n;----- SaveFile：寫 rank.txt -----\nSaveFile PROC\n\tINVOKE fopen, ADDR outName, ADDR modeW\n\tcmp eax, 0\n\tje sf_done\n\tmov fp, eax\n\tmov ebx, 0\nsf_loop:\n\tcmp ebx, cnt\n\tjge sf_close\n\tmov esi, ptrs[ebx*4]\n\tlea edi, (Student PTR [esi]).sName\n\tINVOKE fprintf, fp, ADDR fmtFile, (Student PTR [esi]).rank, (Student PTR [esi]).seat, edi, (Student PTR [esi]).total\n\tinc ebx\n\tjmp sf_loop\nsf_close:\n\tINVOKE fclose, fp\n\tINVOKE printf, ADDR okMsg\nsf_done:\n\tret\nSaveFile ENDP\n\nmain PROC\n\tINVOKE SetConsoleOutputCP, 65001\n\tINVOKE LoadData\n\tcmp eax, 0\n\tjne go\n\tINVOKE printf, ADDR errMsg\n\tjmp quit\ngo:\n\tcmp cnt, 0\n\tje quit\n\tINVOKE SetRank\n\tINVOKE InsertSort\n\tINVOKE PrintAll\n\tpush 1\n\tcall BestOf\t\t\t\t\t\t; 男生最高\n\tadd esp, 4\n\tpush 2\n\tcall BestOf\t\t\t\t\t\t; 女生最高\n\tadd esp, 4\n\tINVOKE SaveFile\n\tINVOKE Search\nquit:\n\tINVOKE system, ADDR pauseC\n\tINVOKE ExitProcess, 0\nmain ENDP\nEND main\n", "files": [["stu.txt", "1,王小明,1,80,75,90\n2,李小華,2,95,88,92\n3,陳大同,1,60,55,70\n4,林美玲,2,85,90,80\n5,張志強,1,95,88,92\n6,黃雅婷,2,40,50,45"]], "out": "第 1名  2號 李小華 數 95 英 88 自 92 總275 優\n第 1名  5號 張志強 數 95 英 88 自 92 總275 優\n第 3名  4號 林美玲 數 85 英 90 自 80 總255 甲\n第 4名  1號 王小明 數 80 英 75 自 90 總245 甲\n第 5名  3號 陳大同 數 60 英 55 自 70 總185 丙\n第 6名  6號 黃雅婷 數 40 英 50 自 45 總135 丁\n男生最高：張志強 275 分\n女生最高：李小華 275 分\n已寫入 rank.txt\n\n輸入座號查詢(<=0 結束)：第 3名  4號 林美玲 ... 總255 甲\n輸入座號查詢(<=0 結束)：查無 9 號"}];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='asmType.v1',WN=KEY+'|';
+let S={p:{},mode:0,skip:false,day:'',lines:0,first:0,tries:0};
+try{const a=JSON.parse(localStorage.getItem(KEY)||'null');if(a)Object.assign(S,a)}catch(e){}
+try{if(window.name.startsWith(WN)){const b=JSON.parse(window.name.slice(WN.length));if(b&&(b.ts||0)>(S.ts||0))Object.assign(S,b)}}catch(e){}
+const today=new Date().toLocaleDateString('sv');if(S.day!==today){S.day=today;S.lines=0}
+let docRef=null,wt=null,writing=false,pend=false;
+function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{window.name=WN+j}catch(e){}if(docRef){clearTimeout(wt);wt=setTimeout(flush,900)}}
+async function flush(){if(!docRef)return;if(writing){pend=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(pend){pend=false;flush()}}
+
+/* 把程式拆成「要打的行」 */
+PROGS.forEach(P=>{
+  const raw=P.code.replace(/\r/g,'').split('\n');let sec='開頭';const L=[];
+  raw.forEach((l,i)=>{const [c,cm]=splitCm(l);const code=c.replace(/\t/g,'    ').replace(/\s+$/,'');
+    if(/^\.data\b/i.test(code.trim()))sec='.data';else if(/^\.code\b/i.test(code.trim()))sec='.code';
+    const m=code.trim().match(/^(\w+)\s+(PROC|STRUCT|MACRO)\b/i);if(m)sec=m[1];
+    if(!code.trim())return;L.push({code:code.trim(),ind:code.match(/^\s*/)[0].length,cm:cm.replace(/^;\s*/,''),sec,raw:i});
+    if(/^\w+\s+(ENDP|ENDS)\b/i.test(code.trim()))sec='.code';});
+  const R=explainLines(L.map(x=>x.code));L.forEach((x,i)=>x.ex=R[i]);
+  P.L=L;P.secs=[...new Set(L.map(x=>x.sec))];P.headEnd=L.findIndex(x=>x.sec!=='開頭');
+});
+const GP=PROGS.find(p=>p.id==='g');
+function norm(s){const [c]=splitCm(s);let out='',q=null;for(const ch of c.trim()){if(q){out+=ch;if(ch===q)q=null;continue}if(ch==='"'||ch==="'"){q=ch;out+=ch;continue}out+=ch.toLowerCase()}
+  return out.replace(/\s+/g,' ').replace(/\s*([,\[\]()+*:])\s*/g,'$1').replace(/\s*;.*$/,'')}
+const TSET=new Set(GP.L.map(x=>norm(x.code)));
+PROGS.forEach(p=>{p.L.forEach(x=>x.tpl=p.id!=='g'&&TSET.has(norm(x.code)));p.own=p.L.filter(x=>!x.tpl).length});
+if(S.tplFill===undefined)S.tplFill=true;
+function stats(){$('#sLines').textContent=S.lines;$('#sAcc').textContent=S.tries?Math.round(S.first/S.tries*100)+'%':'–';$('#sDone').textContent=PROGS.filter(P=>(S.p[P.id]||{}).fin).length+'/'+PROGS.length}
+function home(){
+  $('#home').hidden=false;$('#prac').hidden=true;
+  $('#list').innerHTML=PROGS.map((P,k)=>{const st=S.p[P.id]||{};const pct=Math.round((st.i||0)/P.L.length*100);
+    return `<div class="pc"><h3>${k}. ${esc(P.title)}</h3><p>${esc(P.desc)}</p><div class="row"><div class="bar"><i style="width:${st.fin?100:pct}%"></i></div><span>${P.L.length} 行${P.id!=='g'?`（自己打 ${P.own} 行，其餘是模板）`:''}・${st.fin?`打完 ${st.fin} 次`:pct?`進度 ${pct}%`:'還沒開始'}</span></div>
+    <div class="row"><button class="pri" data-go="${k}">${st.i&&!st.done?'繼續打':'開始打'}</button>${st.i?`<button data-re="${k}">從頭</button>`:''}</div></div>`}).join('');
+  stats();
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.re!==undefined){const P=PROGS[+b.dataset.re];S.p[P.id]=Object.assign(S.p[P.id]||{},{i:0,done:false});save();open(+b.dataset.re);return}
+  if(b.dataset.go!==undefined)open(+b.dataset.go)});
+
+/* 練習畫面 */
+let P=null,i=0,miss=0,hist=[];
+function open(k){
+  P=PROGS[k];const st=S.p[P.id]||(S.p[P.id]={i:0});
+  i=st.done?0:(st.i||0);if(S.skip&&i<P.headEnd)i=P.headEnd;st.done=false;miss=0;
+  hist=[];for(let j=(S.skip?P.headEnd:0);j<i;j++)hist.push([j,'ok']);
+  $('#home').hidden=true;$('#prac').hidden=false;$('#pt').textContent=P.title;
+  $('#sec').innerHTML=P.secs.map(s=>`<option value="${esc(s)}">跳到：${esc(s)}</option>`).join('');
+  $('#io').innerHTML=P.files.map(f=>`<div><h4>${esc(f[0])}</h4><pre>${esc(f[1])}</pre></div>`).join('')+`<div><h4>實際執行結果</h4><pre>${esc(P.out)}</pre></div>`;
+  modeBtns();$('#skipHead').checked=!!S.skip;$('#tplFill').checked=!!S.tplFill;$('#tplFill').parentElement.hidden=P.id==='g';render();$('#prac').scrollIntoView();
+}
+function modeBtns(){document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',+b.dataset.m===S.mode))}
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=+b.dataset.m;save();modeBtns();miss=0;render()});
+$('#sec').addEventListener('change',()=>{const j=P.L.findIndex(x=>x.sec===$('#sec').value);if(j>=0){i=j;miss=0;hist=[];render()}});
+$('#skipHead').addEventListener('change',()=>{S.skip=$('#skipHead').checked;save();if(S.skip&&i<P.headEnd){i=P.headEnd;hist=[];miss=0;render()}});
+$('#tplFill').addEventListener('change',()=>{S.tplFill=$('#tplFill').checked;save();miss=0;render()});
+$('#back').onclick=()=>{save();home()};
+function auto(){if(!S.tplFill||P.id==='g')return;while(i<P.L.length&&P.L[i].tpl){hist.push([i,'tpl']);i++}}
+function sp(n){return ' '.repeat(Math.min(n,12))}
+function render(){
+  auto();const n=P.L.length;$('#pb').style.width=(i/n*100)+'%';$('#pn').textContent=`第 ${Math.min(i+1,n)} / ${n} 行`+(S.tplFill&&P.id!=='g'?`・自己打 ${P.L.slice(0,i).filter(x=>!x.tpl).length}/${P.own}`:'');
+  $('#done').innerHTML=hist.slice(-60).map(([j,s])=>`<div class="${s}">${esc(sp(P.L[j].ind)+P.L[j].code)}</div>`).join('')||'<div>（打對的行會出現在這裡）</div>';
+  $('#done').scrollTop=1e9;
+  if(i>=n){finish();return}
+  const x=P.L[i];$('#sec').value=x.sec;
+  let prompt='';
+  if(S.mode===0)prompt=`<div class="target">${esc(sp(x.ind)+x.code)}</div>${x.cm?`<div class="cmt">; ${esc(x.cm)}</div>`:''}`;
+  else if(S.mode===1)prompt=`<div class="exp">${x.ex?`${mnInfo(x.ex.w)?`<b>${esc(mnInfo(x.ex.w))}</b>`:''}${esc(x.ex.t)}`:'（這行沒有自動解釋，看註解）'}</div>${x.cm?`<div class="cmt">註解：${esc(x.cm)}</div>`:''}`;
+  else prompt=`<div class="exp">憑記憶打出這一行。${x.cm?`<div class="cmt">註解提示：${esc(x.cm)}</div>`:''}</div>`;
+  const nx=P.L.slice(i+1,i+3).map(y=>sp(y.ind)+y.code).join('\n');
+  $('#curBox').innerHTML=`<div class="cur"><div class="meta"><span class="tag">${esc(x.sec)}</span>${S.tplFill&&P.id!=='g'?'<span>只打跟模板不同的行</span>':''}<span>${['照著打','看解釋打','默寫'][S.mode]}</span></div>${prompt}
+  <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="輸入這一行程式">
+  <div class="fb" id="fb"></div>
+  <div class="acts"><button class="pri" id="ok">檢查（Enter）</button><button id="hint">提示</button><button id="show">看答案</button><button id="prev">◀ 上一行</button></div></div>
+  ${S.mode===0&&nx?`<div class="next">接下來：\n${esc(nx)}</div>`:''}`;
+  const inp=$('#inp');inp.focus({preventScroll:true});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+  inp.addEventListener('input',()=>inp.classList.remove('no'));
+  $('#ok').onclick=check;
+  $('#hint').onclick=()=>{const c=x.code;$('#fb').innerHTML=`提示：開頭是 <code>${esc(c.slice(0,Math.max(3,Math.ceil(c.length/3))))}</code>…（共 ${c.length} 個字元）`;inp.focus()};
+  $('#show').onclick=()=>{miss=2;$('#fb').innerHTML=`答案：<div class="diff">${esc(x.code)}</div>照著打一次再按 Enter。`;inp.focus()};
+  $('#prev').onclick=()=>{let j=i-1;while(j>0&&S.tplFill&&P.id!=='g'&&P.L[j].tpl){j--;hist.pop()}if(j>=0){i=j;hist.pop();miss=0;hist=hist.slice(0);render()}};
+}
+function diffHTML(a,b){let k=0;const A=a,B=b;while(k<A.length&&k<B.length&&A[k]===B[k])k++;return esc(B.slice(0,k))+`<mark>${esc(B.slice(k,k+1)||'␣')}</mark>`+esc(B.slice(k+1))}
+function check(){
+  const x=P.L[i],inp=$('#inp'),u=inp.value;
+  if(!u.trim()){inp.focus();return}
+  S.tries+=miss===0?1:0;
+  if(norm(u)===norm(x.code)){
+    if(miss===0)S.first++;S.lines++;hist.push([i,miss?'fix':'ok']);i++;miss=0;
+    const st=S.p[P.id];st.i=i;save();stats();render();return;
+  }
+  miss++;inp.classList.add('no');
+  const nu=norm(u),nc=norm(x.code);
+  if(miss>=2){$('#fb').innerHTML=`還是不對。正確答案：<div class="diff">${esc(x.code)}</div>照著打一次（打對才會往下）。`}
+  else $('#fb').innerHTML=`不對，從標紅的地方開始不一樣（你打的）：<div class="diff">${diffHTML(nc,nu)}</div>${S.mode===0?'':'再想一次，或按「提示」。'}`;
+  save();inp.focus();inp.select();
+}
+function finish(){
+  const st=S.p[P.id];st.fin=(st.fin||0)+1;st.i=P.L.length;st.done=true;save();stats();
+  const fixes=hist.filter(h=>h[1]==='fix').length;
+  $('#curBox').innerHTML=`<div class="fin"><h3>打完了！</h3><p>${P.L.length} 行，其中 ${fixes} 行有改過（黃色）。${S.mode<2?'下一步：換更難的模式再打一次。':'默寫也打完了，這支已經熟了。'}</p>
+  <div class="acts">${S.mode<2?`<button class="pri" id="harder">用「${['看解釋打','默寫'][S.mode]}」再打一次</button>`:''}<button id="again">同模式再一次</button><button id="home2">回程式列表</button></div></div>`;
+  const h=$('#harder');if(h)h.onclick=()=>{S.mode++;st.i=0;st.done=false;save();open(PROGS.indexOf(P))};
+  $('#again').onclick=()=>{st.i=0;st.done=false;save();open(PROGS.indexOf(P))};
+  $('#home2').onclick=home;
+}
+home();
+(async()=>{try{const use=window.claude&&window.claude.use;if(!use)return;const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.doc('data/users/'+id+'/typing');
+  const snap=await Promise.race([ref.get(),new Promise((_,rj)=>setTimeout(()=>rj(1),10000))]);docRef=ref;
+  if(snap.exists){const d=JSON.parse(JSON.stringify(snap.data()));if((d.ts||0)>(S.ts||0)){Object.assign(S,d);if(S.day!==today){S.day=today;S.lines=0}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!$('#home').hidden)home();stats()}else if((S.ts||0)>(d.ts||0))flush()}
+  else if(!(snap.metadata&&snap.metadata.fromCache)&&S.ts)flush();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
