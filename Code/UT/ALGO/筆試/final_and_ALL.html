@@ -196,6 +196,62 @@ input[type=text],input[type=search],select{font:inherit;font-size:14px;padding:6
 .fl-full{fill:var(--bad)}
 .stage{display:grid;gap:6px}
 .stage>*{min-width:0}
+:root{--paper:#fffdf4;--paper-line:#ebe3cb;--paper-ink:#1f2b45}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#24221c;--paper-line:#3a372c;--paper-ink:#ece6d3}}
+:root[data-theme="dark"]{--paper:#24221c;--paper-line:#3a372c;--paper-ink:#ece6d3}
+.lesson{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin:12px 0 30px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.lz-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lz-tag{font-size:12px;background:var(--accent);color:var(--surface);padding:2px 9px;border-radius:99px;letter-spacing:.04em}
+.lz-title{font-size:17px}
+.lz-count{margin-left:auto;font:13px var(--f-mono);color:var(--muted)}
+.lz-q{margin:10px 0 4px}
+.lz-mode{display:flex;align-items:center;gap:6px;font-size:14px;margin-left:auto;cursor:pointer}
+.lz-prog{height:4px;background:var(--line);border-radius:4px;margin:8px 0 12px;overflow:hidden}
+.lz-prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.lz-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:14px;align-items:start}
+@media(max-width:960px){.lz-grid{grid-template-columns:minmax(0,1fr)}}
+.lz-main{min-width:0}
+.lz-viz{min-height:110px}
+.lz-viz .viz{overflow-x:auto;max-width:100%}
+.lz-viz .tbl{margin:6px 0}
+.lz-say{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);line-height:1.75}
+.lz-say .bad,.lz-say span.bad{color:var(--bad)}
+.lz-say .ok,.lz-say b.ok{color:var(--ok)}
+.lz-askbox{margin-top:10px;padding:12px;border:2px dashed var(--cand);border-radius:10px;background:var(--surface)}
+.lz-askbox .opts{margin-top:8px}
+.lz-fb{margin-top:8px;font-size:14px}
+.lz-fb.ok{color:var(--ok)} .lz-fb.bad{color:var(--bad)}
+.lz-think{color:var(--muted)}
+.lz-paper{position:sticky;top:64px;max-height:72vh;overflow:auto;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-line);border-radius:10px;padding:10px 14px 14px;font-family:"LXGW WenKai TC",var(--f-body);font-size:15px;line-height:28px;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--paper-line) 27px 28px);background-attachment:local}
+@media(max-width:960px){.lz-paper{position:static;max-height:none}}
+.lz-ph{font-weight:700;border-bottom:2px solid var(--paper-line);margin-bottom:6px;font-family:var(--f-body)}
+.lz-ph small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.lz-line{padding:0 4px;border-radius:4px;transition:background .6s}
+.lz-line.new{background:rgba(255,214,0,.32);animation:lzin .45s ease-out}
+@keyframes lzin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.lz-line .tbl,.lz-line table{line-height:1.35;font-size:13px;margin:4px 0}
+.lz-pc{font-size:12px;line-height:1.45;margin:4px 0;background:transparent;white-space:pre-wrap;word-break:break-word}
+.lz-empty{color:var(--muted);font-size:13px;margin:0}
+.lz-split{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+@media(max-width:620px){.lz-split{grid-template-columns:minmax(0,1fr)}}
+.lz-split>div{min-width:0;max-width:100%;overflow-x:auto}
+.lz-pq{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lz-pq span{font-family:var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)}
+.lz-cap{font-size:13px;color:var(--muted);margin:0 0 4px}
+.fe-back{stroke-dasharray:5 4}
+.lz-bins{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;min-height:150px}
+.lz-bin{width:62px;height:124px;border:2px solid var(--ink);border-top:0;display:flex;flex-direction:column-reverse}
+.lz-bin span{display:block;background:var(--accent-soft);border-top:1px solid var(--line);font:11px var(--f-mono);text-align:center;overflow:hidden}
+.lz-bins small{display:block;text-align:center;font-size:12px}
+.arr span.dim{opacity:.3}
+.lz-grid-t td{border:1px solid var(--line)}
+.lz-rub{margin-top:12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.toc a{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.topic{scroll-margin-top:70px}
+.topic>h2{margin-top:34px}
+.lz-paper pre,.lz-paper .code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible}
 </style>
 </head>
 <body>
@@ -319,76 +375,133 @@ input[type=text],input[type=search],select{font:inherit;font-size:14px;padding:6
   return NOT_FOUND                         // 走出矩陣 = 沒有</pre>
 <p>每一步刪掉一整列或一整行，最多 m+n−1 步：<b>O(m+n)</b>。</p>
 </div></details>
-<div class="sim" id="sim-m1"></div>
+<div class="lesson" data-lesson="m1"></div>
 </div></div>
 
 <!-- Q2 -->
 <div class="q"><div class="q-head"><b>Q2　矩陣搜尋（二）：每列、每行各自排好</b><span class="pill hi">必考</span><span class="pill lo">26 分</span></div><div class="q-body">
 <div class="en">An m × n integer matrix M₂ has two properties: each row is sorted in ascending order from left to right, and each column is sorted in ascending order from top to bottom. Write algorithms that determine whether a given value is in M₂ in (1) O(m × n), (2) O(m log n), and (3) O(m + n) time.</div>
-<div class="zh">M₂ 每一列由左到右遞增、每一行由上到下遞增。一樣寫出三種複雜度的搜尋演算法。</div>
+<div class="zh">M₂ 每一列由左到右遞增、每一行由上到下遞增。寫出判斷某個值在不在 M₂ 裡的演算法，複雜度分別是 (1) O(m×n) (2) O(m log n) (3) O(m+n)。</div>
 <pre class="code">M₂ =   1   4   7  11
        2   5   8  12
        3   6   9  16
       10  13  14  17</pre>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="fq2">
-<li><label><input type="checkbox">(1) 循序搜尋 + 找到／找不到的 return<span class="pt">6</span></label></li>
-<li><label><input type="checkbox">(2) 二元搜尋概念 + 每一列做 + 兩種 return<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(3) 階梯法完整正確 + 兩種 return<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(1) 循序搜尋過程正確<span class="pt">4</span></label></li>
+<li><label><input type="checkbox">(1)(2)(3) 找到時有 return 位置（每小題）<span class="pt">1×3</span></label></li>
+<li><label><input type="checkbox">(1)(2)(3) 找不到時有 return（每小題）<span class="pt">1×3</span></label></li>
+<li><label><input type="checkbox">(2) binary search 概念完整說明（只寫名稱只拿 1 分）<span class="pt">6</span></label></li>
+<li><label><input type="checkbox">(2) 寫出「對每一列做 binary search」<span class="pt">2</span></label></li>
+<li><label><input type="checkbox">(3) 演算法完整、沒有邏輯錯誤（有錯只剩 2 分）<span class="pt">8</span></label></li>
 </ul>
 <div class="box warn"><h4>Q1 和 Q2 差在哪？（這是考點）</h4>
-<p>三個演算法<b>寫法跟 Q1 完全一樣</b>，(1) 循序、(2) 每列二元搜尋、(3) 右上角階梯都能用。唯一差別是 Q1 的加分寫法<b>不能用在 Q2</b>：M₂ 第 4 列的 10 比第 1 列的 11 還小，列跟列接不起來，不能把整個矩陣當成一條排好的陣列。</p>
-<p>所以 Q2 的 (2) 一定要「每一列各做一次二元搜尋」，(3) 一定要靠「每行也排好」走階梯。</p></div>
-<details><summary>(3) 階梯法手算：在 M₂ 找 9 和 15</summary><div>
+<p>三個演算法的寫法跟 Q1 一樣都能用。差別在 Q1 的「整個矩陣當一條排好的陣列」<b>不能用在 Q2</b>：M₂ 第 4 列的 10 比第 1 列的 11 還小，列跟列接不起來。所以 Q2 的 (2) 一定要每一列各做一次二元搜尋，(3) 要靠「每行也排好」走階梯。</p></div>
+<details><summary>(1) O(m×n)：一格一格找</summary><div>
+<pre class="code">Search1(M, m, n, x):
+  for i = 0 to m-1
+    for j = 0 to n-1
+      if M[i][j] == x: return (i, j)       // 找到：回傳位置
+  return NOT_FOUND                         // 全部看完都沒有</pre>
+<p>例：找 9 → 依序比 1, 4, 7, 11, 2, 5, 8, 12, 3, 6, 9，第 11 次找到，return (2, 2)。找 15 → 16 格全部比完都沒有，return NOT_FOUND。</p>
+<p>兩層迴圈，最差每格比一次：W(m,n) = m·n ∈ <b>O(m×n)</b>。</p>
+</div></details>
+<details><summary>(2) O(m log n)：每一列做二元搜尋</summary><div>
+<p><b>二元搜尋的概念（要寫出來才有 6 分）</b>：一列已經由小到大排好。看中間那格 mid = ⌊(low+high)/2⌋：等於 x 就找到；x 比較小，答案只可能在左半邊（high = mid−1）；x 比較大，只可能在右半邊（low = mid+1）。每比一次範圍砍一半，low &gt; high 代表這一列沒有，換下一列。</p>
+<pre class="code">Search2(M, m, n, x):
+  for i = 0 to m-1                        // 每一列各做一次
+    low = 0; high = n-1
+    while low &lt;= high
+      mid = ⌊(low+high)/2⌋
+      if M[i][mid] == x: return (i, mid)  // 找到
+      else if x &lt; M[i][mid]: high = mid-1
+      else: low = mid+1
+  return NOT_FOUND                        // 每一列都沒有</pre>
+<div class="formula">例：找 9
+第 0 列 [1 4 7 11]：mid=1 → 4&lt;9 → low=2；mid=2 → 7&lt;9 → low=3；mid=3 → 11&gt;9 → high=2，沒有
+第 1 列 [2 5 8 12]：mid=1 → 5&lt;9；mid=2 → 8&lt;9；mid=3 → 12&gt;9，沒有
+第 2 列 [3 6 9 16]：mid=1 → 6&lt;9；mid=2 → 9 = 9 → return (2, 2)</div>
+<p>m 列 × 每列最多 ⌊lg n⌋+1 次 = <b>O(m log n)</b>。</p>
+</div></details>
+<details><summary>(3) O(m+n)：從右上角走階梯</summary><div>
+<p>右上角 M[0][n−1] 是<b>這一列最大、這一行最小</b>：比 x 大 → 這一行下面只會更大，整行刪掉，往左；比 x 小 → 這一列左邊只會更小，整列刪掉，往下。</p>
+<pre class="code">Search3(M, m, n, x):
+  i = 0; j = n-1                          // 右上角
+  while i &lt; m and j &gt;= 0
+    if M[i][j] == x: return (i, j)        // 找到
+    else if M[i][j] &gt; x: j = j-1          // 刪掉第 j 行
+    else: i = i+1                          // 刪掉第 i 列
+  return NOT_FOUND                         // 走出矩陣 = 沒有</pre>
 <div class="formula">找 9：11&gt;9 ← 7&lt;9 ↓ 8&lt;9 ↓ 9=9 → return (2, 2)
 找 15：11&lt;15 ↓ 12&lt;15 ↓ 16&gt;15 ← 9&lt;15 ↓ 14&lt;15 ↓ 出界 → return NOT FOUND</div>
-<p>考卷上就寫成這種「每一步比了誰、往哪走」的表，自己舉例一定要同時示範找到和找不到。</p>
+<p>每一步刪掉一整列或一整行，最多 m+n−1 步：<b>O(m+n)</b>。</p>
 </div></details>
-<div class="sim" id="sim-m2"></div>
+<div class="lesson" data-lesson="m2"></div>
 </div></div>
 
 <!-- Q3 -->
 <div class="q"><div class="q-head"><b>Q3　N 道門、k 把鑰匙的迷宮</b><span class="pill hi">必考</span><span class="pill lo">46 分</span></div><div class="q-body">
-<div class="en">An N × N binary maze: 0 means the cell can be visited, 1 means the cell can only be visited by using a key. Starting from (0, 0) and moving only <b>right</b> or <b>down</b>, decide whether the bottom-right cell can be reached using at most k keys; print "Yes" or "No". For the 5 × 5 maze below with k = 2:
+<div class="en">An N × N binary maze: 0 means the cell can be visited, 1 means the cell can only be visited by using a key. Starting from (0, 0) and moving only <b>right</b> or <b>down</b>, decide whether the bottom-right cell can be reached using at most k keys; print "Yes" or "No". For the 5 × 5 maze below:
 (1) Show all paths from (0, 0) to (4, 4) using 2 keys.
 (2) Solve the problem with a <b>backtracking algorithm</b> for N = 5, K = 2, and draw the state space tree.
 (3) Solve it with <b>dynamic programming</b> for N = 5, K = 1, and give the recurrence equation.
 (4) Analyze the time complexity of both algorithms and explain which one is better.
 (5) New problem: find a path with the <b>minimum number of keys</b>. Write an efficient algorithm that outputs that minimum.</div>
 <div class="zh">0 = 可以走；1 = 門，要用一把鑰匙才能進去。只能往右或往下。(1) 列出用 2 把鑰匙的所有路徑 (2) 用回溯法解 K=2 並畫狀態空間樹 (3) 用 DP 解 K=1 並寫遞迴式 (4) 分析兩者複雜度、哪個好 (5) 寫出求「最少鑰匙數」的有效率演算法。</div>
-<div id="kmFig"></div>
-<p style="font-size:13px;color:var(--muted);text-align:center">深色格 = 1（門，要鑰匙）；白色格 = 0（可以直接走）</p>
+<pre class="code">     0  1  2  3  4
+0    0  0  1  0  0
+1    1  0  1  0  1
+2    1  1  0  1  1
+3    1  1  1  0  1
+4    0  0  0  0  0</pre>
 <h4>評分重點</h4>
 <ul class="rubric" data-rubric="fq3">
 <li><label><input type="checkbox">(1) 9 條路徑全對（每條 0.5 分）<span class="pt">6</span></label></li>
-<li><label><input type="checkbox">(2) 用 backtracking，畫出狀態空間樹，分支意義清楚（找到第一條就停或走完全部都可以；沒畫樹或看不懂 = 0 分）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(2) 用 backtracking、畫出狀態空間樹、分支意義清楚（找到第一條就停或走完全部都可以）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(2) 沒畫樹或樹看不懂 → 0 分<span class="pt">!</span></label></li>
 <li><label><input type="checkbox">(3) 遞迴式邏輯正確、寫法正確<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(4) 兩個複雜度都對，而且結論正確（只對一個 3 分）<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(5) 演算法邏輯正確<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(4) 兩個複雜度都對，而且比較的結論正確（只對一個 3 分）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(5) 演算法邏輯正確（小錯 8 分）<span class="pt">10</span></label></li>
 </ul>
-<details><summary>(1) 9 條路徑（每條剛好用 2 把鑰匙）</summary><div><pre class="code" id="kmPaths"></pre>
-<p><b>技巧</b>：先找「一定要經過的門」。第 0 列 (0,2) 是門，第 1 列只有 (1,1)、(1,3) 是 0。往下走一定會撞到門，所以每條路至少要 2 把；用「先右再下」的固定順序列，才不會漏掉。</p></div></details>
-<div class="sim" id="sim-km"></div>
-<details><summary>(3) DP 的遞迴式（K = 1）</summary><div>
+<details><summary>(1) 9 條路徑（每條剛好用 2 把鑰匙）</summary><div>
+<pre class="code" id="kmPaths"></pre>
+<p><b>技巧</b>：用「先右再下」的固定順序列，才不會漏；每條旁邊標出經過的門，閱卷的人一看就知道是 2 把。第 0 列 (0,2) 是門、第 1 列只有 (1,1)、(1,3) 是 0，所以往下走一定會撞到門，每條路至少要 2 把。</p>
+</div></details>
+<details><summary>(2) 回溯法（K = 2）：演算法＋狀態空間樹怎麼畫</summary><div>
+<p><b>狀態空間樹</b>：每個節點是一個格子 (i, j)，節點旁標「已經用了幾把鑰匙」；<b>左分支 = 往右</b>、<b>右分支 = 往下</b>。進入一個門就 +1，用的鑰匙超過 K 就是 nonpromising，打 ✗ 不再往下。</p>
+<pre class="code">bool found = false;
+void maze(i, j, used):                    // used = 到 (i,j) 為止用掉的鑰匙
+  if used &gt; K: return                     // nonpromising，剪掉
+  if (i, j) == (N-1, N-1):
+    found = true; return                  // 到達終點
+  if j+1 &lt; N: maze(i, j+1, used + M[i][j+1])   // 左分支：往右
+  if !found and i+1 &lt; N:
+      maze(i+1, j, used + M[i+1][j])     // 右分支：往下
+
+main: maze(0, 0, M[0][0]); print(found ? "Yes" : "No")</pre>
+<div class="formula">找到第一條就停的樹（節點：格子 / 已用鑰匙）
+(0,0)/0 → (0,1)/0 → (0,2)/1 → (0,3)/1 → (0,4)/1 → (1,4)/2 → (2,4)/3 ✗
+                                     └→ (1,3)/1 → (1,4)/2 → (2,4)/3 ✗
+                                                 └→ (2,3)/2 → (2,4)/3 ✗
+                                                             └→ (3,3)/2 → (3,4)/3 ✗
+                                                                         └→ (4,3)/2 → (4,4)/2 ★ Yes</div>
+<p>下面的動態解說會一個節點一個節點把這棵樹畫出來。</p>
+</div></details>
+<details><summary>(3) DP（K = 1）：遞迴式與表格</summary><div>
 <p>令 <b>D(i, j) = 從 (0,0) 走到 (i, j) 最少要用幾把鑰匙</b>。最後一步只可能從上面或左邊來，挑用比較少鑰匙的那邊，再加上這格要不要鑰匙：</p>
 <div class="formula">D(0, 0) = M[0][0]
 D(i, j) = M[i][j] + min( D(i−1, j), D(i, j−1) )     （超出邊界的那一項當 ∞）
 答案：D(N−1, N−1) ≤ K 就印 "Yes"，否則印 "No"</div>
 <div class="tbl" id="kmDP"></div>
-<p>D(4,4) = 2 &gt; K = 1 → 印 <b>"No"</b>（只有 1 把鑰匙走不到）。K = 2 時 2 ≤ 2 → "Yes"，跟 (1) 找到 9 條路一致。</p>
-<details><summary>另一種寫法：布林表 R(i, j, k)</summary><div>
-<div class="formula">R(i, j, k) = 能不能用「最多 k 把鑰匙」走到 (i, j)
-R(0, 0, k) = (M[0][0] ≤ k)
-R(i, j, k) = R(i−1, j, k − M[i][j]) OR R(i, j−1, k − M[i][j])    （k − M[i][j] &lt; 0 就是 false）
-答案：R(N−1, N−1, K)</div>
-<p>這個版本的表有 N×N×(K+1) 格，複雜度 O(N²K)。兩種都對，D 表比較好算也比較好畫。</p></div></details>
+<p>D(4,4) = 2 &gt; K = 1 → 印 <b>"No"</b>。K = 2 時 2 ≤ 2 → "Yes"，跟 (1) 找到 9 條路一致。</p>
+<p style="font-size:14px;color:var(--muted)">另一種寫法：R(i, j, k) = 能不能用最多 k 把鑰匙走到 (i, j)；R(i, j, k) = R(i−1, j, k−M[i][j]) OR R(i, j−1, k−M[i][j])，答案 R(N−1, N−1, K)，O(N²K)。兩種都對。</p>
 </div></details>
 <details><summary>(4) 複雜度比較</summary><div>
-<p><b>Backtracking</b>：每條路徑都要走 2(N−1) 步，每一步最多 2 個選擇（右、下），狀態空間樹最多約 2^(2N) = <b>4^N</b> 個節點 → <b>O(4^N)</b>（指數）。用鑰匙超過 K 時可以剪枝，但最差情況（幾乎沒有門）還是指數。</p>
+<p><b>Backtracking</b>：每條路徑都要走 2(N−1) 步，每一步最多 2 個選擇（右、下），狀態空間樹最多約 2^(2N) = <b>4^N</b> 個節點 → <b>O(4^N)</b>。超過 K 時會剪枝，但最差情況（幾乎沒有門）還是指數。</p>
 <p><b>DP</b>：表有 N² 格，每格只看上、左兩格，O(1) → <b>O(N²)</b>（布林表版本 O(N²K)）。</p>
-<p><b>結論：DP 比較好</b>。不同的路徑會一再經過同一格，回溯法每次都重新走一遍；DP 把「到這格最少要幾把鑰匙」存起來，每格只算一次。只有在題目要「列出每一條路徑」時，回溯法才有用（因為路徑本身可能有指數條）。</p>
+<p><b>結論：DP 比較好</b>。不同路徑會一再經過同一格，回溯法每次都重走；DP 把「到這格最少要幾把鑰匙」存起來，每格只算一次。</p>
 </div></details>
 <details><summary>(5) 最少鑰匙數的演算法</summary><div>
-<p>就是 (3) 的 D 表，最後直接輸出 D(N−1, N−1)：</p>
 <pre class="code">MinKeys(M, N):
   D[0][0] = M[0][0]
   for i = 0 to N-1
@@ -398,9 +511,9 @@ R(i, j, k) = R(i−1, j, k − M[i][j]) OR R(i, j−1, k − M[i][j])    （k �
       left = (j &gt; 0) ? D[i][j-1] : ∞
       D[i][j] = M[i][j] + min(up, left)
   return D[N-1][N-1]          // 這個迷宮答案 = 2</pre>
-<p>時間 O(N²)。要輸出路徑的話，從 (N−1, N−1) 往回走：每次走到 D 值比較小的那個鄰居（上或左），走回 (0,0) 再倒過來就是路徑。</p>
-<p style="font-size:14px;color:var(--muted)">這其實就是「只能往右、往下的最小路徑和」，格子的成本是 0 或 1。</p>
+<p>時間 O(N²)。要輸出路徑就從 (N−1, N−1) 往回走，每次走到 D 值比較小的鄰居（上或左），走回 (0,0) 再倒過來。</p>
 </div></details>
+<div class="lesson" data-lesson="keymaze"></div>
 </div></div>
 
 <!-- Q4 -->
@@ -412,33 +525,61 @@ R(i, j, k) = R(i−1, j, k − M[i][j]) OR R(i, j−1, k − M[i][j])    （k �
 <div class="tbl"><table><tr><th></th><th>Job1</th><th>Job2</th><th>Job3</th><th>Job4</th></tr>
 <tr><th>A</th><td>9</td><td>2</td><td>7</td><td>8</td></tr><tr><th>B</th><td>6</td><td>4</td><td>3</td><td>7</td></tr>
 <tr><th>C</th><td>5</td><td>8</td><td>1</td><td>8</td></tr><tr><th>D</th><td>7</td><td>6</td><td>9</td><td>4</td></tr></table></div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="fq4">
-<li><label><input type="checkbox">(1) 回答「不行」，說明 greedy 怎麼選，並舉出反例（算出 greedy 成本 vs 最佳成本）<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(2) 使用 Branch-and-Bound（不是 B&amp;B = 0 分）<span class="pt">必要</span></label></li>
-<li><label><input type="checkbox">(2) 說明 bound 怎麼算（沒說明 = 0 分）<span class="pt">必要</span></label></li>
+<li><label><input type="checkbox">(1) 回答「不行」，先說明 greedy 怎麼選<span class="pt">5</span></label></li>
+<li><label><input type="checkbox">(1) 給出反例：算出 greedy 成本與更小的成本<span class="pt">5</span></label></li>
+<li><label><input type="checkbox">(2) 使用 Branch-and-Bound（不是 B&amp;B = 0 分）<span class="pt">!</span></label></li>
+<li><label><input type="checkbox">(2) 說明 bound 怎麼算（沒說明 = 0 分）<span class="pt">!</span></label></li>
 <li><label><input type="checkbox">(2) 狀態空間樹每個節點都寫 bound 算式（看不清楚只剩 6 分）<span class="pt">12</span></label></li>
 </ul>
-<details><summary>(1) 模範答案：不行，用反例</summary><div>
+<details><summary>(1) Greedy：不行，用反例</summary><div>
 <p><b>Greedy 策略</b>：依序讓 A、B、C、D 各自挑<b>還沒被選走、自己成本最低</b>的工作。</p>
+<pre class="code">Greedy(C, N):
+  used = {}
+  for w = 1 to N                          // 工人依序
+    j = 還沒被用過的工作中 C[w][j] 最小的
+    assign w → j;  used = used ∪ {j}
+  return 總成本</pre>
 <div class="formula">A：最便宜是 Job2 (2)           → A→Job2 = 2
 B：剩 Job1,3,4，最便宜 Job3 (3) → B→Job3 = 3
 C：剩 Job1,4，最便宜 Job1 (5)   → C→Job1 = 5
 D：只剩 Job4                    → D→Job4 = 4
 Greedy 總成本 = 2 + 3 + 5 + 4 = 14
-
-最佳解：A→Job2 (2)、B→Job1 (6)、C→Job3 (1)、D→Job4 (4) = 13</div>
-<p><mark>14 &gt; 13，greedy 沒有得到最佳解</mark>。原因：B 貪心拿走 Job3，害 C 拿不到只要 1 的 Job3，後面每一步都被前面的選擇綁住。</p>
-<p style="font-size:14px;color:var(--muted)">如果你想的 greedy 是「每次挑整張表最小的格子」，這題剛好會得到 13，所以不能用這題當反例。改用 2×2 的表：A:(1, 2)、B:(2, 100)。先挑最小的 1（A→Job1），B 只剩 100，總成本 101；但 A→Job2、B→Job1 只要 4。<b>寫反例時，一定要先講清楚你的 greedy 怎麼選。</b></p>
+更好的指派：A→Job2 (2)、B→Job1 (6)、C→Job3 (1)、D→Job4 (4) = 13 &lt; 14</div>
+<p>所以 greedy 得不到最佳解。原因：B 貪心拿走 Job3，害 C 拿不到只要 1 的 Job3。</p>
+<p style="font-size:14px;color:var(--muted)">如果你的 greedy 是「每次挑整張表最小的格子」，這題剛好得 13，不能當反例；改用 2×2 表 A:(1, 2)、B:(2, 100)：先挑 1（A→J1），B 只剩 100，總成本 101 &gt; A→J2、B→J1 的 4。<b>寫反例前一定要先講清楚 greedy 怎麼選。</b></p>
 </div></details>
-<details><summary>(2) bound 怎麼算（一定要寫在答案卷上）</summary><div>
-<p>這是<b>最小化</b>問題，bound 是<b>下限</b>：這個節點往下，總成本至少是多少。</p>
-<div class="formula">bound = 已經指派的成本 ＋ 每個還沒指派的工人「在還沒被選走的工作中」最便宜的那個
-根節點：A 最小 2、B 最小 3、C 最小 1、D 最小 4 → bound = 10
-節點 A→Job2：2 ＋ B 在 {1,3,4} 最小 3 ＋ C 在 {1,3,4} 最小 1 ＋ D 在 {1,3,4} 最小 4 = 10
-nonpromising ⇔ bound ≥ 目前找到的最小總成本</div>
-<p>用最佳優先搜尋：每次展開 bound 最小的節點。第 1 層決定 A 做哪個工作、第 2 層決定 B、依此類推。</p>
+<details><summary>(2) Branch-and-Bound：bound 怎麼算＋完整的樹</summary><div>
+<p>這是<b>最小化</b>問題，bound 是<b>下限</b>（往下最少要花多少）。第 1 層決定 A 做哪個工作、第 2 層決定 B……；用 best-first：每次展開 bound 最小的節點；bound ≥ 目前最佳就剪掉。</p>
+<div class="formula">bound = 已指派的成本 ＋ Σ（每個還沒指派的工人，在還沒被選走的工作中最便宜的那個）</div>
+<pre class="code">JobBB(C, N):
+  best = ∞;  PQ = { root(bound = Σ 每列最小) }
+  while PQ 不空
+    v = PQ 中 bound 最小的節點，取出
+    if bound(v) &gt;= best: continue         // 已經不可能更好
+    for 每個還沒被選的工作 j
+      u = v 再加上「下一個工人做 j」
+      if u 已經指派完 N 個人 and cost(u) &lt; best: best = cost(u)
+      else if bound(u) &lt; best: PQ.insert(u)
+  return best</pre>
+<div class="tbl"><table>
+<tr><th class="l">節點</th><th class="l">bound 算式</th><th class="l">結果</th></tr>
+<tr><td class="l">start</td><td class="l">0 + 2 + 3 + 1 + 4 = 10</td><td class="l">展開</td></tr>
+<tr><td class="l">A→J1</td><td class="l">9 + 3 + 1 + 4 = 17</td><td class="l">排隊，最後 17 ≥ 13 剪掉</td></tr>
+<tr><td class="l">A→J2</td><td class="l">2 + 3 + 1 + 4 = 10</td><td class="l">bound 最小，展開</td></tr>
+<tr><td class="l">A→J3</td><td class="l">7 + 4 + 5 + 4 = 20</td><td class="l">剪掉</td></tr>
+<tr><td class="l">A→J4</td><td class="l">8 + 3 + 1 + 6 = 18</td><td class="l">剪掉</td></tr>
+<tr><td class="l">A→J2, B→J1</td><td class="l">2 + 6 + 1 + 4 = 13</td><td class="l">展開</td></tr>
+<tr><td class="l">A→J2, B→J3</td><td class="l">2 + 3 + 5 + 4 = 14</td><td class="l">14 ≥ 13 剪掉</td></tr>
+<tr><td class="l">A→J2, B→J4</td><td class="l">2 + 7 + 1 + 7 = 17</td><td class="l">剪掉</td></tr>
+<tr><td class="l">A→J2, B→J1, C→J3</td><td class="l">2 + 6 + 1 + 4 = 13</td><td class="l">展開</td></tr>
+<tr><td class="l">A→J2, B→J1, C→J4</td><td class="l">2 + 6 + 8 + 9 = 25</td><td class="l">剪掉</td></tr>
+<tr><td class="l">…, D→J4</td><td class="l">2 + 6 + 1 + 4 = 13</td><td class="l">★ 完整指派，best = 13</td></tr>
+</table></div>
+<p><b>答：</b>A→Job2、B→Job1、C→Job3、D→Job4，最小總成本 = 13；共 11 個節點。</p>
 </div></details>
-<div class="sim" id="sim-job"></div>
+<div class="lesson" data-lesson="job"></div>
 </div></div>
 </div></section>
 
@@ -446,32 +587,48 @@ nonpromising ⇔ bound ≥ 目前找到的最小總成本</div>
 <section class="mod" data-mod="mid-now" data-group="mid" data-tab="今年期中正式考詳解" hidden><div class="wrap">
 <div class="eyebrow">考古題詳解 · 今年期中考</div>
 <h1>今年期中考詳解</h1>
-<p class="lede">8 題全部附模範答案和評分重點。題目是我重寫的英文版本，跟考卷用的關鍵字一致。數字題都用程式驗算過。</p>
+<p class="lede">8 題全部照同一個格式：英文題目、中文、評分重點、每一小題的模範答案，最後是一步一步的考題模擬（右邊答案卷會寫出考試時要寫的內容）。數字題都用程式驗算過。</p>
 
-<div class="q"><div class="q-head"><b>Q1　複雜度由小到大</b><span class="pill lo">5 分</span><span class="pill rep">去年也考</span></div><div class="q-body">
-<div class="en">Sort Θ(lg n), Θ(n), Θ(n lg n), Θ(n²), Θ(2ⁿ) in <b>ascending</b> order, i.e., if f(n) is to the left of g(n), f(n) eventually lies beneath g(n).</div>
+<!-- M1 -->
+<div class="q"><div class="q-head"><b>Q1　複雜度由小到大</b><span class="pill rep">去年也考</span><span class="pill lo">5 分</span></div><div class="q-body">
+<div class="en">Sort Θ(lg n), Θ(n), Θ(n lg n), Θ(n²), Θ(2ⁿ) in <b>ascending</b> order, i.e., if f(n) is to the left of g(n), then f(n) eventually lies beneath g(n).</div>
+<div class="zh">把五個複雜度由小到大（ascending）排列：f(n) 在 g(n) 左邊代表 n 夠大時 f(n) 比 g(n) 小。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn1"><li><label><input type="checkbox">排序正確<span class="pt">3</span></label></li><li><label><input type="checkbox">照 ascending（小到大）寫<span class="pt">2</span></label></li></ul>
-<details><summary>答案</summary><div><p class="mono">Θ(lg n) &lt; Θ(n) &lt; Θ(n lg n) &lt; Θ(n²) &lt; Θ(2ⁿ)</p><p>代 n = 16 驗算：4 &lt; 16 &lt; 64 &lt; 256 &lt; 65536。<b>ascending = 由小到大</b>，去年是 descending，今年改方向，看清楚題目。</p></div></details>
+<details><summary>模範答案</summary><div>
+<p class="mono">Θ(lg n) &lt; Θ(n) &lt; Θ(n lg n) &lt; Θ(n²) &lt; Θ(2ⁿ)</p>
+<div class="formula">代 n = 16 驗算：lg n = 4 &lt; n = 16 &lt; n lg n = 64 &lt; n² = 256 &lt; 2ⁿ = 65536</div>
+<p>規則：對數 &lt; 多項式（次方越高越大）&lt; 指數；n lg n 夾在 n 和 n² 中間。去年考 descending，今年改 ascending，看清楚方向。</p>
+</div></details>
+<div class="lesson" data-lesson="mq1"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q2　迴圈輸出與 T(n)</b><span class="pill lo">10 分</span><span class="pill rep">去年也考</span></div><div class="q-body">
+<!-- M2 -->
+<div class="q"><div class="q-head"><b>Q2　迴圈輸出與 T(n)</b><span class="pill rep">去年也考</span><span class="pill lo">10 分</span></div><div class="q-body">
 <pre class="code">for (i = 1; i &lt;= 1.5n; i++)  cout &lt;&lt; i;
 for (i = n; i &gt;= 1; i--)      cout &lt;&lt; i;</pre>
 <div class="en">(1) What is the output when n = 2, 4, 6? (2) What is the time complexity T(n)? (n is even.)</div>
-<ul class="rubric" data-rubric="mn2"><li><label><input type="checkbox">三種 n 的輸出完整正確<span class="pt">6</span></label></li><li><label><input type="checkbox">推導合理<span class="pt">1</span></label></li><li><label><input type="checkbox">結果的「單位」正確：Θ(n)<span class="pt">3</span></label></li></ul>
-<details><summary>答案</summary><div>
+<div class="zh">(1) n = 2、4、6 時輸出什麼？(2) 時間複雜度 T(n)？（n 為偶數）</div>
+<h4>評分重點</h4>
+<ul class="rubric" data-rubric="mn2"><li><label><input type="checkbox">(1) 三種 n 的輸出完整正確<span class="pt">6</span></label></li><li><label><input type="checkbox">(2) 推導合理<span class="pt">1</span></label></li><li><label><input type="checkbox">(2) 結果正確：Θ(n)<span class="pt">3</span></label></li></ul>
+<details><summary>(1) 輸出</summary><div>
 <div class="formula">n = 2：1 2 3 2 1                       （3 + 2 = 5 個）
 n = 4：1 2 3 4 5 6 4 3 2 1               （6 + 4 = 10 個）
 n = 6：1 2 3 4 5 6 7 8 9 6 5 4 3 2 1     （9 + 6 = 15 個）</div>
-<p>（cout 沒有空格，實際輸出是連在一起的，例如 n=2 是 <code>12321</code>，兩種都寫最安全。）</p>
-<div class="formula">第一個迴圈跑 1.5n 次，第二個跑 n 次
-T(n) = 1.5n + n = 2.5n ∈ Θ(n)</div>
-<p>兩個迴圈是<b>前後</b>（不是巢狀），所以是相加不是相乘。</p>
+<p>cout 沒有空格，實際輸出是連在一起的（n=2 是 <code>12321</code>），兩種都寫最安全。</p>
 </div></details>
+<details><summary>(2) T(n)</summary><div>
+<div class="formula">第一個迴圈跑 1.5n 次，第二個跑 n 次，兩個是前後排（不是巢狀）
+T(n) = 1.5n + n = 2.5n ∈ Θ(n)</div>
+</div></details>
+<div class="lesson" data-lesson="mq2"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q3　最長回文子序列</b><span class="pill lo">20 分</span><span class="pill md">DP 新題</span></div><div class="q-body">
+<!-- M3 -->
+<div class="q"><div class="q-head"><b>Q3　最長回文子序列</b><span class="pill md">DP</span><span class="pill lo">20 分</span></div><div class="q-body">
 <div class="en">A palindrome reads the same forward and backward (e.g., civic, racecar). (1) Give an efficient algorithm to find the longest palindrome that is a <b>subsequence</b> of a given string (e.g., input <i>character</i> → output <i>carac</i>). (2) What is its running time?</div>
+<div class="zh">回文是正讀反讀都一樣的字。(1) 設計有效率的演算法，找出字串中最長的回文「子序列」（character → carac）。(2) 時間複雜度？</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn3">
 <li><label><input type="checkbox">能找出回文子序列<span class="pt">2</span></label></li>
 <li><label><input type="checkbox">能找出「最長」的<span class="pt">2</span></label></li>
@@ -480,73 +637,162 @@ T(n) = 1.5n + n = 2.5n ∈ Θ(n)</div>
 <li><label><input type="checkbox">設計 O(n²) 演算法並清楚說明過程<span class="pt">5</span></label></li>
 <li><label><input type="checkbox">正確分析時間複雜度<span class="pt">5</span></label></li>
 </ul>
-<details><summary>模範答案</summary><div>
-<p><b>子序列 subsequence</b>：可以跳著挑字，但順序不能變（character → c_a_r_a_c）。</p>
-<p>令 L[i][j] = 字串 s[i..j] 裡最長回文子序列的長度。看頭尾兩個字：</p>
-<div class="formula">L[i][i] = 1                                  （單一字元本身是回文）
-若 s[i] == s[j]：L[i][j] = L[i+1][j−1] + 2      （頭尾都拿，包住中間）
-若 s[i] != s[j]：L[i][j] = max(L[i+1][j], L[i][j−1])   （丟掉頭或丟掉尾）
+<details><summary>(1) 演算法：遞迴式＋填表＋回推</summary><div>
+<p><b>子序列</b>可以跳著挑字，但順序不能變（character → c_a_r_a_c）。令 L[i][j] = s[i..j] 裡最長回文子序列的長度：</p>
+<div class="formula">L[i][i] = 1
+s[i] == s[j]：L[i][j] = L[i+1][j−1] + 2      （頭尾都收，包住中間）
+s[i] != s[j]：L[i][j] = max(L[i+1][j], L[i][j−1])   （丟掉頭或丟掉尾）
 答案長度 = L[0][n−1]</div>
-<p>依「子字串長度」由短到長填表（跟矩陣鏈乘法一樣一條對角線一條對角線填）。<b>輸出字串</b>：從 (0, n−1) 回推，頭尾相同就把這個字放進左右兩邊、往內縮；不同就往 L 比較大的那邊走。</p>
+<pre class="code">LPS(s, n):
+  for i = 0 to n-1: L[i][i] = 1
+  for len = 2 to n                         // 子字串長度由短到長
+    for i = 0 to n-len
+      j = i + len - 1
+      if s[i] == s[j]: L[i][j] = (len == 2) ? 2 : L[i+1][j-1] + 2
+      else: L[i][j] = max(L[i+1][j], L[i][j-1])
+  // 回推輸出字串
+  i = 0; j = n-1; left = ""; right = ""
+  while i &lt;= j
+    if i == j: left += s[i]; break
+    if s[i] == s[j]: left += s[i]; right = s[j] + right; i++; j--
+    else if L[i+1][j] &gt;= L[i][j-1]: i++
+    else: j--
+  return left + right</pre>
 <div class="tbl" id="lpsTable"></div>
-<p>回推：c..r 不同 → L[0][7]=5 較大，丟掉最後的 r；c..e 不同 → 丟 e；c..t 不同 → 丟 t；c..c 相同 → 收 c，往內到 h..a；h≠a，L[2][4]=3 較大 → 丟 h；a..a 相同 → 收 a，中間剩 r。結果 <b>c a r a c</b>，長度 5 ✓</p>
-<p><b>時間</b>：表有 n²/2 格，每格 O(1) → <b>Θ(n²)</b>；空間 Θ(n²)。（另一個寫法：LPS(s) = LCS(s, reverse(s))，也是 Θ(n²)。）</p>
+<p>回推結果 <b>c a r a c</b>，長度 5 ✓（下面的考題模擬會一格一格填這張表）</p>
 </div></details>
+<details><summary>(2) 時間複雜度</summary><div>
+<p>表有 n(n+1)/2 格，每格 O(1)；回推最多 n 步 → <b>Θ(n²)</b>，空間 Θ(n²)。（另一寫法：LPS(s) = LCS(s, reverse(s))，也是 Θ(n²)。）</p>
+</div></details>
+<div class="lesson" data-lesson="mq3"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q4　兩個排序陣列的中位數</b><span class="pill lo">25 分</span><span class="pill md">分治新題</span></div><div class="q-body">
+<!-- M4 -->
+<div class="q"><div class="q-head"><b>Q4　兩個排序陣列的中位數</b><span class="pill md">分治</span><span class="pill lo">25 分</span></div><div class="q-body">
 <div class="en">Given two sorted arrays of sizes m and n, return the median of all m + n numbers (if the total is even, the average of the two middle numbers). Give an algorithm in (1) O(m + n) time and (2) O(log(min(m, n))) time.</div>
+<div class="zh">兩個長度 m、n 的排序陣列，求全部 m+n 個數的中位數（偶數個取中間兩個的平均）。(1) O(m+n) (2) O(log(min(m,n)))。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn4">
 <li><label><input type="checkbox">(1) 合併方式符合 O(m+n)，說明過程且完全正確<span class="pt">6</span></label></li>
-<li><label><input type="checkbox">(1)(2) 處理總數為奇數<span class="pt">2×2</span></label></li>
-<li><label><input type="checkbox">(1)(2) 處理總數為偶數<span class="pt">2×2</span></label></li>
+<li><label><input type="checkbox">(1) 處理總數為奇數／偶數<span class="pt">2+2</span></label></li>
 <li><label><input type="checkbox">(2) 方法符合 O(log min(m,n))，說明執行過程且完全正確<span class="pt">9</span></label></li>
+<li><label><input type="checkbox">(2) 處理總數為奇數／偶數<span class="pt">2+2</span></label></li>
 </ul>
 <details><summary>(1) O(m+n)：合併到中間就停</summary><div>
-<p>用 merge sort 的「合併」：兩個指標 i、j，每次拿比較小的那個，數到第 ⌊(m+n)/2⌋ 個（0-based）為止。</p>
-<div class="formula">總數 m+n 為奇數：中位數 = 第 (m+n)/2 個（0-based，整數除法）
-總數 m+n 為偶數：中位數 = (第 (m+n)/2 − 1 個 + 第 (m+n)/2 個) / 2</div>
+<pre class="code">Median1(A, m, B, n):
+  i = 0; j = 0; prev = cur = 0
+  for t = 0 to (m+n)/2                     // 只合併到中間
+    prev = cur
+    if j &gt;= n or (i &lt; m and A[i] &lt;= B[j]): cur = A[i]; i++
+    else: cur = B[j]; j++
+  if (m+n) is odd: return cur              // 第 (m+n)/2 個
+  else: return (prev + cur) / 2            // 中間兩個的平均</pre>
+<div class="formula">例：A = [1,3,8,9,15]，B = [7,11,18,19,21,25]，共 11 個（奇數）
+合併：1, 3, 7, 8, 9, 11 → 第 5 個（0-based）= 11 → median = 11</div>
 <p>最多走 m+n 步 → <b>O(m+n)</b>。</p>
 </div></details>
 <details><summary>(2) O(log min(m,n))：在短陣列上二分「切點」</summary><div>
-<p>把兩個陣列各切一刀，左邊合起來剛好 half = ⌊(m+n+1)/2⌋ 個。只要對<b>短陣列</b>的切點 i 做二元搜尋，長陣列的切點 j = half − i 就跟著決定。</p>
-<div class="formula">切對的條件： A[i−1] ≤ B[j]  且  B[j−1] ≤ A[i]
-A[i−1] > B[j] → A 切太右，往左（high = i−1）
-B[j−1] > A[i] → A 切太左，往右（low = i+1）
-奇數：median = max(A[i−1], B[j−1])
-偶數：median = (max(A[i−1], B[j−1]) + min(A[i], B[j])) / 2
-（越界的值當成 −∞ 或 +∞）</div>
-<div class="sim" id="sim-median"></div>
-<p>每次範圍砍半，範圍是短陣列的長度 → <b>O(log min(m, n))</b>。</p>
+<p>兩個陣列各切一刀，讓左邊合起來剛好 half = ⌊(m+n+1)/2⌋ 個。只要在<b>短陣列</b>上二分切點 i，長陣列的切點 j = half − i 就決定了。</p>
+<pre class="code">Median2(A, m, B, n):                       // 假設 m &lt;= n（A 比較短）
+  low = 0; high = m; half = (m + n + 1) / 2
+  while low &lt;= high
+    i = (low + high) / 2;  j = half - i
+    Aleft = (i &gt; 0) ? A[i-1] : -∞;   Aright = (i &lt; m) ? A[i] : +∞
+    Bleft = (j &gt; 0) ? B[j-1] : -∞;   Bright = (j &lt; n) ? B[j] : +∞
+    if Aleft &lt;= Bright and Bleft &lt;= Aright:          // 切對了
+      if (m+n) is odd: return max(Aleft, Bleft)
+      else: return (max(Aleft, Bleft) + min(Aright, Bright)) / 2
+    else if Aleft &gt; Bright: high = i - 1               // A 切太右
+    else: low = i + 1                                   // A 切太左</pre>
+<div class="formula">例：A = [1,3,8,9,15]，B = [7,11,18,19,21,25]，half = 6
+i = 2, j = 4：A 左 3 ｜ A 右 8，B 左 19 ｜ B 右 21 → B 左 19 &gt; A 右 8 → A 切太左，low = 3
+i = 4, j = 2：A 左 9 ｜ A 右 15，B 左 11 ｜ B 右 18 → 9 ≤ 18 且 11 ≤ 15，切對
+奇數 → median = max(9, 11) = 11
+偶數例：A = [1,2]，B = [3,4] → 左 {1,2}、右 {3,4} → (2 + 3) / 2 = 2.5</div>
+<p>每次範圍砍一半，範圍是短陣列長度 → <b>O(log min(m, n))</b>。</p>
 </div></details>
+<div class="lesson" data-lesson="mq4"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q5　Prim 與 Kruskal</b><span class="pill lo">15 分</span><span class="pill rep">去年一模一樣</span></div><div class="q-body">
-<div class="en">(1) Give a graph and show how Prim's and Kruskal's algorithms work. (2) Which is better when the graph is (a) very sparse, (b) highly connected?</div>
+<!-- M5 -->
+<div class="q"><div class="q-head"><b>Q5　Prim 與 Kruskal</b><span class="pill rep">去年一模一樣</span><span class="pill lo">15 分</span></div><div class="q-body">
+<div class="en">(1) Give a connected, weighted, undirected graph and show how Prim's algorithm and Kruskal's algorithm work on it. (2) Which algorithm is better when the graph is (a) very sparse, (b) highly connected? Explain.</div>
+<div class="zh">(1) 自己出一張連通、無向、有權重的圖，示範 Prim 和 Kruskal。(2) 圖很稀疏、高度連通時，各用哪一個比較好？說明原因。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn5">
-<li><label><input type="checkbox">自己畫連通無向加權圖，頂點、邊、權重清楚<span class="pt">2</span></label></li>
-<li><label><input type="checkbox">Prim：從任意點開始；結束條件 |E(T)| = |V(T)| − 1；每次選「一端在 V(T)」的最小邊<span class="pt">3</span></label></li>
+<li><label><input type="checkbox">圖的頂點、邊、權重都標清楚<span class="pt">2</span></label></li>
+<li><label><input type="checkbox">Prim：任選起點；結束條件 |E(T)| = |V(T)| − 1；每次選「一端在 V(T)」的最小邊<span class="pt">3</span></label></li>
 <li><label><input type="checkbox">Prim 邊的加入順序正確、得到 MST<span class="pt">1</span></label></li>
-<li><label><input type="checkbox">Kruskal：結束條件；每次挑最小邊，會成環就丟掉<span class="pt">3</span></label></li>
+<li><label><input type="checkbox">Kruskal：結束條件；邊排序、成環就丟<span class="pt">3</span></label></li>
 <li><label><input type="checkbox">Kruskal 邊的加入順序正確<span class="pt">1</span></label></li>
-<li><label><input type="checkbox">(a) Kruskal、(b) Prim，各自說明兩者表現並下結論<span class="pt">5</span></label></li>
+<li><label><input type="checkbox">(2) 兩種情況的結論＋理由<span class="pt">5</span></label></li>
 </ul>
-<p>完整模擬與範例圖在 <button data-go="ch4">Ch4 貪婪演算法</button>，評分要的三句話一定要寫：<b>「開始時任選一點加入 V(T)」「當 |E(T)| = |V(T)| − 1 時結束」「每次從只有一端在 V(T) 的邊中選最小的」</b>。</p>
+<details><summary>(1) 範例圖與兩種演算法</summary><div>
+<div class="formula">V = {v1, v2, v3, v4, v5}
+E：v1v2(1)  v1v3(3)  v2v3(3)  v2v4(6)  v3v4(4)  v3v5(2)  v4v5(5)</div>
+<pre class="code">Prim(G):
+  V(T) = {v1}; E(T) = {}                       // 任選一點開始
+  while |E(T)| &lt; |V| - 1
+    e = (u, v) 是「u ∈ V(T)、v ∉ V(T)」的邊中權重最小的
+    E(T) += e;  V(T) += v
+  return T
+
+Kruskal(G):
+  把所有邊依權重由小到大排序;  E(T) = {}
+  for 每條邊 e = (u, v)（由小到大）
+    if u 和 v 不在同一棵樹:  E(T) += e          // 不會成環
+    if |E(T)| == |V| - 1: break
+  return T</pre>
+<div class="formula">Prim（從 v1）：v1v2(1) → v1v3(3) → v3v5(2) → v3v4(4)，總權重 10
+Kruskal：v1v2(1) ✓ → v3v5(2) ✓ → v1v3(3) ✓ → v2v3(3) ✗ 成環 → v3v4(4) ✓，總權重 10</div>
+</div></details>
+<details><summary>(2) 稀疏 vs 高度連通</summary><div>
+<div class="formula">Prim：Θ(n²)（n = 頂點數）　Kruskal：Θ(m lg m)（m = 邊數，主要花在排序）
+(a) 很稀疏：m ≈ n → Kruskal ≈ Θ(n lg n) &lt; Θ(n²) → Kruskal 較好
+(b) 高度連通：m ≈ n²/2 → Kruskal ≈ Θ(n² lg n) &gt; Θ(n²) → Prim 較好</div>
+</div></details>
+<div class="lesson" data-lesson="mq5"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q6　分治法找最大最小</b><span class="pill lo">15 分</span><span class="pill rep">去年一模一樣</span></div><div class="q-body">
+<!-- M6 -->
+<div class="q"><div class="q-head"><b>Q6　分治法找最大最小</b><span class="pill rep">去年一模一樣</span><span class="pill lo">15 分</span></div><div class="q-body">
+<div class="en">Design a divide-and-conquer algorithm that finds both the maximum and the minimum of n numbers in O(n) time. Show how it works on an example, give the recurrence equation, and solve it.</div>
+<div class="zh">用分治法在 O(n) 時間找出 n 個數的最大值和最小值，舉例示範，寫出遞迴式並解出來。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn6">
 <li><label><input type="checkbox">明確寫出採用 divide-and-conquer<span class="pt">3</span></label></li>
 <li><label><input type="checkbox">執行過程說明完整（舉例）<span class="pt">3</span></label></li>
 <li><label><input type="checkbox">達到 O(n)<span class="pt">4</span></label></li>
 <li><label><input type="checkbox">正確的時間複雜度<span class="pt">1</span></label></li>
-<li><label><input type="checkbox">寫出遞迴關係式 T(n) = 2T(n/2) + 2 並推導<span class="pt">4</span></label></li>
+<li><label><input type="checkbox">寫出遞迴關係式並推導<span class="pt">4</span></label></li>
 </ul>
-<p>答案與推導（T(n) = 3n/2 − 2）在 <button data-go="ch12">Ch1–2 分治法</button> 與 <button data-go="mid-old">去年期中詳解 Q5</button>。</p>
+<details><summary>(1) 演算法與例子</summary><div>
+<pre class="code">MaxMin(A, lo, hi):                        // divide-and-conquer
+  if hi == lo: return (A[lo], A[lo])
+  if hi == lo + 1:                        // 剩兩個：比 1 次
+    return A[lo] &gt; A[hi] ? (A[lo], A[hi]) : (A[hi], A[lo])
+  mid = (lo + hi) / 2
+  (max1, min1) = MaxMin(A, lo, mid)       // divide
+  (max2, min2) = MaxMin(A, mid+1, hi)
+  return (max(max1, max2), min(min1, min2))   // combine：2 次</pre>
+<div class="formula">例：[7, 2, 9, 4 | 1, 8, 5, 6]
+[7,2] → (7,2)  [9,4] → (9,4)  [1,8] → (8,1)  [5,6] → (6,5)    4 次
+[7,2,9,4] → (9,2)   [1,8,5,6] → (8,1)                          4 次
+[全部] → (9,1)                                                  2 次   共 10 次</div>
+</div></details>
+<details><summary>(2) 遞迴式與推導</summary><div>
+<div class="formula">T(2) = 1，T(n) = 2T(n/2) + 2（n = 2^k）
+T(n) = 2T(n/2) + 2 = 4T(n/4) + 4 + 2 = … = 2^(k−1)·T(2) + (2^k − 2)
+     = n/2 + n − 2 = 3n/2 − 2 ∈ Θ(n)</div>
+</div></details>
+<div class="lesson" data-lesson="mq6"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q7　最大連續子序列和</b><span class="pill lo">20 分</span><span class="pill md">DP 新題</span></div><div class="q-body">
+<!-- M7 -->
+<div class="q"><div class="q-head"><b>Q7　最大連續子序列和</b><span class="pill md">DP</span><span class="pill lo">20 分</span></div><div class="q-body">
 <div class="en">Given n real values, find the maximum sum of any contiguous sublist (e.g., 4, 12, −17, 5, 8, −2, 7, −3 → 18). (1) Use dynamic programming. (2) Analyze it with order notation.</div>
+<div class="zh">給 n 個實數，找出「連續」子序列的最大和（例：答案 18）。(1) 用動態規劃。(2) 用 order notation 分析。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn7">
 <li><label><input type="checkbox">能正確處理「全部都是負數」<span class="pt">5</span></label></li>
 <li><label><input type="checkbox">範例答案 18 正確<span class="pt">4</span></label></li>
@@ -554,35 +800,53 @@ B[j−1] > A[i] → A 切太左，往右（low = i+1）
 <li><label><input type="checkbox">寫出 DP 狀態轉移方程式<span class="pt">3</span></label></li>
 <li><label><input type="checkbox">分析完整、推導合理、Big-O 正確<span class="pt">5</span></label></li>
 </ul>
-<details><summary>模範答案（Kadane）</summary><div>
+<details><summary>(1) DP 演算法</summary><div>
 <div class="formula">dp[i] = 以 a[i] 結尾的最大連續和
 dp[0] = a[0]
 dp[i] = max(a[i], dp[i−1] + a[i])     （接在前面，或從 a[i] 重新開始）
-答案 = max(dp[0], dp[1], …, dp[n−1])</div>
+答案 = max(dp[0], …, dp[n−1])</div>
+<pre class="code">MaxSub(a, n):
+  cur = a[0]; best = a[0]          // 用 a[0] 初始化，不用 0（全負數才會對）
+  for i = 1 to n-1
+    cur = max(a[i], cur + a[i])
+    best = max(best, cur)
+  return best</pre>
 <div class="tbl"><table><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
 <tr><th>a[i]</th><td>4</td><td>12</td><td>−17</td><td>5</td><td>8</td><td>−2</td><td>7</td><td>−3</td></tr>
 <tr><th>dp[i]</th><td>4</td><td>16</td><td>−1</td><td>5</td><td>13</td><td>11</td><td class="hit">18</td><td>15</td></tr>
 <tr><th>best</th><td>4</td><td>16</td><td>16</td><td>16</td><td>16</td><td>16</td><td class="hit">18</td><td>18</td></tr></table></div>
-<p>i=3 時 dp[2]+5 = 4 &lt; 5，所以從 5 重新開始。答案 18 = 5 + 8 − 2 + 7。</p>
-<p><b>全負數</b>：初始用 best = a[0]（<mark>不要用 0</mark>），例如 −5, −2, −8 答案是 −2。用 0 初始化會錯印 0，這就是那 5 分。</p>
-<p><b>分析</b>：一個 for 迴圈，每個元素 O(1) → T(n) = n − 1 次比較 ∈ <b>Θ(n)</b>；只需前一格，空間 O(1)。</p>
+<p>答案 18 = 5 + 8 − 2 + 7。全負數例：[−5, −2, −8] → −2。</p>
 </div></details>
+<details><summary>(2) 分析</summary><div>
+<p>一個 for 迴圈跑 n − 1 次，每次 2 個 max（常數）→ T(n) = 2(n − 1) ∈ <b>Θ(n)</b>；只記前一格，空間 O(1)。</p>
+</div></details>
+<div class="lesson" data-lesson="mq7"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>Q8　霍夫曼編碼</b><span class="pill lo">20 分</span><span class="pill rep">Ch4 必考</span></div><div class="q-body">
+<!-- M8 -->
+<div class="q"><div class="q-head"><b>Q8　霍夫曼編碼</b><span class="pill rep">Ch4 必考</span><span class="pill lo">20 分</span></div><div class="q-body">
 <div class="en">Given the letter frequencies N 231, A 58, E 126, T 605, S 186, B 149, U 283, W 61, K 132, C 38, L 79, O 111, G 34, I 155: (1) construct the Huffman tree and encode the letters; (2) encode the word "UTCSALGO".</div>
+<div class="zh">依字母頻率 (1) 建出霍夫曼樹並寫出每個字母的編碼；(2) 編碼單字 UTCSALGO。</div>
+<h4>評分重點</h4>
 <ul class="rubric" data-rubric="mn8">
 <li><label><input type="checkbox">Huffman tree 結構正確<span class="pt">5</span></label></li>
 <li><label><input type="checkbox">每個節點的權重都標上<span class="pt">5</span></label></li>
 <li><label><input type="checkbox">依路徑編碼、全部字碼正確<span class="pt">5</span></label></li>
 <li><label><input type="checkbox">UTCSALGO 編碼正確<span class="pt">5</span></label></li>
 </ul>
-<details><summary>答案（左 0 右 1，小的放左邊）</summary><div>
-<div class="formula">合併順序（每次挑最小兩個）：
-G34+C38=72    A58+W61=119   72+L79=151    O111+119=230
+<details><summary>(1) 合併過程、樹與字碼（左 0 右 1，小的放左邊）</summary><div>
+<pre class="code">Huffman(F):
+  PQ = 所有字母（依頻率）
+  for i = 1 to n-1
+    x = PQ.removeMin();  y = PQ.removeMin()
+    z = 新節點(left = x, right = y, freq = x.freq + y.freq)
+    PQ.insert(z)
+  return PQ.removeMin()           // 樹根</pre>
+<div class="formula">G34+C38=72    A58+W61=119   72+L79=151    O111+119=230
 E126+K132=258 B149+151=300  I155+S186=341 230+N231=461
 258+U283=541  300+341=641   461+541=1002  T605+641=1246
 1002+1246=2248（樹根）</div>
+<div class="viz" id="huffTree"></div>
 <div class="tbl"><table><tr><th>字母</th><th>頻率</th><th>字碼</th><th>字母</th><th>頻率</th><th>字碼</th></tr>
 <tr><td>T</td><td>605</td><td class="mono">10</td><td>S</td><td>186</td><td class="mono">1111</td></tr>
 <tr><td>N</td><td>231</td><td class="mono">001</td><td>A</td><td>58</td><td class="mono">00010</td></tr>
@@ -591,11 +855,13 @@ E126+K132=258 B149+151=300  I155+S186=341 230+N231=461
 <tr><td>E</td><td>126</td><td class="mono">0100</td><td>G</td><td>34</td><td class="mono">110100</td></tr>
 <tr><td>K</td><td>132</td><td class="mono">0101</td><td>C</td><td>38</td><td class="mono">110101</td></tr>
 <tr><td>B</td><td>149</td><td class="mono">1100</td><td>I</td><td>155</td><td class="mono">1110</td></tr></table></div>
+</div></details>
+<details><summary>(2) UTCSALGO</summary><div>
 <div class="formula">U   T   C      S    A     L     G      O
 011 10  110101 1111 00010 11011 110100 0000</div>
-<p><b>驗算</b>：總位元 Σ(頻率 × 字碼長度) = 7610 = 所有合併出來的權重相加（72+119+…+2248）。考場上算一次就知道樹有沒有建錯。</p>
-<div class="viz" id="huffTree"></div>
+<p>驗算：Σ(頻率 × 字碼長度) = 7610 = 所有合併權重相加。</p>
 </div></details>
+<div class="lesson" data-lesson="mq8"></div>
 </div></div>
 
 <h2>期中範圍刷題</h2><div class="quiz" data-quiz="ch1,ch2,ch3,ch4"></div>
@@ -728,92 +994,30 @@ s→c→d→b→t    瓶頸 5   累計 19
 <div class="rubric" data-score="p9"></div>
 </div></div>
 </div></section>
-<!-- ================= CH5 ================= -->
 <section class="mod" data-mod="ch5" hidden><div class="wrap">
-<div class="eyebrow">Chapter 5 · Backtracking</div>
-<h1>回溯 Backtracking</h1>
-<div class="box key"><h4>一句話</h4><p><mark>用 DFS 走狀態空間樹，發現某個節點「不可能通往解」（nonpromising）就不再往下，退回上一層換下一條路。</mark>這就是走迷宮：走到死路就回頭。</p></div>
+<div class="eyebrow">Chapter 5 · Backtracking</div><h1>回溯 Backtracking</h1><p class="lede">用 DFS 走狀態空間樹；發現節點不可能通往解（nonpromising）就退回上一層。每題只要換兩件事：<b>每一層代表什麼</b>、<b>promising 條件是什麼</b>。</p>
 <div class="chips" data-terms="backtracking,state space tree,depth-first search,promising,nonpromising,pruned state space tree,n-Queens,sum-of-subsets,m-coloring,Hamiltonian circuit,planar graph"></div>
-
-<h2>核心觀念</h2>
-<ul class="walk">
-<li><span><b>狀態空間樹 state space tree</b>：從樹根到一個葉節點的路徑，就是一組可能的解。暴力法要看完整棵樹（例如 n 個物品有 2ⁿ 個子集合）。</span></li>
-<li><span><b>promising 檢查</b>：每走到一個節點先檢查「它還有沒有可能變成解」。不可能就是 <b>nonpromising</b>，整棵子樹直接剪掉（prune）。</span></li>
-<li><span><b>走訪順序固定</b>：回溯一定用<b>深度優先 DFS</b>（事先決定好的順序）。Branch-and-bound 才可以不限順序。</span></li>
-<li><span><b>效率</b>：最差情況仍然是指數時間，但實際上常常只看很少的節點（4-Queens 只走 27 個、背包只走 13 個）。</span></li>
-</ul>
-<div class="box exam"><h4>回溯演算法的萬用模板（考卷照抄這個架構）</h4>
-<pre class="code">void checknode(node v) {
-  if (promising(v))
-    if (there is a solution at v) write the solution;
-    else
-      for (each child u of v) checknode(u);
-}</pre>
-<p>每一題只要換掉兩件事：<b>樹的每一層代表什麼</b>、<b>promising 的條件是什麼</b>。</p></div>
-
-<h2>n-Queens</h2>
-<p>n 個皇后放在 n×n 棋盤，任兩個不能同列、同行、同對角線。第 i 層 = 第 i 列的皇后放在第幾行，所以暴力法有 nⁿ 個葉節點（n=4 時 4⁴ = 256）。</p>
-<div class="formula">col(i) = 第 i 列皇后所在的行
-同一行：      col(i) == col(k)
-同一對角線：  |col(i) − col(k)| == |i − k|
-promising(i) ⇔ 對所有 k &lt; i，以上兩個都不成立</div>
-<div class="sim" id="sim-queens"></div>
-<div class="tbl"><table><tr><th>n</th><th>暴力 DFS 節點</th><th>n!（不同行）</th><th>回溯節點</th><th>promising 節點</th></tr>
-<tr><td>4</td><td>341</td><td>24</td><td>61</td><td>17</td></tr><tr><td>8</td><td>19,173,961</td><td>40,320</td><td>15,721</td><td>2,057</td></tr></table></div>
-<p style="font-size:14px;color:var(--muted)">回溯節點 61 是「找出全部解」；只找第一個解時只走 27 個（模擬器可以切換）。</p>
-
-<h2>Sum-of-Subsets</h2>
-<p>給 n 個正整數 w₁ ≤ w₂ ≤ … ≤ wₙ（<b>先由小到大排好</b>）和 W，找出所有<b>總和剛好等於 W</b> 的子集合。左分支 = 拿 wᵢ、右分支 = 不拿。</p>
-<div class="formula">weight = 目前已拿的總和；total = 還沒決定的物品總和
-nonpromising ⇔ weight + total &lt; W          （剩下全拿也不夠）
-            或 weight + w(i+1) &gt; W         （連下一個最小的都放不下）
-            （weight == W 時就是解）</div>
-<div class="sim" id="sim-sos"></div>
-
-<h2>m-Coloring 圖形著色</h2>
-<p>用最多 m 種顏色幫<b>無向圖</b>上色，相鄰頂點不能同色。第 i 層 = 第 i 個頂點塗哪個顏色，所以有 mⁿ 種組合。promising：剛塗的顏色跟已塗的相鄰頂點都不同。</p>
-<ul class="walk">
-<li><span><b>平面圖 planar graph</b>：畫在平面上時邊都不交叉。每張地圖都對應一張平面圖（區域 → 頂點，相鄰 → 邊）。</span></li>
-<li><span><b>四色定理</b>：任何平面圖（地圖）用 4 種顏色就夠了。</span></li>
-<li><span>m = 2 時有簡單的多項式演算法；m ≥ 3 時目前沒有找到多項式演算法。沒有 2-著色解時，回溯幾乎要走完整棵樹。</span></li>
-</ul>
-
-<h2>Hamiltonian Circuit 漢米爾頓迴路</h2>
-<p>從一個頂點出發，<b>每個頂點剛好經過一次</b>再回到起點（TSP 的旅程就是一種）。第 0 層是起點，之後每層選一個頂點。</p>
-<div class="formula">回溯條件（三個都要寫）：
-1. 第 i 個頂點必須和第 i−1 個相鄰
-2. 第 n−1 個頂點必須和第 0 個（起點）相鄰
-3. 第 i 個頂點不能和前 i−1 個重複</div>
-<p>最差情況要走 1 + (n−1) + (n−1)² + … + (n−1)ⁿ⁻¹ 個節點；<b>沒有解時，走訪的節點比指數次方還多</b>（不保證走最少的節點）。</p>
-
-<h2>0-1 Knapsack 回溯</h2>
-<p>最佳化問題要等全部搜尋完才知道答案，所以多了兩件事：<b>記錄目前最佳 maxprofit</b>，以及用 <b>Fractional knapsack 的 greedy 算出獲益上限 bound</b>。bound ≤ maxprofit 的節點不可能更好，剪掉。</p>
-<div class="formula">items 依 p/w 由大到小排
-bound = profit + Σ 能整個放進的 p_j + (W − totweight) × p_k / w_k
-promising ⇔ weight &lt; W 且 bound &gt; maxprofit</div>
-<div class="sim" id="sim-knapdfs"></div>
-
-<h2>本章考法</h2>
-<div class="box exam"><ul>
-<li><b>Draw the pruned state space tree</b>：每條邊標「拿／不拿」或「放第幾行」；每個節點寫數值；被剪掉的節點打 ✗ 並寫原因。</li>
-<li><b>How many nodes are checked?</b>：數模擬器裡出現的節點（含被剪掉的）。</li>
-<li><b>Write the promising function</b>：把上面的條件寫成 if。</li>
-<li><b>Time complexity</b>：最差情況寫出樹的節點總數，例如 m-coloring 是 1 + m + m² + … + mⁿ。</li>
-</ul></div>
-<details><summary>自我檢查：回溯和暴力 DFS 差在哪？</summary><div><p>暴力 DFS 會走完整棵狀態空間樹；回溯在每個節點先做 promising 檢查，不可能的子樹直接跳過。兩者都用 DFS 順序，差別只在「有沒有剪枝」。</p></div></details>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-queens" data-jump="queens">n-Queens</a><a href="#t-sos" data-jump="sos">Sum-of-Subsets</a><a href="#t-mcolor" data-jump="mcolor">m-Coloring</a><a href="#t-hamilton" data-jump="hamilton">Hamiltonian Circuit</a><a href="#t-knapdfs" data-jump="knapdfs">0-1 Knapsack（回溯）</a></nav>
+<section class="topic" id="t-queens"><h2>n-Queens</h2><div class="box key"><p>第 i 層 = 第 i 列皇后放第幾行；同行 col(i)=col(k)、同斜線 |col(i)−col(k)| = i−k 就剪掉。</p></div><div class="lesson" data-lesson="queens"></div></section>
+<section class="topic" id="t-sos"><h2>Sum-of-Subsets</h2><div class="box key"><p>先由小到大排序；weight+total &lt; W 或 weight+w<sub>i+1</sub> &gt; W 就剪掉。</p></div><div class="lesson" data-lesson="sos"></div></section>
+<section class="topic" id="t-mcolor"><h2>m-Coloring</h2><div class="box key"><p>第 i 層 = vᵢ 塗什麼顏色；跟已塗色的相鄰頂點同色就剪掉。四色定理：平面圖 4 色一定夠。</p></div><div class="lesson" data-lesson="mcolor"></div></section>
+<section class="topic" id="t-hamilton"><h2>Hamiltonian Circuit</h2><div class="box key"><p>三個條件：相鄰、不重複、最後一個要能回起點。沒有解時節點數可能比指數還多。</p></div><div class="lesson" data-lesson="hamilton"></div></section>
+<section class="topic" id="t-knapdfs"><h2>0-1 Knapsack（回溯）</h2><div class="box key"><p>用分數背包的 greedy 估 bound；weight ≥ W 或 bound ≤ maxprofit 就剪掉。</p></div><div class="lesson" data-lesson="knapdfs"></div></section>
 
 <h2>本章刷題</h2><div class="quiz" data-quiz="ch5"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="ch5"></div></details>
 </div></section>
-
-<!-- ================= CH6 ================= -->
 <section class="mod" data-mod="ch6" hidden><div class="wrap">
-<div class="eyebrow">Chapter 6 · Branch-and-Bound</div>
-<h1>分支界限 Branch-and-Bound</h1>
-<div class="box key"><h4>一句話</h4><p><mark>跟回溯一樣用狀態空間樹，但只用在最佳化問題，而且每個節點都算一個 bound（能做到的最好值）。bound 不可能贏過目前最佳解，就剪掉；最佳優先搜尋會先展開 bound 最好的節點。</mark></p></div>
-<div class="chips" data-terms="branch-and-bound,bound,best-first search,breadth-first search,maxprofit,minlength,priority queue,optimal tour,abductive inference,Bayesian network"></div>
-
-<h2>回溯 vs 分支界限（是非題最愛）</h2>
+<div class="eyebrow">Chapter 6 · Branch-and-Bound</div><h1>分支界限 Branch-and-Bound</h1><p class="lede">只用在最佳化問題。每個節點算 bound：最大化問題是上限、最小化問題是下限；bound 不可能贏過目前最佳就剪掉。best-first 每次展開 bound 最好的節點。</p>
+<div class="chips" data-terms="branch-and-bound,bound,best-first search,breadth-first search,maxprofit,minlength,priority queue,optimal tour,abductive inference"></div>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-knapbfs" data-jump="knapbfs">0-1 Knapsack：Breadth-First</a><a href="#t-knapbest" data-jump="knapbest">0-1 Knapsack：Best-First</a><a href="#t-tsp" data-jump="tsp">TSP</a><a href="#t-job" data-jump="job">Job Assignment（去年期末考過）</a></nav>
+<section class="topic" id="t-knapbfs"><h2>0-1 Knapsack：Breadth-First</h2><div class="box key"><p>用 queue 一層一層展開。效能不一定比回溯好（17 個節點 vs 13 個）。</p></div><div class="lesson" data-lesson="knapbfs"></div></section>
+<section class="topic" id="t-knapbest"><h2>0-1 Knapsack：Best-First</h2><div class="box key"><p>用 priority queue，bound 最大的先展開；取出時再檢查一次 bound ≤ maxprofit。</p></div><div class="lesson" data-lesson="knapbest"></div></section>
+<section class="topic" id="t-tsp"><h2>TSP</h2><div class="box key"><p>bound = 已走長度 + 每個還沒離開的頂點的最短可走邊（下限）。</p></div><div class="lesson" data-lesson="tsp"></div></section>
+<section class="topic" id="t-job"><h2>Job Assignment（去年期末考過）</h2><div class="box key"><p>bound = 已指派成本 + 每個還沒指派的工人在剩下工作中最便宜的（下限）。</p></div><div class="lesson" data-lesson="job"></div></section>
+<h2>回溯 vs 分支界限</h2>
 <div class="tbl"><table>
 <tr><th></th><th class="l">Backtracking</th><th class="l">Branch-and-Bound</th></tr>
 <tr><td>相同</td><td class="l" colspan="2">都用 <b>state space tree</b> 解問題</td></tr>
@@ -826,86 +1030,20 @@ promising ⇔ weight &lt; W 且 bound &gt; maxprofit</div>
 <li><span><b>Best-first + B&amp;B</b>：BFS 的簡單修改，用 priority queue，每次挑 <b>bound 最好</b>的節點展開（背包只要 11 個）。節點從 queue 取出時要再檢查一次 bound，因為 maxprofit 可能已經變大了。</span></li>
 </ul>
 
-<h2>0-1 Knapsack：三種走法比一比</h2>
-<p>n = 4，W = 16，物品依 p/w 排好：(p, w) = (40, 2)、(30, 5)、(50, 10)、(10, 5)。點節點可以看 bound 算式。</p>
-<div class="sim" id="sim-knapbb"></div>
-
-<h2>TSP：bound 是「下限」</h2>
-<p>背包要 profit 越大越好，所以 bound 是<b>上限</b>；TSP 要長度越短越好，所以 bound 是<b>下限</b>：promising ⇔ bound &lt; minlength。</p>
-<div class="box key"><h4>TSP 的 bound 怎麼算</h4>
-<p>每個頂點都要「離開」剛好一次，所以把每個頂點離開時<b>可能的最小邊</b>加起來，就是長度的下限：</p>
-<div class="formula">根 [1]：min(v1 列) + min(v2 列) + … + min(v5 列)
-       = 4 + 7 + 4 + 2 + 4 = 21
-節點 [1, 2]：已走 v1→v2 = 14
-  v2 離開：不能回 v1、不能到自己 → min(7, 8, 7) = 7
-  v3 離開：不能到 v2（v2 已經有人進來）→ min(4, 7, 16) = 4
-  v4：min(11, 9, 2) = 2    v5：min(18, 17, 4) = 4
-  bound = 14 + 7 + 4 + 2 + 4 = 31</div>
-<p>口訣：<b>走過的邊照算；還沒離開的點取「能去的地方」裡最短的。</b>已經被進入過的點不能再去；最後一個點在還沒走完前不能回 v1；其他點可以回 v1。</p></div>
-<div class="sim" id="sim-tsp"></div>
-
-<h2>工作指派 Job Assignment（去年期末考過）</h2>
-<p>N 個工人、N 個工作，一人一個，總成本最小。這是最小化問題，bound 是<b>下限</b>：</p>
-<div class="formula">bound = 已指派的成本 ＋ 每個還沒指派的工人在「還沒被選走的工作」中最便宜的那個
-bound ≥ 目前最佳總成本 → 剪掉</div>
-<p>Greedy（每個人輪流挑最便宜的）不保證最佳。完整題目和逐步模擬器在 <button data-go="final-old">期末考古題 Q4</button>。</p>
-
-<h2>假說推論（診斷）Abductive Inference</h2>
-<p>給一組症狀 S，在 n 種疾病裡找出最可能的疾病組合 D（讓 p(D|S) 最大）。狀態空間樹：<b>往左 = 加入這個疾病，往右 = 排除</b>，跟背包的「拿／不拿」一樣。bound 的依據：<b>一組疾病的機率 ≥ 這組疾病再加上其他疾病的機率</b>，所以 p(D) 可以當成子樹的上限。用 Bayesian network 表示疾病與症狀的機率關係。</p>
-
-<h2>本章考法</h2>
-<div class="box exam"><ul>
-<li>題目會指定 <b>breadth-first</b> 或 <b>best-first</b>，兩種的展開順序不一樣，看清楚。</li>
-<li>每個節點寫三個數：<b>profit、weight、bound</b>（TSP 寫路徑和 bound）。<mark>bound 一定要寫算式</mark>，只寫數字會被扣一半。</li>
-<li>標出 maxprofit／minlength 每次更新的時間點。</li>
-<li>被剪掉的節點寫原因：weight &gt; W、bound ≤ maxprofit、bound ≥ minlength。</li>
-</ul></div>
-
+<div class="box"><h4>Abductive Inference（診斷）</h4><p>由症狀找最可能的疾病組合。左 = 加入疾病、右 = 排除；因為「一組疾病的機率 ≥ 再加其他疾病的機率」，p(D) 可以當成上限來剪枝。用 Bayesian network 表示機率關係。</p></div>
 <h2>本章刷題</h2><div class="quiz" data-quiz="ch6"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="ch6"></div></details>
 </div></section>
-
-<!-- ================= CH7 ================= -->
 <section class="mod" data-mod="ch7" hidden><div class="wrap">
-<div class="eyebrow">Chapter 7 · Computational Complexity: Sorting</div>
-<h1>排序與計算複雜度</h1>
-<div class="box key"><h4>一句話</h4><p><mark>計算複雜度分析不是在找更快的演算法，而是在證明「任何演算法都不可能比某個下限更快」。只靠比較 key 的排序，下限是 Ω(n lg n)。</mark></p></div>
-<div class="chips" data-terms="computational complexity analysis,lower bound,in-place sort,stable sort,inversion,transpose,insertion sort,selection sort,exchange sort,heapsort,heap property,essentially complete binary tree,siftdown,decision tree,radix sort"></div>
-
-<h2>兩個方向看一個問題</h2>
-<ul class="walk">
-<li><span><b>發展更有效率的演算法</b>：矩陣相乘 n³ → Strassen n^2.81 → n^2.38。</span></li>
-<li><span><b>證明不可能更好（下限）</b>：矩陣相乘至少要 Ω(n²)；只用 key 比較的排序至少要 Ω(n lg n)。</span></li>
-</ul>
-
-<h2>平方時間的排序</h2>
-<div class="tbl"><table>
-<tr><th>演算法</th><th>key 比較（最差）</th><th>key 比較（平均）</th><th>指派紀錄（最差）</th><th>額外空間</th></tr>
-<tr><td>Exchange sort</td><td>n(n−1)/2</td><td>n(n−1)/2</td><td>3n(n−1)/2</td><td>in-place</td></tr>
-<tr><td>Insertion sort</td><td>n(n−1)/2</td><td>≈ n²/4</td><td>≈ n²/2</td><td>in-place</td></tr>
-<tr><td>Selection sort</td><td>n(n−1)/2</td><td>n(n−1)/2</td><td><b>3(n−1)</b></td><td>in-place</td></tr>
-</table></div>
-<p><b>結論</b>：比較次數 selection = insertion；<b>指派次數 selection 比較好</b>（每圈只在最後交換一次）。insertion 優於 exchange。一次交換要 3 次指派（temp = a; a = b; b = temp）。</p>
-
-<h2>倒置 Inversion：為什麼這些排序一定要 n² 時間？</h2>
-<p><b>倒置</b>：一對 (kᵢ, kⱼ) 滿足 i &lt; j 但 kᵢ &gt; kⱼ（前面的比較大）。排序就是把所有倒置消掉。</p>
-<div class="formula">[3, 2, 4, 1, 6, 5] 的倒置：(3,2) (3,1) (2,1) (4,1) (6,5) → 5 個
-最多：[n, n−1, …, 1] 有 n(n−1)/2 個
-一個排列 + 它的轉置（倒過來）合起來剛好 n(n−1)/2 個倒置
-→ 平均每個排列有 n(n−1)/4 個</div>
-<p><b>定理</b>：每次比較最多只消掉 1 個倒置的演算法（insertion、selection、exchange），最差至少 n(n−1)/2 次、平均至少 n(n−1)/4 次比較 → <mark>不可能優於平方時間</mark>。</p>
-<div class="box"><h4>算倒置練習</h4><div class="ctrl"><input type="text" id="invIn" value="5,1,4,2,3" aria-label="輸入陣列"><button id="invBtn" class="primary">算倒置</button></div><div id="invOut" style="margin-top:8px"></div></div>
-
-<h2>Heapsort</h2>
-<ul class="walk">
-<li><span><b>本質完整二元樹 essentially complete binary tree</b>：到 d−1 層是完整二元樹，第 d 層的節點都靠左。</span></li>
-<li><span><b>Heap</b>：本質完整二元樹 + <b>heap property</b>：每個節點的值 ≥ 子節點。存在陣列裡：index i 的孩子是 2i+1、2i+2（0-based）。</span></li>
-<li><span><b>流程</b>：先把陣列建成 heap → 重複「樹根（最大）跟最後一個交換、heap 少一個、對新樹根 siftdown」。</span></li>
-<li><span><b>效率</b>：建 heap O(n)，之後 n−1 次各 lg n → <b>Θ(n lg n)</b>，最差約 2n lg n 次比較；<b>in-place</b>；<b>不穩定</b>。</span></li>
-</ul>
-<div class="sim" id="sim-heap"></div>
-
-<h2>三種 Θ(n lg n) 排序比較</h2>
+<div class="eyebrow">Chapter 7 · Computational Complexity: Sorting</div><h1>排序與計算複雜度</h1><p class="lede">計算複雜度分析是證明「任何演算法都不可能比下限更快」。只靠比較 key 的排序，下限是 Ω(n lg n)。</p>
+<div class="chips" data-terms="computational complexity analysis,lower bound,in-place sort,stable sort,inversion,insertion sort,selection sort,exchange sort,heapsort,heap property,siftdown,decision tree,radix sort"></div>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-insertion" data-jump="insertion">Insertion Sort 與倒置</a><a href="#t-heapsort" data-jump="heapsort">Heapsort</a><a href="#t-dtree" data-jump="dtree">排序下限：決策樹</a><a href="#t-radix" data-jump="radix">Radix Sort</a></nav>
+<section class="topic" id="t-insertion"><h2>Insertion Sort 與倒置</h2><div class="box key"><p>每次比較最多消掉 1 個倒置 → 最差 n(n−1)/2、平均 n(n−1)/4，不可能優於 Θ(n²)。</p></div><div class="lesson" data-lesson="insertion"></div></section>
+<section class="topic" id="t-heapsort"><h2>Heapsort</h2><div class="box key"><p>makeheap 從 ⌊n/2⌋−1 往回 siftdown；之後反覆「樹根換到最後、siftdown」。Θ(n lg n)、in-place、不穩定。</p></div><div class="lesson" data-lesson="heapsort"></div></section>
+<section class="topic" id="t-dtree"><h2>排序下限：決策樹</h2><div class="box key"><p>n! 片葉子 → 深度 ≥ ⌈lg n!⌉ ∈ Ω(n lg n)。</p></div><div class="lesson" data-lesson="dtree"></div></section>
+<section class="topic" id="t-radix"><h2>Radix Sort</h2><div class="box key"><p>從最低位開始分堆、收回；Θ(numdigits·n)，不靠比較。</p></div><div class="lesson" data-lesson="radix"></div></section>
+<h2>排序比較表</h2>
 <div class="tbl"><table>
 <tr><th>演算法</th><th>比較次數</th><th>額外空間</th><th>穩定？</th></tr>
 <tr><td>Mergesort</td><td>W ≈ n lg n</td><td>Θ(n)</td><td class="ok">穩定</td></tr>
@@ -914,78 +1052,35 @@ bound ≥ 目前最佳總成本 → 剪掉</div>
 </table></div>
 <div class="box warn"><h4>穩定性（課堂是非題考過）</h4><p><b>穩定 stable</b>：相同的 key 排序後保持原本的先後順序。<b>Bubble、Insertion、Merge 是穩定的；Quick、Selection、Heap 不穩定。</b></p></div>
 
-<h2>排序下限 Ω(n lg n)：決策樹</h2>
-<p>任何只比較 key 的排序法，都可以畫成一棵<b>二元決策樹</b>：每個內部節點是一次比較（a &lt; b?），每個葉節點是一種排序結果。n 個相異 key 有 <b>n! 種排列</b>，所以樹至少要有 n! 個葉節點。</p>
-<div class="formula">深度 d 的二元樹最多 2^d 個葉節點
-2^d ≥ n!   →   d ≥ ⌈lg(n!)⌉
-lg(n!) ≥ n lg n − 1.45n   →   最差比較次數 ∈ Ω(n lg n)
-（平均情況也一樣是 Ω(n lg n)）</div>
-<p>n = 3：3! = 6 個葉節點，深度至少 ⌈lg 6⌉ = 3 次比較。</p>
-
-<h2>Radix Sort：不靠比較</h2>
-<p>知道 key 是固定位數的十進位數時，<b>從個位開始</b>，每一輪依某一位分成 0～9 堆（同一堆保持原順序），再依序收回。</p>
-<div class="sim" id="sim-radix"></div>
-<p><b>複雜度 Θ(numdigits × n)</b>。位數少時近似線性；但如果 key 都不同，位數至少 lg n，所以不一定比 Θ(n lg n) 好；位數跟 n 一樣多時會變 Θ(n²)。</p>
 
 <h2>本章刷題</h2><div class="quiz" data-quiz="ch7"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="ch7"></div></details>
 </div></section>
-
-<!-- ================= CH8 ================= -->
 <section class="mod" data-mod="ch8" hidden><div class="wrap">
-<div class="eyebrow">Chapter 8 · More Computational Complexity: Searching</div>
-<h1>搜尋問題</h1>
-<div class="box key"><h4>一句話</h4><p><mark>只靠比較 key 的搜尋，最差至少要 ⌊lg n⌋ + 1 次比較，二元搜尋已經是最好；想更快就要用 key 本身的資訊（內插、雜湊），或換資料結構（樹）。</mark></p></div>
-<div class="chips" data-terms="searching problem,interpolation search,robust interpolation search,binary search tree,AVL tree,B-tree,2-3 tree,hashing,hash function,collision,open addressing,linear probing,separate chaining,selection problem,median,tournament"></div>
-
-<h2>搜尋下限</h2>
-<p>二元搜尋與循序搜尋都可以畫成<b>決策樹</b>。n 個 key、只靠比較的搜尋演算法，決策樹至少有 n 個比較節點，深度至少 ⌊lg n⌋ → <b>最差至少 ⌊lg n⌋ + 1 次比較</b>。二元搜尋剛好達到，所以它是最佳的（最差與平均都是）。</p>
-
-<h2>內插搜尋 Interpolation Search</h2>
-<p>假設 key 平均分布，用比例預測位置，像翻字典找「Z」會直接翻到最後面：</p>
-<div class="formula">mid = low + ⌊ (x − S[low]) × (high − low) / (S[high] − S[low]) ⌋</div>
-<p>平均 <b>lg(lg n)</b> 次比較；但分布很不平均時（例如 1, 2, …, 9, 100）預測一直偏，會<b>退化成接近循序搜尋</b>，最差 Θ(n)。<b>強健內插搜尋</b>加一個 gap，讓 mid 至少離 low、high 一段距離，最差 Θ((lg n)²)。</p>
-<div class="sim" id="sim-interp"></div>
-
-<h2>動態搜尋要用樹</h2>
-<ul class="walk">
-<li><span><b>靜態搜尋</b>：資料一次放好不再變（作業系統指令）→ 陣列 + 二元搜尋就好。<b>動態搜尋</b>：常新增刪除（訂位系統）→ 陣列要搬資料，不適合。</span></li>
-<li><span><b>BST</b>：左子樹都小於節點、右子樹都大於節點，中序走訪是排好的。搜尋最多比較「樹高」次；依排好的順序插入會變成<b>歪斜樹</b>，退化成 Θ(n)。</span></li>
-<li><span><b>刪除</b>三種情況：樹葉直接刪；只有一棵子樹就接上去；兩棵子樹就用<b>右子樹最小值（中序後繼）</b>或左子樹最大值取代。</span></li>
-<li><span><b>AVL tree</b>：每個節點左右子樹高度差 ≤ 1，插入後用 LL、RR、LR、RL 四種旋轉恢復平衡。</span></li>
-<li><span><b>B-tree</b>：m 元搜尋樹，所有葉節點在同一層、每個節點至少半滿，適合外部（磁碟）搜尋。<b>2-3 tree</b> = 3 階 B-tree：每個節點 1～2 個 key、2～3 個指標。</span></li>
-</ul>
-<div class="box"><h4>BST 插入練習</h4><div class="ctrl"><input type="text" id="bstIn" value="51,70,39,45,63,80,20,42,75,10,49" aria-label="輸入插入順序" style="flex:1 1 220px"><button id="bstBtn" class="primary">建樹</button></div><div class="viz" id="bstOut" style="margin-top:8px"></div></div>
-
-<h2>雜湊 Hashing</h2>
-<p>用雜湊函數把 key 直接換算成位置，例如 h(key) = key mod 13，平均 O(1) 就能找到。不同 key 算到同一格叫<b>碰撞 collision</b>，處理方法：<b>開放位址法</b>（線性探測、重雜湊）或<b>分別鏈結法 separate chaining</b>（同一格用串列串起來）。</p>
-<div class="sim" id="sim-hash"></div>
-
-<h2>選拔問題 Selection Problem</h2>
-<p>在<b>沒排序</b>的 n 個 key 裡找第 k 大（或第 k 小）。</p>
-<div class="tbl"><table>
-<tr><th class="l">要找什麼</th><th class="l">方法</th><th>比較次數</th></tr>
-<tr><td class="l">最大</td><td class="l">一個一個比</td><td>n − 1（下限，不可能更少）</td></tr>
-<tr><td class="l">最大和最小</td><td class="l">各掃一次</td><td>2(n − 1)</td></tr>
-<tr><td class="l">最大和最小</td><td class="l">兩兩成對：大的跟 large 比、小的跟 small 比</td><td>⌈3n/2⌉ − 2（最佳）</td></tr>
-<tr><td class="l">次大</td><td class="l">找兩次最大</td><td>2n − 3</td></tr>
-<tr><td class="l">次大</td><td class="l"><b>錦標賽</b>：次大一定輸給冠軍，只比「輸給冠軍的人」</td><td>n + ⌈lg n⌉ − 2</td></tr>
-<tr><td class="l">第 k 小</td><td class="l">median of medians：5 個一組找中位數，遞迴找中位數的中位數當 pivot</td><td>最差 Θ(n)</td></tr>
-</table></div>
-<div class="sim" id="sim-tour"></div>
-<div class="box exam"><h4>課後 Quiz：油管問題（很可能出現在期末）</h4><p>東西向主油管要讓 n 口井的南北向支管總長最小 → 主油管放在<b>所有井 y 座標的中位數</b>；用 median of medians 在 <b>Θ(n)</b> 找到。完整答案見 <button data-go="final-pred">模擬期末考 P7</button>。</p></div>
+<div class="eyebrow">Chapter 8 · Searching</div><h1>搜尋問題</h1><p class="lede">只靠比較的搜尋最差至少 ⌊lg n⌋+1 次，二元搜尋已經最佳；想更快要用 key 本身的資訊（內插、雜湊）或換資料結構（樹）。</p>
+<div class="chips" data-terms="searching problem,interpolation search,binary search tree,AVL tree,B-tree,2-3 tree,hashing,hash function,collision,separate chaining,linear probing,selection problem,median,tournament,median of medians"></div>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-interp" data-jump="interp">內插搜尋 vs 二元搜尋</a><a href="#t-bst" data-jump="bst">BST 插入與刪除</a><a href="#t-avl" data-jump="avl">AVL 旋轉</a><a href="#t-hash" data-jump="hash">雜湊</a><a href="#t-maxmin" data-jump="maxmin">同時找最大最小</a><a href="#t-tournament" data-jump="tournament">錦標賽找次大值</a><a href="#t-mom" data-jump="mom">Selection：Median of Medians</a></nav>
+<section class="topic" id="t-interp"><h2>內插搜尋 vs 二元搜尋</h2><div class="box key"><p>mid = low + ⌊(x−S[low])(high−low)/(S[high]−S[low])⌋；平均 lg(lg n)，分布不均會退化。</p></div><div class="lesson" data-lesson="interp"></div></section>
+<section class="topic" id="t-bst"><h2>BST 插入與刪除</h2><div class="box key"><p>刪除三種情況：樹葉、一個孩子、兩個孩子（用中序後繼取代）。</p></div><div class="lesson" data-lesson="bst"></div></section>
+<section class="topic" id="t-avl"><h2>AVL 旋轉</h2><div class="box key"><p>|左高 − 右高| ≤ 1；失衡時依新節點方向做 LL、RR、LR、RL。B-tree／2-3 tree 則是讓所有葉節點同一層。</p></div><div class="lesson" data-lesson="avl"></div></section>
+<section class="topic" id="t-hash"><h2>雜湊</h2><div class="box key"><p>h(key) = key mod m；碰撞用分別鏈結或開放位址（線性探測）。</p></div><div class="lesson" data-lesson="hash"></div></section>
+<section class="topic" id="t-maxmin"><h2>同時找最大最小</h2><div class="box key"><p>兩兩配對 ⌈3n/2⌉ − 2 次（最佳）。</p></div><div class="lesson" data-lesson="maxmin"></div></section>
+<section class="topic" id="t-tournament"><h2>錦標賽找次大值</h2><div class="box key"><p>n + ⌈lg n⌉ − 2 次：次大的人只可能輸給冠軍。</p></div><div class="lesson" data-lesson="tournament"></div></section>
+<section class="topic" id="t-mom"><h2>Selection：Median of Medians</h2><div class="box key"><p>5 個一組取中位數 → 中位數的中位數當 pivot → partition，最差 Θ(n)。油管問題就是找 y 座標中位數。</p></div><div class="lesson" data-lesson="mom"></div></section>
 
 <h2>本章刷題</h2><div class="quiz" data-quiz="ch8"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="ch8"></div></details>
 </div></section>
-
-<!-- ================= CH9 ================= -->
 <section class="mod" data-mod="ch9" hidden><div class="wrap">
-<div class="eyebrow">Chapter 9 · Computational Complexity and Intractability</div>
-<h1>NP 理論</h1>
-<div class="box key"><h4>一句話</h4><p><mark>TSP、0-1 背包等上千個問題「一樣難」：只要其中一個有多項式演算法，全部都有；但沒人找到，也沒人證明不可能。這些叫 NP-complete。</mark></p></div>
-<div class="chips" data-terms="intractable,polynomial-time algorithm,input size,decision problem,optimization problem,P,NP,nondeterministic algorithm,guessing stage,verification stage,NP-complete,NP-hard,CNF-Satisfiability,clause,literal,conjunctive normal form,polynomial-time reducible,halting problem,approximation algorithm,bin packing,clique,chromatic number"></div>
-
+<div class="eyebrow">Chapter 9 · Intractability</div><h1>NP 理論</h1><p class="lede">TSP、0-1 背包等問題「一樣難」：只要一個有多項式演算法，全部都有；目前沒人找到，也沒人證明不可能。</p>
+<div class="chips" data-terms="intractable,polynomial-time algorithm,input size,decision problem,optimization problem,P,NP,nondeterministic algorithm,guessing stage,verification stage,NP-complete,NP-hard,CNF-Satisfiability,clause,literal,approximation algorithm,bin packing,clique"></div>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-npverify" data-jump="npverify">證明決策問題屬於 NP</a><a href="#t-sat" data-jump="sat">CNF-Satisfiability</a><a href="#t-tspapprox" data-jump="tspapprox">近似演算法：TSP 用 MST</a><a href="#t-binpack" data-jump="binpack">Bin Packing</a></nav>
+<section class="topic" id="t-npverify"><h2>證明決策問題屬於 NP</h2><div class="box key"><p>寫兩階段：guessing stage 猜答案、verification stage 多項式時間驗證。</p></div><div class="lesson" data-lesson="npverify"></div></section>
+<section class="topic" id="t-sat"><h2>CNF-Satisfiability</h2><div class="box key"><p>literal、clause、CNF 的定義；驗證一組指派是多項式時間 → ∈ NP；Cook：NP-complete。</p></div><div class="lesson" data-lesson="sat"></div></section>
+<section class="topic" id="t-tspapprox"><h2>近似演算法：TSP 用 MST</h2><div class="box key"><p>滿足三角不等式時，MST 繞一圈再跳過重複點，長度 &lt; 2 × 最佳。</p></div><div class="lesson" data-lesson="tspapprox"></div></section>
+<section class="topic" id="t-binpack"><h2>Bin Packing</h2><div class="box key"><p>first-fit 與 nonincreasing first-fit；近似演算法不保證最佳。</p></div><div class="lesson" data-lesson="binpack"></div></section>
 <h2>名詞一次搞懂（是非題的地雷區）</h2>
 <div class="tbl"><table>
 <tr><th class="l">名詞</th><th class="l">正確定義</th><th class="l">常見陷阱</th></tr>
@@ -1000,13 +1095,6 @@ lg(n!) ≥ n lg n − 1.45n   →   最差比較次數 ∈ Ω(n lg n)
 <tr><td class="l">NP-hard</td><td class="l">某個 NP-complete 問題能多項式化約到它（至少一樣難）</td><td class="l">不一定在 NP，也不一定是決策問題</td></tr>
 </table></div>
 
-<h2>問題的三大類</h2>
-<ol>
-<li><b>已經找到多項式演算法</b>：排序 Θ(n lg n)、搜尋 Θ(lg n)、矩陣鏈乘法 Θ(n³)；最短路徑、最佳二元搜尋樹、MST（暴力法是指數，但有多項式演算法）。</li>
-<li><b>已證明 intractable</b>：(a) 要求的<b>輸出</b>本身就是指數量，例如「列出所有漢米爾頓迴路」（完全圖有 (n−1)! 個）。但只要求找一個迴路就不屬於這類。(b) <b>不可判定 undecidable</b>，例如 halting problem。</li>
-<li><b>還沒證明 intractable、也還沒找到多項式演算法</b>：0-1 背包、TSP、Sum-of-subsets、m-coloring（m ≥ 3）、漢米爾頓迴路、假說推論。只能用回溯、B&amp;B、近似演算法處理。</li>
-</ol>
-
 <h2>Optimization vs Decision</h2>
 <div class="tbl"><table>
 <tr><th class="l">問題</th><th class="l">Optimization</th><th class="l">Decision（多一個參數）</th></tr>
@@ -1018,81 +1106,29 @@ lg(n!) ≥ n lg n − 1.45n   →   最差比較次數 ∈ Ω(n lg n)
 <p><b>關係</b>：如果最佳化問題有多項式演算法，對應的決策問題也一定有（解出最佳值再跟參數比就好）。例如最佳 tour 長 120：d ≥ 120 答 yes，d &lt; 120 答 no。</p>
 <p><b>Clique</b>：無向圖中的一組頂點，<b>兩兩都相鄰</b>。maximal clique 是「最大的」clique。</p>
 
-<h2>CNF-Satisfiability</h2>
-<div class="formula">literal  = 一個邏輯變數或它的否定：x₁、¬x₂
-clause   = 用 OR（∨）連起來的 literals：(x₁ ∨ ¬x₂ ∨ x₃)
-CNF      = 用 AND（∧）連起來的 clauses：(x₁ ∨ x₂) ∧ (¬x₁ ∨ x₃) ∧ (¬x₂)
-CNF-SAT decision problem：給一個 CNF 運算式，是否存在一組真假值讓它為真？</div>
-<div class="box"><h4>試試看：找一組讓下式為真的指派</h4><p class="mono">(x₁ ∨ x₂) ∧ (¬x₁ ∨ x₃) ∧ (¬x₂ ∨ ¬x₃)</p><div class="ctrl" id="satCtrl"></div><div id="satOut" class="msg" style="margin-top:8px"></div></div>
+<h2>問題的三大類</h2>
+<ol>
+<li><b>已經找到多項式演算法</b>：排序 Θ(n lg n)、搜尋 Θ(lg n)、矩陣鏈乘法 Θ(n³)；最短路徑、最佳二元搜尋樹、MST（暴力法是指數，但有多項式演算法）。</li>
+<li><b>已證明 intractable</b>：(a) 要求的<b>輸出</b>本身就是指數量，例如「列出所有漢米爾頓迴路」（完全圖有 (n−1)! 個）。但只要求找一個迴路就不屬於這類。(b) <b>不可判定 undecidable</b>，例如 halting problem。</li>
+<li><b>還沒證明 intractable、也還沒找到多項式演算法</b>：0-1 背包、TSP、Sum-of-subsets、m-coloring（m ≥ 3）、漢米爾頓迴路、假說推論。只能用回溯、B&amp;B、近似演算法處理。</li>
+</ol>
 
-<h2>處理 NP-hard 問題</h2>
-<ul class="walk">
-<li><span>回溯、B&amp;B（最差指數，但很多實例很快）</span></li>
-<li><span>找只對某一類實例有效的演算法</span></li>
-<li><span><b>近似演算法 approximation algorithm</b>：<b>不保證最佳</b>，但保證離最佳不遠。</span></li>
-</ul>
-<div class="box key"><h4>兩個經典近似</h4>
-<p><b>TSP（滿足三角不等式 W(u,v) ≤ W(u,y) + W(y,v)）</b>：先建 MST，沿著 MST 走一圈（每條邊走兩次 = 2·cost(MST)），再用三角不等式跳過重複的點 → <b>minapprox &lt; 2 × mindist</b>。加上奇數度頂點的 matching（Christofides）可到 <b>&lt; 1.5 × OPT</b>。</p>
-<p><b>Bin packing</b>（物品大小 0 &lt; sᵢ ≤ 1，每個箱子容量 1，求最少箱子數）：<b>first-fit</b> 放進第一個放得下的箱子；先由大到小排再 first-fit（<b>nonincreasing first-fit</b>）保證 &lt; 1.5 × OPT。</p></div>
-<div class="sim" id="sim-bin"></div>
 
 <h2>本章刷題</h2><div class="quiz" data-quiz="ch9"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="ch9"></div></details>
 </div></section>
-
-<!-- ================= CHX ================= -->
 <section class="mod" data-mod="chx" hidden><div class="wrap">
-<div class="eyebrow">Chapter X · Selected Topics</div>
-<h1>圖論專題・最大流量</h1>
-<div class="box key"><h4>一句話</h4><p><mark>Ford-Fulkerson：在剩餘圖 residual graph 上一直找 s 到 t 的增廣路徑 augmenting path，把瓶頸量推過去，直到找不到為止，就是最大流量。</mark></p></div>
-<div class="chips" data-terms="graph,vertex,edge,degree,in-degree,out-degree,adjacent,incident,subgraph,simple path,cycle,connected component,strongly connected,Eulerian cycle,flow network,source,sink,capacity,residual graph,augmenting path,bipartite graph,matching,maximum matching,chromatic number,L(2,1)-labeling,node ranking"></div>
-
-<h2>圖論名詞</h2>
-<div class="tbl"><table>
-<tr><th class="l">名詞</th><th class="l">意思</th></tr>
-<tr><td class="l">degree 分支度</td><td class="l">頂點連接的邊數；有向圖分 in-degree（箭頭指向它）與 out-degree（從它出發）</td></tr>
-<tr><td class="l">adjacent 相鄰／incident 附著</td><td class="l">頂點和頂點相鄰；邊附著在它的兩個端點上</td></tr>
-<tr><td class="l">simple path／cycle</td><td class="l">除頭尾外頂點不重複／頭尾相同的簡單路徑</td></tr>
-<tr><td class="l">connected component</td><td class="l">最大的連通子圖</td></tr>
-<tr><td class="l">strongly connected</td><td class="l">有向圖中任兩點 u、v 都有 u→v 和 v→u 的路徑</td></tr>
-<tr><td class="l">Eulerian cycle</td><td class="l">每條邊剛好走一次回到起點；存在 ⇔ 連通且<b>每個頂點都是偶數度</b>（七橋問題不可能）</td></tr>
-</table></div>
-
-<h2>最大流量 Maximum Flow</h2>
-<ul class="walk">
-<li><span><b>Flow network</b>：連通有向圖，每條邊有非負容量 c(e)，一個 source s、一個 sink t。</span></li>
-<li><span><b>兩個限制</b>：容量限制 0 ≤ f(e) ≤ c(e)；流量守恆（s、t 以外，流入 = 流出）。</span></li>
-<li><span><b>目標</b>：讓從 s 流出的總量 v(f) 最大（<b>不是最小</b>，課堂是非題陷阱）。</span></li>
-<li><span><b>Residual graph</b>：還能多流的邊放正向邊（容量 c − f）；已經有流量的邊放反向邊（容量 f，代表可以「退回」）。</span></li>
-<li><span><b>多個 source／sink</b>：加一個超級 source 連到所有 sᵢ、一個超級 sink 從所有 tᵢ 連入，容量設無限大。</span></li>
-</ul>
-<div class="sim" id="sim-flow"></div>
-<p><b>最大流最小割</b>：最大流量 = 最小割的容量。找完之後，用「剩餘圖中從 s 還走得到的點」當一邊，就能找到最小割來驗算。</p>
-
-<h2>二分圖匹配</h2>
-<ul class="walk">
-<li><span><b>Bipartite graph</b>：頂點分成 L、R 兩群，所有邊都在 L 和 R 之間。</span></li>
-<li><span><b>Matching</b>：一組邊，<b>每個頂點最多被一條邊碰到</b>。Maximum matching 是邊數最多的 matching。</span></li>
-<li><span><b>用最大流解</b>：s 連到 L 每個點、R 每個點連到 t、原本的邊從 L 指向 R，容量全部設 1，最大流量 = 最大匹配數。</span></li>
-</ul>
-
-<h2>著色延伸</h2>
-<div class="tbl"><table>
-<tr><th class="l">圖</th><th>χ（chromatic number）</th><th>ranking number r</th></tr>
-<tr><td class="l">路徑 P₅、P₆</td><td>2</td><td>3</td></tr>
-<tr><td class="l">偶數環 C₆</td><td>2</td><td>4</td></tr>
-<tr><td class="l">奇數環 C₅</td><td>3</td><td>4</td></tr>
-</table></div>
-<ul class="walk">
-<li><span><b>應用</b>：化學品儲存（不相容的放不同倉庫）、排課（衝堂的課不同時段）都是著色問題：頂點 = 東西，邊 = 不能放一起。</span></li>
-<li><span><b>L(2,1)-labeling</b>：相鄰頂點的標號差 ≥ 2，距離 2 的頂點差 ≥ 1，求最大標號的最小值。</span></li>
-<li><span><b>Node ranking</b>：任何兩端顏色相同的路徑，中間一定有一個顏色更大的點。這些都可以用回溯找最小值。</span></li>
-</ul>
+<div class="eyebrow">Chapter X · Selected Topics</div><h1>圖論・最大流量</h1><p class="lede">Ford-Fulkerson：在剩餘圖上一直找 s 到 t 的增廣路徑，推入瓶頸量，找不到為止。二分圖匹配可以化成最大流量。</p>
+<div class="chips" data-terms="graph,degree,in-degree,out-degree,strongly connected,Eulerian cycle,flow network,capacity,residual graph,augmenting path,bipartite graph,matching,maximum matching,chromatic number"></div>
+<div class="box"><h4>怎麼用這一頁</h4><p>每個主題都是一題「考題模擬」：上面是英文考題，中間的動畫一步一步解說，右邊的<b>答案卷</b>會跟著寫出考試時你該寫下的內容。預設是「先猜再看」，每到關鍵步驟先讓你猜，再揭曉答案。</p></div>
+<nav class="toc"><a href="#t-maxflow" data-jump="maxflow">最大流量 Ford-Fulkerson</a><a href="#t-matching" data-jump="matching">二分圖最大匹配</a><a href="#t-graphterms" data-jump="graphterms">degree 與 strongly connected</a></nav>
+<section class="topic" id="t-maxflow"><h2>最大流量 Ford-Fulkerson</h2><div class="box key"><p>容量限制 0 ≤ f ≤ c、流量守恆；剩餘圖有正向（c−f）和反向（f）邊。最大流量 = 最小割。</p></div><div class="lesson" data-lesson="maxflow"></div></section>
+<section class="topic" id="t-matching"><h2>二分圖最大匹配</h2><div class="box key"><p>s→L、L→R、R→t，容量全為 1；最大流量 = 最大匹配數。</p></div><div class="lesson" data-lesson="matching"></div></section>
+<section class="topic" id="t-graphterms"><h2>degree 與 strongly connected</h2><div class="box key"><p>in/out-degree、強連通（任兩點互相可達）；尤拉迴路 ⇔ 連通且每點偶數度。</p></div><div class="lesson" data-lesson="graphterms"></div></section>
 
 <h2>本章刷題</h2><div class="quiz" data-quiz="chx"></div>
 <details style="margin-top:14px"><summary><b>本章英文單字表</b></summary><div class="tbl" data-vocab="chx"></div></details>
 </div></section>
-
 <!-- ================= OLD PAGES (iframes) ================= -->
 <section class="mod" data-mod="ch12" data-frame="ch12" data-group="mid" data-tab="Ch1–2 效率・分治" hidden></section>
 <section class="mod" data-mod="ch3" data-frame="ch3" data-group="mid" data-tab="Ch3 動態規劃" hidden></section>
@@ -1450,6 +1486,126 @@ ALG.jobBB = function(C,W,J){
   return {root,order,best,bestA};
 };
 
+/* m-coloring backtracking; adj: adjacency matrix; vertices 0..n-1 */
+ALG.mColoring = function(adj,m,firstOnly,names){
+  ALG._id=0; const n=adj.length; const col=Array(n).fill(0); const C=["","紅","綠","藍","黃"];
+  const root=mkNode("start",null,{status:"ok",col:[]}); const order=[root]; const sols=[]; let stop=false;
+  (function go(i,nd){
+    if(stop) return;
+    if(i===n){ nd.info.status="sol"; sols.push(col.slice()); if(firstOnly) stop=true; return; }
+    for(let c=1;c<=m&&!stop;c++){
+      col[i]=c; let bad=-1; for(let j=0;j<i;j++) if(adj[i][j]&&col[j]===c){ bad=j; break; }
+      const ch=mkNode(`${names[i]}=${C[c]}`,nd,{col:col.slice(0,i+1),v:i,c,status:bad<0?"ok":"dead",why:bad<0?"":`${names[i]} 和 ${names[bad]} 相鄰，而且都是${C[c]}色`});
+      order.push(ch);
+      if(bad<0) go(i+1,ch);
+    }
+    col[i]=0;
+  })(0,root);
+  return {root,order,sols};
+};
+
+/* Hamiltonian circuit backtracking from vertex 0 */
+ALG.hamilton = function(adj,firstOnly,names){
+  ALG._id=0; const n=adj.length; const path=[0];
+  const root=mkNode(names[0],null,{status:"ok",path:[0]}); const order=[root]; const sols=[]; let stop=false;
+  (function go(nd){
+    if(stop) return;
+    const i=path.length;
+    for(let v=1;v<n&&!stop;v++){
+      const last=path[i-1]; let why="";
+      if(!adj[last][v]) why=`${names[last]} 和 ${names[v]} 沒有邊`;
+      else if(path.includes(v)) why=`${names[v]} 已經走過`;
+      else if(i===n-1&&!adj[v][0]) why=`${names[v]} 是最後一個點，但不能回到 ${names[0]}`;
+      if(why&&(!adj[last][v]||path.includes(v))) continue; // not even generated: only adjacent unvisited are children
+      path.push(v);
+      const ch=mkNode(names[v],nd,{path:path.slice(),status:why?"dead":"ok",why});
+      order.push(ch);
+      if(!why){ if(path.length===n){ ch.info.status="sol"; sols.push(path.slice()); if(firstOnly) stop=true; } else go(ch); }
+      path.pop();
+    }
+  })(root);
+  return {root,order,sols};
+};
+
+/* BST delete (returns new root and description) on {k,l,r} trees; clones */
+ALG.bstClone = function(t){ return t?{k:t.k,l:ALG.bstClone(t.l),r:ALG.bstClone(t.r)}:null; };
+ALG.bstDelete = function(root,k){
+  root=ALG.bstClone(root); let p=null,cur=root,dir=null;
+  while(cur&&cur.k!==k){ p=cur; dir=k<cur.k?"l":"r"; cur=cur[dir]; }
+  if(!cur) return {root,how:"找不到"};
+  let how, rep;
+  if(!cur.l&&!cur.r){ how="leaf"; rep=null; }
+  else if(!cur.l||!cur.r){ how="one"; rep=cur.l||cur.r; }
+  else { how="two"; let sp=cur, s=cur.r; while(s.l){ sp=s; s=s.l; } cur.k=s.k; if(sp===cur) sp.r=s.r; else sp.l=s.r; return {root,how,succ:s.k}; }
+  if(!p) root=rep; else p[dir]=rep;
+  return {root,how};
+};
+
+/* AVL insert sequence with rotation log */
+ALG.avl = function(keys){
+  const h=t=>t?t.h:0, up=t=>{ t.h=1+Math.max(h(t.l),h(t.r)); return t; };
+  const rotR=y=>{ const x=y.l; y.l=x.r; x.r=y; up(y); return up(x); };
+  const rotL=x=>{ const y=x.r; x.r=y.l; y.l=x; up(x); return up(y); };
+  const clone=t=>t?{k:t.k,h:t.h,l:clone(t.l),r:clone(t.r)}:null;
+  let root=null; const steps=[];
+  for(const k of keys){
+    let rot=null;
+    const ins=(t)=>{
+      if(!t) return {k,h:1,l:null,r:null};
+      if(k<t.k) t.l=ins(t.l); else t.r=ins(t.r);
+      up(t); const bf=h(t.l)-h(t.r);
+      if(bf>1&&k<t.l.k){ rot={type:"LL",at:t.k}; return rotR(t); }
+      if(bf<-1&&k>t.r.k){ rot={type:"RR",at:t.k}; return rotL(t); }
+      if(bf>1&&k>t.l.k){ rot={type:"LR",at:t.k}; t.l=rotL(t.l); return rotR(t); }
+      if(bf<-1&&k<t.r.k){ rot={type:"RL",at:t.k}; t.r=rotR(t.r); return rotL(t); }
+      return t;
+    };
+    // tree before rotation: plain BST insert on clone
+    const before=clone(root); (function bi(t){ if(!before){ return; } let c=before; while(true){ if(k<c.k){ if(!c.l){c.l={k,h:1,l:null,r:null};break;} c=c.l;} else { if(!c.r){c.r={k,h:1,l:null,r:null};break;} c=c.r; } } })();
+    root=ins(root);
+    steps.push({k,before:before||{k,h:1,l:null,r:null},after:clone(root),rot});
+  }
+  return steps;
+};
+
+/* max & min by pairs */
+ALG.maxmin = function(a){
+  const steps=[]; let comps=0, lo, hi, i;
+  if(a.length%2){ lo=hi=a[0]; i=1; steps.push({i:[0],lo,hi,comps,msg:`n 是奇數：第一個 ${a[0]} 同時當 large 和 small`}); }
+  else { comps++; lo=Math.min(a[0],a[1]); hi=Math.max(a[0],a[1]); i=2; steps.push({i:[0,1],lo,hi,comps,msg:`先比 ${a[0]} 和 ${a[1]}：大的 ${hi} 當 large、小的 ${lo} 當 small（1 次）`}); }
+  for(;i+1<a.length;i+=2){
+    const x=a[i],y=a[i+1]; comps++; const big=Math.max(x,y), small=Math.min(x,y);
+    comps++; const nh=Math.max(hi,big); comps++; const nl=Math.min(lo,small);
+    steps.push({i:[i,i+1],lo:nl,hi:nh,comps,msg:`${x} vs ${y}：大的 ${big} 跟 large ${hi} 比、小的 ${small} 跟 small ${lo} 比（3 次）→ large=${nh}, small=${nl}`});
+    hi=nh; lo=nl;
+  }
+  return {steps,comps,hi,lo};
+};
+
+/* selection: median of medians, k-th smallest (1-based) */
+ALG.mom = function(a,k){
+  const steps=[];
+  (function sel(arr,k,depth){
+    if(arr.length<=5){ const s=arr.slice().sort((x,y)=>x-y); steps.push({type:"base",arr:arr.slice(),sorted:s,k,ans:s[k-1],depth}); return s[k-1]; }
+    const groups=[]; for(let i=0;i<arr.length;i+=5) groups.push(arr.slice(i,i+5).sort((x,y)=>x-y));
+    const meds=groups.map(g=>g[Math.floor((g.length-1)/2)]);
+    steps.push({type:"groups",arr:arr.slice(),groups,meds,k,depth});
+    const piv=sel(meds,Math.floor((meds.length+1)/2),depth+1);
+    const L=arr.filter(x=>x<piv), E=arr.filter(x=>x===piv), R=arr.filter(x=>x>piv);
+    const side= k<=L.length?"L": k<=L.length+E.length?"E":"R";
+    steps.push({type:"part",arr:arr.slice(),piv,L,E,R,k,side,depth});
+    if(side==="L") return sel(L,k,depth);
+    if(side==="E") { steps.push({type:"hit",piv,depth}); return piv; }
+    return sel(R,k-L.length-E.length,depth);
+  })(a,k,0);
+  return steps;
+};
+
+/* Prim MST on complete graph given distance matrix; returns order of edges */
+ALG.prim = function(D){ const n=D.length; const inT=[true,...Array(n-1).fill(false)]; const edges=[];
+  for(let t=1;t<n;t++){ let best=null; for(let u=0;u<n;u++) if(inT[u]) for(let v=0;v<n;v++) if(!inT[v]&&(!best||D[u][v]<best[2])) best=[u,v,D[u][v]]; inT[best[1]]=true; edges.push(best); }
+  return edges; };
+
 /* ---------- glossary: [en, zh, chapter, short note] ---------- */
 const GLOSS = [
 ["backtracking","回溯法","ch5","DFS 走狀態空間樹，不可能成功就退回"],
@@ -1688,6 +1844,1022 @@ mc("ch6","In the same job assignment problem, what is the bound of node A→Job1
 tf("ch6","For the job assignment problem, letting each worker in turn take the cheapest remaining job always gives the minimum total cost.","工作指派問題中，讓每個工人輪流挑最便宜的剩餘工作，一定得到最小總成本。",false,"去年考題：A→J2, B→J3, C→J1, D→J4 = 14，但最佳是 13（B 做 J1、C 做 J3）。",["greedy algorithm","counterexample"]);
 mc("ch3","Maze with doors: D(i,j) = minimum keys to reach (i,j). Which recurrence is correct?","鑰匙迷宮：D(i,j) = 走到 (i,j) 最少的鑰匙數，正確的遞迴式是？",[["D(i,j) = M[i][j] + min(D(i−1,j), D(i,j−1))",1,"最後一步只能從上或左來，取鑰匙較少的，再加上這格要不要鑰匙。"],["D(i,j) = D(i−1,j) + D(i,j−1)",0,"那是「算路徑數」的遞迴式。"],["D(i,j) = M[i][j] + max(D(i−1,j), D(i,j−1))",0,"要最少，所以取 min。"],["D(i,j) = min(D(i−1,j), D(i,j−1))",0,"忘了加上這一格本身是不是門。"]],["dynamic programming","recurrence equation"]);
 mc("ch2","Row-sorted matrix where each row's first value exceeds the previous row's last value. Which search runs in O(log(mn))?","每列遞增且下一列第一個 > 上一列最後一個的矩陣，哪個方法是 O(log(mn))？",[["Treat it as one sorted array of length mn and binary search, mapping k to (⌊k/n⌋, k mod n)",1,"列跟列接得起來，所以整體就是一條排好的陣列。"],["Start at the top-right corner and walk left or down",0,"那是 O(m+n)。"],["Binary search on every row",0,"那是 O(m log n)。"],["It is impossible",0,"這種矩陣可以。只有「行列各自排好」的矩陣不行。"]],["time complexity"]);
+
+/* ================= LESSON ENGINE =================
+   lesson = { title, q:{en,zh}, steps:[{viz, say, write, ask}], rubric:[...] }
+   viz: html string or function -> html
+   write: html for the answer sheet (accumulates)
+   ask: {q, opts:[[text, correct, why]]} shown BEFORE revealing this step in guess mode */
+const LESSONS = {};
+const LZ = {};
+
+/* ---------- small renderers ---------- */
+LZ.arr = (a, opt={}) => `<div class="arr">${a.map((x,i)=>`<span class="${(opt.hl||[]).includes(i)?"hl":""} ${opt.fx&&opt.fx(i)?"fx":""} ${(opt.dim||[]).includes(i)?"dim":""}">${x}${opt.idx?`<small>${typeof opt.idx==="function"?opt.idx(i):i}</small>`:""}</span>`).join("")}</div>`;
+LZ.table = (head, rows, opt={}) => `<div class="tbl"><table>${head?`<tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>`:""}${rows.map((r,ri)=>`<tr>${r.map((c,ci)=>{ const st=opt.cell?opt.cell(ri,ci):""; return ci===0&&opt.rowHead?`<th>${c}</th>`:`<td${st?` style="${st}"`:""}>${c}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+LZ.box = (t, cls="") => `<div class="lz-note ${cls}">${t}</div>`;
+LZ.code = t => `<pre class="code lz-pc">${esc(t)}</pre>`;
+
+/* tree: precompute layout once; draw first k+1 nodes of order */
+LZ.treeMaker = (root, order, lab, opt={}) => {
+  const pos = new Map(); let cur = 0; const gap = opt.gap ?? 10, LH = opt.lh ?? 74;
+  const W = n => { const [a,b] = lab(n); return Math.max(opt.minw ?? 50, Math.max(a.length*7.4, (b||"").length*6.6) + 14); };
+  (function lay(n,d){ if(!n.kids.length){ const w=W(n); pos.set(n,{x:cur+w/2,y:d*LH+26,w}); cur+=w+gap; return; }
+    n.kids.forEach(c=>lay(c,d+1)); const a=pos.get(n.kids[0]).x, b=pos.get(n.kids[n.kids.length-1]).x; pos.set(n,{x:(a+b)/2,y:d*LH+26,w:W(n)}); })(root,0);
+  const width = Math.max(cur, 260), height = Math.max(...[...pos.values()].map(p=>p.y)) + 34;
+  return (k, extra={}) => {
+    const shown = new Set(order.slice(0,k+1)); const now = order[k];
+    const hh = Math.max(...order.slice(0,k+1).map(n=>pos.get(n).y)) + 34;
+    let s = `<svg width="${width}" height="${hh}" viewBox="0 0 ${width} ${hh}" role="img" aria-label="狀態空間樹">`;
+    order.slice(0,k+1).forEach(n=>{ if(n.parent&&shown.has(n.parent)){ const p=pos.get(n.parent), q=pos.get(n);
+      s+=`<line x1="${p.x}" y1="${p.y+18}" x2="${q.x}" y2="${q.y-18}" class="te"/>`;
+      if(n.info.edge) s+=`<text x="${(p.x+q.x)/2+(q.x<p.x?-4:4)}" y="${(p.y+q.y)/2+4}" class="tel" text-anchor="${q.x<p.x?"end":"start"}">${esc(n.info.edge)}</text>`; } });
+    order.slice(0,k+1).forEach(n=>{ const p=pos.get(n), st=n.info.status; const [a,b]=lab(n);
+      let cls = st==="dead"?"n-dead": (st==="sol"||n.info.newBest)?"n-sol":"n-ok";
+      if(extra.late&&extra.late.has(n)) cls+=" n-late";
+      if(extra.queue&&extra.queue.has(n)) cls+=" n-q";
+      if(n===now&&!extra.noCur) cls+=" n-cur";
+      if(extra.focus===n) cls+=" n-cur";
+      s+=`<g class="tn ${cls}"><rect x="${p.x-p.w/2}" y="${p.y-18}" width="${p.w}" height="36" rx="7"/><text x="${p.x}" y="${b?p.y-3:p.y+4}" class="t1" text-anchor="middle">${esc(a)}</text>${b?`<text x="${p.x}" y="${p.y+11}" class="t2" text-anchor="middle">${esc(b)}</text>`:""}${st==="dead"?`<text x="${p.x+p.w/2-2}" y="${p.y-20}" class="tx" text-anchor="end">✗</text>`:""}</g>`; });
+    return `<div class="viz lz-tree" data-cx="${pos.get(extra.focus||now).x}">${s}</svg></div>`;
+  };
+};
+
+/* binary tree of {k,l,r} */
+LZ.btree = (root, opt={}) => {
+  if(!root) return `<p class="lz-empty">（空樹）</p>`;
+  let c=0; const P=new Map();
+  (function lay(t,d){ if(!t) return; lay(t.l,d+1); P.set(t,{x:c*40+24,y:d*48+22}); c++; lay(t.r,d+1); })(root,0);
+  const W=c*40+12, H=Math.max(...[...P.values()].map(p=>p.y))+28;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="樹">`;
+  (function d(t){ if(!t) return; const p=P.get(t); [t.l,t.r].forEach(k=>{ if(k){ const q=P.get(k); s+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="te"/>`; d(k);} }); })(root);
+  (function d(t){ if(!t) return; const p=P.get(t); const cls=(opt.hl||[]).includes(t.k)?"n-cur":(opt.ok||[]).includes(t.k)?"n-sol":(opt.bad||[]).includes(t.k)?"n-dead":"n-ok";
+    s+=`<g class="tn ${cls}"><circle cx="${p.x}" cy="${p.y}" r="16"/><text x="${p.x}" y="${p.y+4}" class="t1" text-anchor="middle">${t.k}</text>${opt.label?`<text x="${p.x+18}" y="${p.y-12}" class="tel">${opt.label(t)}</text>`:""}</g>`; d(t.l); d(t.r); })(root);
+  return `<div class="viz">${s}</svg></div>`;
+};
+
+/* array as heap tree */
+LZ.heap = (a, size, hl=[]) => { const n=a.length, L=Math.floor(Math.log2(n))+1, W=Math.max(340,2**(L-1)*46); let s=`<svg width="${W}" height="${L*54+8}" viewBox="0 0 ${W} ${L*54+8}" role="img" aria-label="堆積">`;
+  const P=i=>{ const d=Math.floor(Math.log2(i+1)), k=i-(2**d-1), cnt=2**d; return [W*(k+0.5)/cnt, d*54+24]; };
+  for(let i=1;i<n;i++){ const [x1,y1]=P(Math.floor((i-1)/2)),[x2,y2]=P(i); s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="te" ${i>=size?'stroke-dasharray="3 3" opacity=".35"':""}/>`; }
+  for(let i=0;i<n;i++){ const [x,y]=P(i); s+=`<g class="tn ${i>=size?"n-off":hl.includes(i)?"n-cur":"n-ok"}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y+4}" class="t1" text-anchor="middle">${a[i]}</text></g>`; }
+  return `<div class="viz">${s}</svg></div>`; };
+
+/* general graph: nodes {id:[x,y]}, edges [[u,v,label,cls]] */
+LZ.graph = (g, opt={}) => { const W=opt.w||480, H=opt.h||240; const uid="m"+Math.random().toString(36).slice(2,7);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="圖">`;
+  if(g.directed) s+=`<defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" class="ahd"/></marker></defs>`;
+  (g.edges||[]).forEach(([u,v,lab,cls,off])=>{ const [x1,y1]=g.nodes[u],[x2,y2]=g.nodes[v]; const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1; const o=off||0; const nx=-dy/L*o, ny=dx/L*o;
+    const ax=x1+dx/L*20+nx, ay=y1+dy/L*20+ny, bx=x2-dx/L*(g.directed?22:20)+nx, by=y2-dy/L*(g.directed?22:20)+ny;
+    s+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" class="fe ${cls||""}" ${g.directed?`marker-end="url(#${uid})"`:""}/>`;
+    if(lab!==undefined&&lab!=="") s+=`<text x="${(ax+bx)/2+nx*0.6+(Math.abs(dy)>Math.abs(dx)?9:0)}" y="${(ay+by)/2+ny*0.6-5}" class="fl ${cls&&cls.includes("full")?"fl-full":""}" text-anchor="middle">${lab}</text>`; });
+  Object.entries(g.nodes).forEach(([id,[x,y]])=>{ const c=(opt.cls||{})[id]||"n-ok"; const fill=(opt.fill||{})[id];
+    s+=`<g class="tn ${c}"><circle cx="${x}" cy="${y}" r="18" ${fill?`style="fill:${fill}"`:""}/><text x="${x}" y="${y+4}" class="t1" text-anchor="middle">${(opt.lab||{})[id]??id}</text></g>`; });
+  return `<div class="viz">${s}</svg></div>`; };
+
+/* grid table */
+LZ.grid = (M, cellFn) => `<table class="maze lz-grid-t">${M.map((row,r)=>`<tr>${row.map((v,c)=>{ const o=cellFn?cellFn(r,c,v):{}; return `<td style="${o.st||""}">${o.t??v}</td>`; }).join("")}</tr>`).join("")}</table>`;
+
+/* helper: multiple-choice ask with shuffled options */
+LZ.ask = (q, right, wrongs, why) => { const o=[[String(right),1,why]].concat([...new Set(wrongs.map(String))].filter(w=>w!==String(right)).slice(0,3).map(w=>[w,0,why])); return {q, opts:o}; };
+
+/* ---------- player ---------- */
+function mountLesson(el){
+  const make = LESSONS[el.dataset.lesson]; if(!make){ el.textContent="（找不到這個練習）"; return; }
+  let L; try{ L = make(); }catch(e){ console.error(e); el.textContent="練習載入失敗"; return; }
+  const N = L.steps.length; let k = 0; const answered = {}; let guess = true; let timer=null;
+  el.innerHTML = `
+  <div class="lz-top"><span class="lz-tag">考題模擬</span><b class="lz-title">${L.title}</b><span class="lz-count"></span></div>
+  <div class="lz-q"><div class="en">${L.q.en}</div><div class="ctrl" style="margin-top:6px"><button class="lz-zhb">中文翻譯</button>${(L.terms||[]).map(termBtn).join("")}</div><div class="zh" hidden>${L.q.zh}</div></div>
+  <div class="lz-bar ctrl">
+    <button data-a="first" aria-label="回到開頭">⏮</button><button data-a="prev">◀ 上一步</button><button data-a="next" class="primary">下一步 ▶</button><button data-a="last" aria-label="跳到最後">⏭</button><button data-a="play">自動播放</button>
+    <label class="lz-mode"><input type="checkbox" checked> 先猜再看</label>
+  </div>
+  <div class="lz-prog"><i></i></div>
+  <div class="lz-grid">
+    <div class="lz-main"><div class="lz-viz"></div><div class="lz-say"></div><div class="lz-ask"></div></div>
+    <aside class="lz-paper" aria-label="答案卷"><div class="lz-ph">答案卷 <small>考試時你要寫下的內容</small></div><div class="lz-lines"></div></aside>
+  </div>
+  ${L.rubric?`<details class="lz-rub"><summary>評分檢核：寫完對照一次</summary><ul>${L.rubric.map(r=>`<li>${r}</li>`).join("")}</ul></details>`:""}`;
+  const $v=$(".lz-viz",el), $s=$(".lz-say",el), $a=$(".lz-ask",el), $p=$(".lz-lines",el), $c=$(".lz-count",el), $bar=$(".lz-prog i",el);
+  $(".lz-zhb",el).onclick=()=>{ const z=$(".zh",el); z.hidden=!z.hidden; };
+  $(".lz-mode input",el).onchange=e=>{ guess=e.target.checked; show(); };
+  const viz = i => { const v=L.steps[i].viz; return typeof v==="function"? v() : (v||""); };
+  // find most recent viz (steps may omit viz to keep previous)
+  const vizAt = i => { for(let j=i;j>=0;j--) if(L.steps[j].viz!==undefined) return viz(j); return ""; };
+  function paper(upto){ const lines=[]; for(let j=0;j<=upto;j++){ const w=L.steps[j].write; if(w) lines.push(`<div class="lz-line ${j===upto?"new":""}">${w}</div>`); }
+    $p.innerHTML = lines.join("") || `<p class="lz-empty">（還沒寫任何東西）</p>`; const nw=$(".new",$p); if(nw) nw.scrollIntoView({block:"nearest"}); }
+  function center(){ const t=$(".lz-tree",$v); if(t){ const cx=+t.dataset.cx; t.scrollLeft=Math.max(0,cx-t.clientWidth/2); } }
+  function show(){
+    const st=L.steps[k]; $c.textContent=`步驟 ${k+1} / ${N}`; $bar.style.width=((k+1)/N*100)+"%";
+    const pending = guess && st.ask && !answered[k];
+    if(pending){
+      $v.innerHTML = k>0? vizAt(k-1) : vizAt(0); $s.innerHTML = `<span class="lz-think">先想一想，再按答案。</span>`; paper(k-1>=0?k-1:-1);
+      const opts = st.ask.opts.map((o,i)=>({o,i})).sort(()=>Math.random()-.5);
+      $a.innerHTML = `<div class="lz-askbox"><b>猜猜看：</b>${st.ask.q}<div class="opts">${opts.map(({o,i})=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")}</div></div>`;
+      $$(".opt",$a).forEach(b=>b.onclick=()=>{ const o=st.ask.opts[+b.dataset.i]; answered[k]=o[1]?"ok":"bad"; if(o[1]) toast("答對了！"); show(); });
+      $("[data-a=next]",el).disabled=true;
+    } else {
+      $v.innerHTML = vizAt(k); $s.innerHTML = st.say||""; paper(k);
+      $a.innerHTML = st.ask && answered[k] ? `<div class="lz-fb ${answered[k]}">${answered[k]==="ok"?"✓ 你答對了":"✗ 你猜錯了，看上面的解說"}：正確答案是 <b>${st.ask.opts.find(o=>o[1])[0]}</b></div>` : "";
+      $("[data-a=next]",el).disabled = k===N-1;
+    }
+    $("[data-a=prev]",el).disabled = k===0;
+    requestAnimationFrame(center);
+  }
+  $$(".lz-bar button[data-a]",el).forEach(b=>b.addEventListener("click",()=>{ const a=b.dataset.a;
+    if(a==="play"){ if(timer){ clearInterval(timer); timer=null; b.textContent="自動播放"; return; } guess=false; $(".lz-mode input",el).checked=false; b.textContent="暫停";
+      timer=setInterval(()=>{ if(k>=N-1){ clearInterval(timer); timer=null; b.textContent="自動播放"; return; } k++; show(); },1300); return; }
+    k = a==="first"?0 : a==="last"?N-1 : a==="prev"?Math.max(0,k-1) : Math.min(N-1,k+1); show(); }));
+  show();
+}
+
+/* ================= helpers for tree lessons ================= */
+LZ.split = (a,b) => `<div class="lz-split"><div>${a}</div><div>${b}</div></div>`;
+LZ.levelNames = order => { const cnt={}, nm=new Map(); order.forEach(n=>{ let d=0; for(let p=n.parent;p;p=p.parent) d++; cnt[d]=(cnt[d]||0)+1; nm.set(n, d===0?"(0,0)":`(${d},${cnt[d]})`); }); return nm; };
+/* reconstruct expansion order + queue for B&B traces */
+LZ.bbEvents = (order, mode) => {
+  const Q=[], ev={}, seq=new Map(); let last=null, t=0;
+  const before=(x,P)=> mode==="fifo"? seq.get(x)<seq.get(P) : mode==="max"? (x.info.bound>P.info.bound||(x.info.bound===P.info.bound&&seq.get(x)<seq.get(P))) : (x.info.bound<P.info.bound||(x.info.bound===P.info.bound&&seq.get(x)<seq.get(P)));
+  order.forEach((n,i)=>{
+    if(i===0){ Q.push(n); seq.set(n,t++); return; }
+    if(n.parent!==last){ const P=n.parent; last=P; const snap=Q.slice(); const dis=Q.filter(x=>x!==P&&before(x,P));
+      dis.concat([P]).forEach(x=>{ const j=Q.indexOf(x); if(j>=0) Q.splice(j,1); }); ev[i]={P,queue:snap,dis}; }
+    if(n.info.status==="ok"){ Q.push(n); seq.set(n,t++); }
+  });
+  return {ev, rest:Q};
+};
+
+/* ================= CH5: n-Queens ================= */
+LESSONS.queens = () => {
+  const R=ALG.nQueens(4,true); const nm=n=>n.parent?`(${n.label})`:"start";
+  const tree=LZ.treeMaker(R.root,R.order,n=>[nm(n),""]);
+  const board=n=>{ const path=[]; for(let p=n;p&&p.parent;p=p.parent) path.unshift(p.label.split(",").map(Number));
+    return LZ.grid([[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],(r,c)=>{ const q=path.find(([a,b])=>a===r+1&&b===c+1); const last=q&&q===path[path.length-1];
+      return {t:q?"♛":"", st:`width:34px;height:34px;text-align:center;font-size:20px;background:${(r+c)%2?"var(--bg)":"var(--surface)"};${last&&n.info.status==="dead"?"color:var(--bad);":""}${last?"outline:3px solid var(--cand);outline-offset:-3px;":""}`}; }); };
+  const steps=[{viz:LZ.split(tree(0),board(R.root)),
+    say:`4 個皇后放在 4×4 棋盤，任兩個不能同行、同列、同斜線。<b>每一列一定剛好一個皇后</b>，所以只要決定「第 i 列的皇后放第幾行」。狀態空間樹的第 i 層就代表第 i 列。`,
+    write:`<b>狀態空間樹定義</b>：第 i 層 = 第 i 列皇后的位置，節點 (i, j) 表示第 i 列放在第 j 行。由左到右依序試 j = 1, 2, 3, 4（DFS）。`},
+   {say:`回溯法每到一個節點先檢查 promising。兩個條件：<b>不同行</b>（col 不一樣），<b>不同斜線</b>（行差 ≠ 列差）。寫成函式放在答案卷上。`,
+    write:LZ.code(`promising(i):\n  for k = 1 to i-1\n    if col[i] == col[k] or |col[i] - col[k]| == i - k\n      return false\n  return true`)}];
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const [r,c]=n.label.split(",").map(Number);
+    const st=n.info.status;
+    steps.push({viz:()=>LZ.split(tree(i),board(n)),
+      say: st==="dead"?`第 ${r} 列放第 ${c} 行：<span class="bad">${n.info.why}</span> → <b>nonpromising</b>，畫 ✗，不再往下，回到上一層試下一行。`
+         : st==="sol"?`第 ${r} 列放第 ${c} 行，跟前面都不衝突，而且 4 個都放好了 → <b class="ok">找到解</b>，停止。`
+         : `第 ${r} 列放第 ${c} 行，跟前面的皇后都不衝突 → promising，往下一列試。`,
+      write: st==="dead"?`(${r},${c}) ✗ ${n.info.why.replace(/：.*/,"")}` : st==="sol"?`<b>(${r},${c}) ★ 找到解</b>`:"",
+      ask: (i<=12||i%3===0)? {q:`第 ${r} 列放在第 ${c} 行，promising 嗎？`, opts:[["promising，繼續往下",st!=="dead",""],["nonpromising，畫 ✗",st==="dead",""]]} : null});
+  });
+  steps.push({viz:()=>LZ.split(tree(R.order.length-1),board(R.order[R.order.length-1])),
+    say:`第一個解：col = [2, 4, 1, 3]。答案卷最後一定要寫出<b>解</b>和<b>檢查了幾個節點</b>（含 ✗ 的節點）。`,
+    write:`<b>答：</b>col[1..4] = [2, 4, 1, 3]，第一個解共檢查 ${R.order.length} 個節點（包含 start 與被剪掉的節點）。`});
+  return {title:"4-Queens：畫出修剪後的狀態空間樹", terms:["n-Queens","promising","pruned state space tree"],
+    q:{en:"Use the backtracking algorithm to find the first solution of the 4-Queens problem. Write the promising function and draw the pruned state space tree.",
+       zh:"用回溯法找 4 皇后問題的第一個解，寫出 promising 函式，並畫出修剪後的狀態空間樹。"}, steps,
+    rubric:["寫出每一層代表什麼（第 i 列的皇后放在第幾行）","promising 函式兩個條件都有（同行、同斜線）","樹上每個被剪的節點打 ✗ 並寫原因","寫出最後的解與節點數"]};
+};
+
+/* ================= CH5: Sum-of-Subsets ================= */
+LESSONS.sos = () => {
+  const w=[3,4,5,6], W=13; const R=ALG.sumSubsets(w,W,false);
+  const tree=LZ.treeMaker(R.root,R.order,n=>[`w=${n.info.weight}`,`剩 ${n.info.total}`]);
+  const cat=n=> n.info.status==="sol"?"sol": n.info.status==="ok"?"ok": n.info.why.includes("不夠")?"short":"over";
+  const steps=[{viz:tree(0), say:`w = [3, 4, 5, 6] 已經<b>由小到大排好</b>，W = 13。每一層決定一個 wᵢ：左邊 = 拿、右邊 = 不拿。節點上寫 weight（目前總和）和 total（還沒決定的總和）。`,
+     write:`w = [3, 4, 5, 6]，W = 13（已遞增排序）。左子樹 = 拿 wᵢ，右子樹 = 不拿；節點標 weight 與剩餘 total。`},
+    {say:`兩個剪枝條件：(1) 剩下全拿也湊不到 W；(2) 連下一個<b>最小的</b>都放不下（所以一定要先排序）。`,
+     write:LZ.code(`promising(i):\n  return (weight + total >= W) and\n         (weight == W or weight + w[i+1] <= W)`)}];
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const c=cat(n);
+    steps.push({viz:()=>tree(i),
+      say:`${n.info.edge}：weight = ${n.info.weight}，total = ${n.info.total}。` + (c==="sol"?`<b class="ok">weight = W = 13，找到解！</b>`: c==="ok"?"兩個條件都過 → promising，繼續。":`<span class="bad">${n.info.why}</span> → nonpromising。`),
+      write: c==="sol"? `<b>★ 解：weight = 13</b>` : c==="ok"?"": `${n.info.edge} 後 weight=${n.info.weight} ✗`,
+      ask:{q:`${n.info.edge}：weight = ${n.info.weight}，total = ${n.info.total}。這個節點？`, opts:[["promising，繼續",c==="ok",""],["找到解（weight = W）",c==="sol",""],["✗ 剩下全拿也不夠",c==="short",""],["✗ 連下一個最小的都放不下",c==="over",""]]}});
+  });
+  steps.push({viz:()=>tree(R.order.length-1), say:`全部走完。解：${R.sols.map(s=>"{"+s.map(i=>"w"+i+"="+w[i-1]).join(", ")+"}").join("、")}。`,
+    write:`<b>答：</b>${R.sols.map(s=>"{"+s.map(i=>w[i-1]).join(", ")+"}").join("、")}，共檢查 ${R.order.length} 個節點。`});
+  return {title:"Sum-of-Subsets：w = 3, 4, 5, 6，W = 13", terms:["sum-of-subsets","promising"],
+    q:{en:"Given w = {3, 4, 5, 6} and W = 13, use backtracking to find all subsets whose sum is exactly W. Draw the pruned state space tree.",
+       zh:"w = {3,4,5,6}，W = 13。用回溯法找出所有總和剛好等於 W 的子集合，畫出修剪後的狀態空間樹。"}, steps,
+    rubric:["先把 w 由小到大排序（第二個剪枝條件需要）","左右分支意義寫清楚","每個 ✗ 都寫出是哪個條件","列出所有解"]};
+};
+
+/* ================= CH5: m-Coloring ================= */
+LESSONS.mcolor = () => {
+  const names=["v1","v2","v3","v4"], adj=[[0,1,1,1],[1,0,1,0],[1,1,0,1],[1,0,1,0]]; const m=3;
+  const R=ALG.mColoring(adj,m,true,names); const tree=LZ.treeMaker(R.root,R.order,n=>[n.label,""]);
+  const P={v1:[70,60],v2:[230,30],v3:[230,170],v4:[70,190]}; const E=[["v1","v2"],["v1","v3"],["v1","v4"],["v2","v3"],["v3","v4"]];
+  const COL=["","#f2a7a7","#9fd8a8","#a8c4f0"];
+  const g=n=>{ const fill={}; (n.info.col||[]).forEach((c,i)=>fill[names[i]]=COL[c]); const cls={}; if(n.info.v!==undefined) cls[names[n.info.v]]=n.info.status==="dead"?"n-dead":"n-cur";
+    return LZ.graph({nodes:P,edges:E.map(([u,v])=>[u,v])},{w:300,h:220,fill,cls}); };
+  const steps=[{viz:LZ.split(tree(0),g(R.root)), say:`用最多 3 種顏色（紅、綠、藍）塗這張圖，<b>相鄰的頂點不能同色</b>。狀態空間樹第 i 層決定 vᵢ 的顏色，依序試 紅 → 綠 → 藍。`,
+    write:`第 i 層 = vᵢ 的顏色，依序試 1(紅)、2(綠)、3(藍)。`},
+    {say:"promising：剛塗的顏色不能跟「已經塗色、而且相鄰」的頂點一樣。",
+     write:LZ.code(`promising(i):\n  for j = 1 to i-1\n    if W[i][j] and vcolor[i] == vcolor[j]\n      return false\n  return true`)}];
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const st=n.info.status;
+    steps.push({viz:()=>LZ.split(tree(i),g(n)),
+      say: st==="dead"?`${n.label}：<span class="bad">${n.info.why}</span> → ✗`: st==="sol"?`${n.label}，四個頂點都塗好 → <b class="ok">找到解</b>`:`${n.label}，相鄰的都不同色 → promising`,
+      write: st==="dead"?`${n.label} ✗（${n.info.why}）`: st==="sol"?`<b>★ ${n.label}：找到解</b>`:"",
+      ask:{q:`${n.label}，promising 嗎？`, opts:[["promising",st!=="dead",""],["✗ 跟相鄰頂點撞色",st==="dead",""]]}});
+  });
+  const s=R.sols[0]; const C=["","紅","綠","藍"];
+  steps.push({viz:()=>LZ.split(tree(R.order.length-1),g(R.order[R.order.length-1])), say:"第一組 3-著色找到了。",
+    write:`<b>答：</b>${names.map((v,i)=>v+"="+C[s[i]]).join("、")}，共檢查 ${R.order.length} 個節點。`});
+  return {title:"m-Coloring：m = 3", terms:["m-coloring","adjacent","planar graph"],
+    q:{en:"Use backtracking to color the graph below with at most m = 3 colors so that no two adjacent vertices have the same color. Draw the pruned state space tree until the first solution is found. (Edges: v1–v2, v1–v3, v1–v4, v2–v3, v3–v4.)",
+       zh:"用回溯法以最多 3 種顏色幫下圖著色，相鄰頂點不同色。畫出修剪後的狀態空間樹，找到第一個解就停。"}, steps,
+    rubric:["說明每一層代表哪個頂點、分支代表顏色","promising 條件寫出「相鄰且同色」","被剪的節點寫出跟誰撞色"]};
+};
+
+/* ================= CH5: Hamiltonian circuit ================= */
+LESSONS.hamilton = () => {
+  const names=["v1","v2","v3","v4","v5"]; const adj=[[0,1,1,0,0],[1,0,1,1,1],[1,1,0,0,1],[0,1,0,0,1],[0,1,1,1,0]];
+  const R=ALG.hamilton(adj,true,names); const tree=LZ.treeMaker(R.root,R.order,n=>[n.label,""]);
+  const P={v1:[50,110],v2:[170,40],v3:[170,180],v4:[300,40],v5:[300,180]};
+  const E=[["v1","v2"],["v1","v3"],["v2","v3"],["v2","v4"],["v2","v5"],["v3","v5"],["v4","v5"]];
+  const g=n=>{ const p=n.info.path.map(i=>names[i]); const on=new Set(); for(let i=0;i+1<p.length;i++){ on.add(p[i]+p[i+1]); on.add(p[i+1]+p[i]); }
+    if(n.info.status==="sol"){ on.add(p[p.length-1]+p[0]); on.add(p[0]+p[p.length-1]); }
+    const cls={}; p.forEach(v=>cls[v]="n-sol"); cls[p[p.length-1]]=n.info.status==="dead"?"n-dead":"n-cur";
+    return LZ.graph({nodes:P,edges:E.map(([u,v])=>[u,v,"",on.has(u+v)?"fe-on":""])},{w:350,h:220,cls}); };
+  const steps=[{viz:LZ.split(tree(0),g(R.root)), say:"從 v1 出發，每個頂點剛好經過一次，最後回到 v1。第 i 層決定路徑上第 i 個頂點。只畫「相鄰而且還沒走過」的頂點當孩子。",
+    write:"第 0 層固定 v1；第 i 層 = 路徑上第 i 個頂點。"},
+    {say:"漢米爾頓迴路的三個條件（考試要全部寫出來）：",
+     write:`promising 條件：<br>① 第 i 個頂點必須和第 i−1 個相鄰<br>② 不能和前面走過的頂點重複<br>③ 第 n−1 個（最後一個）頂點必須和 v1 相鄰`}];
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const st=n.info.status; const p=n.info.path.map(j=>names[j]).join("→");
+    steps.push({viz:()=>LZ.split(tree(i),g(n)),
+      say:`路徑 ${p}。` + (st==="dead"?`<span class="bad">${n.info.why}</span>（違反條件 ③）→ ✗`: st==="sol"?`五個頂點都走過，而且最後一個能回到 v1 → <b class="ok">找到迴路</b>`:"符合條件，繼續。"),
+      write: st==="dead"?`${p} ✗（不能回 v1）`: st==="sol"?`<b>★ ${p}→v1</b>`:"",
+      ask: n.info.path.length===5 ? {q:`路徑 ${p} 已經走過 5 個頂點了，這是解嗎？`, opts:[["是，最後一個能回到 v1",st==="sol",""],["不是，最後一個不能回 v1",st==="dead",""]]} : null});
+  });
+  steps.push({viz:()=>LZ.split(tree(R.order.length-1),g(R.order[R.order.length-1])), say:"找到漢米爾頓迴路。",
+    write:`<b>答：</b>${R.sols[0].map(j=>names[j]).join(" → ")} → v1，共 ${R.order.length} 個節點。`});
+  return {title:"漢米爾頓迴路 Hamiltonian Circuit", terms:["Hamiltonian circuit","backtracking"],
+    q:{en:"Use backtracking to find a Hamiltonian circuit starting at v1 in the graph below. State the conditions used to prune and draw the state space tree. (Edges: v1–v2, v1–v3, v2–v3, v2–v4, v2–v5, v3–v5, v4–v5.)",
+       zh:"用回溯法從 v1 出發找漢米爾頓迴路，寫出剪枝條件並畫出狀態空間樹。"}, steps,
+    rubric:["三個條件都寫（相鄰、不重複、最後能回起點）","樹的每一層意義清楚","寫出完整迴路（回到 v1）"]};
+};
+
+/* ================= 0-1 knapsack (backtracking + B&B) ================= */
+const KN_ITEMS=[{id:1,p:40,w:2},{id:2,p:30,w:5},{id:3,p:50,w:10},{id:4,p:10,w:5}];
+LZ.knapIntro = (W) => [{say:`物品已依「每公斤價值 p/w」由大到小排好：20、6、5、2。左分支 = 拿、右分支 = 不拿。每個節點寫三個數：<b>profit、weight、bound</b>。`,
+  write:LZ.table(["i","pᵢ","wᵢ","pᵢ/wᵢ"],KN_ITEMS.map(x=>[x.id,x.p,x.w,x.p/x.w]))+`W = ${W}；左 = 拿、右 = 不拿；節點寫 profit / weight / bound。`},
+  {say:"bound = 用「分數背包」貪心估出來的獲益上限：能整個放的就整個放，第一個放不下的切一部分補滿。bound ≤ maxprofit 代表這棵子樹不可能更好。",
+   write:`bound = profit + Σ(能整個放進的 pⱼ) + (W − totweight) × pₖ / wₖ<br>promising ⇔ weight &lt; W 且 bound &gt; maxprofit`}];
+LZ.knapChild = (n,nm) => { const st=n.info.status;
+  const c = st==="dead"? (n.info.why.includes(">")&&n.info.why.includes("weight")?"over": n.info.why.includes("沒空間")?"full":"bound") : "ok";
+  return {c, say:`${nm}（${n.info.edge}）：profit = ${n.info.profit}，weight = ${n.info.weight}<br>bound = ${n.info.btxt}` + (n.info.newBest?`<br><b class="ok">★ profit ${n.info.profit} 比 maxprofit 大，更新 maxprofit = ${n.info.maxAfter}</b>`:"") + (st==="dead"?`<br><span class="bad">✗ ${n.info.why}</span>`:`<br>weight &lt; W 且 bound &gt; maxprofit（${n.info.maxAfter}）→ promising`),
+    write:`${nm} ${n.info.edge}：$${n.info.profit}, ${n.info.weight}kg, bound = ${n.info.btxt.replace(/.*= /,"")}${n.info.newBest?`，maxprofit = ${n.info.maxAfter}`:""}${st==="dead"?" ✗":""}`,
+    ask:{q:`${nm}（${n.info.edge}）：profit ${n.info.profit}、weight ${n.info.weight}、bound ${ALG.fmt(n.info.bound)}。這個節點？`, opts:[["promising",c==="ok",""],["✗ 超重（weight > W）",c==="over",""],["✗ bound ≤ maxprofit",c==="bound",""],["✗ weight = W，沒空間了",c==="full",""]]}}; };
+LESSONS.knapdfs = () => {
+  const W=16, R=ALG.knapDFS(KN_ITEMS,W); const N=LZ.levelNames(R.order);
+  const tree=LZ.treeMaker(R.root,R.order,n=>[`${N.get(n)} $${n.info.profit}/${n.info.weight}`,`b=${ALG.fmt(n.info.bound)}`]);
+  const steps=LZ.knapIntro(W).map((s,i)=>({...s,viz:i===0?tree(0):undefined}));
+  steps.push({viz:tree(0), say:`根節點 (0,0)：還沒拿任何東西。bound = ${R.root.info.btxt}。maxprofit 一開始 = 0。`, write:`(0,0)：$0, 0kg, bound = ${R.root.info.btxt}`});
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const c=LZ.knapChild(n,N.get(n)); steps.push({viz:()=>tree(i),say:c.say,write:c.write,ask:c.ask}); });
+  steps.push({viz:()=>tree(R.order.length-1), say:`DFS 走完：maxprofit = ${R.maxp}，拿 item {${R.best.join(", ")}}，共 ${R.order.length} 個節點。`,
+    write:`<b>答：</b>maxprofit = $${R.maxp}，拿 item ${R.best.join("、")}；檢查 ${R.order.length} 個節點。`});
+  return {title:"0-1 背包：回溯法（DFS）", terms:["0-1 knapsack","backtracking","bound"],
+    q:{en:"Use the backtracking algorithm to solve the 0-1 Knapsack problem: W = 16, (p, w) = (40, 2), (30, 5), (50, 10), (10, 5). Show profit, weight and bound of each node in the pruned state space tree.",
+       zh:"用回溯法解 0-1 背包（W = 16），狀態空間樹每個節點寫出 profit、weight、bound。"}, steps,
+    rubric:["物品依 p/w 排序","寫出 bound 的算法","每個節點都有 profit / weight / bound","maxprofit 更新時要標出","最後寫出最佳解與拿哪些物品"]};
+};
+LZ.bbKnap = (mode) => () => {
+  const W=16, R=ALG.knapBB(KN_ITEMS,W,mode==="fifo"?"bfs":"best"); const N=LZ.levelNames(R.order); const {ev,rest}=LZ.bbEvents(R.order,mode);
+  const lab=n=>[`${N.get(n)} $${n.info.profit}/${n.info.weight}`,`b=${ALG.fmt(n.info.bound)}`];
+  const tree=LZ.treeMaker(R.root,R.order,lab);
+  const qhtml=(q)=>`<div class="lz-pq"><b>${mode==="fifo"?"佇列 queue（先進先出）":"priority queue（bound 大的先出）"}</b>：${q.length?q.map(x=>`<span>${N.get(x)} b=${ALG.fmt(x.info.bound)}</span>`).join(""):"（空）"}</div>`;
+  const steps=LZ.knapIntro(W).map((s,i)=>({...s,viz:i===0?tree(0):undefined}));
+  steps[1].write+= mode==="fifo"?"<br>走訪順序：BFS，用 queue，一層一層展開。":"<br>走訪順序：best-first，每次展開 bound 最大的節點；取出時 bound ≤ maxprofit 就丟掉。";
+  steps.push({viz:tree(0)+qhtml([R.root]), say:`根節點 bound = ${R.root.info.btxt}，放進${mode==="fifo"?"佇列":"priority queue"}。`, write:`(0,0)：$0, 0kg, bound = ${R.root.info.btxt}`});
+  let late=new Set();
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1;
+    if(ev[i]){ const {P,queue,dis}=ev[i]; dis.forEach(x=>late.add(x)); const L2=new Set(late);
+      const wrongs=queue.filter(x=>x!==P).map(x=>N.get(x));
+      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue),
+        say:(dis.length?`先取出 ${dis.map(x=>N.get(x)).join("、")}，但 bound ≤ maxprofit，<span class="bad">直接丟掉不展開</span>。<br>`:"")+`取出 <b>${N.get(P)}</b>（bound ${ALG.fmt(P.info.bound)}）展開：決定 item${KN_ITEMS[(P.info.level)].id} 拿或不拿。`,
+        write:dis.length?`取出 ${dis.map(x=>N.get(x)).join("、")}：bound ≤ maxprofit，不展開`:"",
+        ask: queue.length>1 ? LZ.ask(mode==="fifo"?"佇列裡下一個被展開的節點是？":"priority queue 裡下一個被展開的節點是？", N.get(P), wrongs, "") : null});
+    }
+    const c=LZ.knapChild(n,N.get(n)); const L2=new Set(late);
+    steps.push({viz:()=>tree(i,{late:L2}), say:c.say, write:c.write, ask:c.ask});
+  });
+  rest.forEach(x=>late.add(x)); R.order.forEach(n=>{ if(n.info.lateDead) late.add(n); });
+  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true}), say:`${mode==="fifo"?"佇列":"priority queue"}清空，結束。虛線框 = 排隊時被丟掉、沒有展開的節點。maxprofit = ${R.maxp}，共檢查 ${R.order.length} 個節點。`,
+    write:`<b>答：</b>maxprofit = $${R.maxp}，拿 item ${R.best.join("、")}；${mode==="fifo"?"BFS":"best-first"} 共檢查 ${R.order.length} 個節點。`});
+  return {title: mode==="fifo"?"0-1 背包：Breadth-First B&B":"0-1 背包：Best-First B&B", terms:["branch-and-bound",mode==="fifo"?"breadth-first search":"best-first search","priority queue"],
+    q:{en:`Use the ${mode==="fifo"?"breadth-first search":"best-first search"} branch-and-bound algorithm to solve the 0-1 Knapsack problem: W = 16, (p, w) = (40, 2), (30, 5), (50, 10), (10, 5). Explain how the bound is computed and show the bound of every node.`,
+       zh:`用${mode==="fifo"?"廣度優先":"最佳優先"}分支界限法解 0-1 背包（W = 16），說明 bound 怎麼算，並寫出每個節點的 bound。`}, steps,
+    rubric:["說明 bound 的算法（沒說明 = 0 分）","每個節點寫 bound 算式（只寫數字扣一半）","寫出展開順序（"+(mode==="fifo"?"queue":"priority queue")+"）","標出 maxprofit 的更新","最後寫解與節點數"]};
+};
+LESSONS.knapbfs = LZ.bbKnap("fifo");
+LESSONS.knapbest = LZ.bbKnap("max");
+
+/* ================= CH6: TSP best-first ================= */
+LESSONS.tsp = () => {
+  const M=[[0,14,4,10,20],[14,0,7,8,7],[4,5,0,7,16],[11,7,9,0,2],[18,7,17,4,0]];
+  const R=ALG.tspBB(M); const {ev,rest}=LZ.bbEvents(R.order,"min");
+  const nm=n=>n.label.split("=")[0];
+  const tree=LZ.treeMaker(R.root,R.order,n=>[nm(n), n.info.len!==undefined?`tour=${n.info.len}`:`b=${n.info.bound}`]);
+  const mat=LZ.table(["","v1","v2","v3","v4","v5"],M.map((r,i)=>["v"+(i+1),...r]),{rowHead:true});
+  const qhtml=q=>`<div class="lz-pq"><b>priority queue（bound 小的先出）</b>：${q.length?q.map(x=>`<span>${nm(x)} b=${x.info.bound}</span>`).join(""):"（空）"}</div>`;
+  const steps=[{viz:mat, say:"5 個城市的鄰接矩陣（第 i 列第 j 行 = 從 vᵢ 到 vⱼ 的距離）。TSP 要找從 v1 出發、每個城市一次、回到 v1 的最短旅程。",
+      write:"best-first B&amp;B；節點 [1, …] 表示已經走的路徑；bound 是旅程長度的<b>下限</b>。"},
+    {viz:mat, say:"每個頂點都一定要「離開」一次，所以把每個頂點離開時最便宜的邊加起來，就是旅程長度的下限。已經走的邊照實際長度算。",
+      write:`bound = 已走的長度 + Σ（每個還沒離開的頂點，離開時可走的最短邊）<br>可走：不能回到已經走過的點；最後一個點之前不能回 v1。<br>promising ⇔ bound &lt; minlength`},
+    {viz:tree(0)+qhtml([R.root]), say:`根節點 [1]：每一列取最小值（不含對角線 0）→ ${R.root.info.btxt}。`, write:`[1]：bound = ${R.root.info.btxt}`}];
+  let late=new Set();
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1;
+    if(ev[i]){ const {P,queue,dis}=ev[i]; dis.forEach(x=>late.add(x)); const L2=new Set(late);
+      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue), say:(dis.length?`先取出 ${dis.map(nm).join("、")}，bound ≥ minlength，<span class="bad">丟掉</span>。<br>`:"")+`取出 bound 最小的 <b>${nm(P)}</b>（${P.info.bound}）展開。`,
+        write:dis.length?`取出 ${dis.map(nm).join("、")}：bound ≥ minlength，不展開`:"", ask:queue.length>1?LZ.ask("priority queue 裡下一個展開的是？",nm(P),queue.filter(x=>x!==P).map(nm),""):null}); }
+    const st=n.info.status; const L2=new Set(late); const tour=n.info.len!==undefined;
+    steps.push({viz:()=>tree(i,{late:L2})+mat,
+      say:`${n.label.replace("="," 完整旅程 ")}<br>${tour?`旅程長度 = ${n.info.btxt}`:`bound = ${n.info.btxt}`}`+(n.info.newBest?`<br><b class="ok">★ 更新 minlength = ${n.info.minAfter}</b>`:st==="dead"?`<br><span class="bad">✗ ${n.info.why}</span>`:`<br>bound &lt; minlength（${n.info.minAfter===Infinity?"∞":n.info.minAfter}）→ promising`),
+      write:`${nm(n)}：${tour?"tour = ":"bound = "}${n.info.btxt}${n.info.newBest?`，minlength = ${n.info.minAfter}`:st==="dead"?" ✗":""}`,
+      ask: !tour&&ix%2===0 ? LZ.ask(`${nm(n)} 的 bound 是多少？`, n.info.bound, [n.info.bound+2,n.info.bound-3,n.info.bound+5], "") : null});
+  });
+  rest.forEach(x=>late.add(x)); R.order.forEach(n=>{ if(n.info.lateDead) late.add(n); });
+  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true}), say:`最佳旅程 ${R.besttour.map(x=>"v"+(x+1)).join("→")}，長度 ${R.minlen}。`,
+    write:`<b>答：</b>${R.besttour.map(x=>"v"+(x+1)).join(" → ")}，minlength = ${R.minlen}；共 ${R.order.length} 個節點。`});
+  return {title:"TSP：Best-First Branch-and-Bound", terms:["traveling salesperson problem","bound","best-first search"],
+    q:{en:"Use the best-first search branch-and-bound algorithm to find an optimal tour starting at v1 for the adjacency matrix below. Show how the lower bound of each node is computed.",
+       zh:"用最佳優先分支界限法，從 v1 出發找最佳旅程。寫出每個節點的下限怎麼算。"}, steps,
+    rubric:["說明 bound 是下限、怎麼算","每個節點寫出 bound 算式","依 bound 由小到大展開","寫出最佳旅程與長度"]};
+};
+
+/* ================= CH6 / past final Q4: Job assignment ================= */
+LESSONS.job = () => {
+  const C=[[9,2,7,8],[6,4,3,7],[5,8,1,8],[7,6,9,4]], Wk=["A","B","C","D"], J=["J1","J2","J3","J4"];
+  const R=ALG.jobBB(C,Wk,J); const {ev,rest}=LZ.bbEvents(R.order,"min");
+  const tree=LZ.treeMaker(R.root,R.order,n=>[n.label,`b=${n.info.bound}`]);
+  const tab=(hl={})=>LZ.table(["","Job1","Job2","Job3","Job4"],C.map((r,i)=>[Wk[i],...r]),{rowHead:true,cell:(ri,ci)=>hl[ri+","+(ci-1)]||""});
+  const qhtml=q=>`<div class="lz-pq"><b>priority queue（bound 小的先出）</b>：${q.length?q.map(x=>`<span>${x.parent?x.info.as.map((j,i)=>Wk[i]+J[j].slice(1)).join(""):"start"} b=${x.info.bound}</span>`).join(""):"（空）"}</div>`;
+  const pick=hl=>tab(hl);
+  const G={0:1,1:2,2:0,3:3}; // greedy result: A->J2, B->J3, C->J1, D->J4
+  const steps=[
+    {viz:tab(), say:"第 (1) 小題先問 greedy 行不行。最自然的 greedy：工人 A、B、C、D 依序挑「還沒被選走、自己最便宜」的工作。",
+     write:"(1) <b>不行。</b>Greedy 策略：依序讓 A、B、C、D 挑剩下工作中自己成本最低的。"},
+    {viz:pick({"0,1":"background:var(--mark)"}), say:"A 這一列最小是 Job2 的 2。", write:"A → Job2 (2)",
+     ask:LZ.ask("A 會挑哪個工作？","Job2（2）",["Job1（9）","Job3（7）","Job4（8）"],"")},
+    {viz:pick({"0,1":"background:var(--ok-soft)","1,2":"background:var(--mark)"}), say:"B 剩 Job1、Job3、Job4，最小是 Job3 的 3。", write:"B → Job3 (3)",
+     ask:LZ.ask("B 會挑哪個工作？（Job2 已被 A 拿走）","Job3（3）",["Job1（6）","Job4（7）","Job2（4）"],"")},
+    {viz:pick({"0,1":"background:var(--ok-soft)","1,2":"background:var(--ok-soft)","2,0":"background:var(--mark)"}), say:"C 剩 Job1、Job4，挑 Job1 的 5。注意：C 最便宜的 Job3（1）已經被 B 拿走了。", write:"C → Job1 (5)"},
+    {viz:pick({"0,1":"background:var(--ok-soft)","1,2":"background:var(--ok-soft)","2,0":"background:var(--ok-soft)","3,3":"background:var(--mark)"}), say:"D 只剩 Job4。Greedy 總成本 = 2 + 3 + 5 + 4 = 14。",
+     write:"D → Job4 (4)，greedy 總成本 = 14"},
+    {viz:pick({"0,1":"background:var(--ok-soft)","1,0":"background:var(--ok-soft)","2,2":"background:var(--ok-soft)","3,3":"background:var(--ok-soft)"}), say:"但 A→J2、B→J1、C→J3、D→J4 只要 2 + 6 + 1 + 4 = 13 &lt; 14，所以 greedy 不是最佳。這就是反例。",
+     write:"最佳：A→J2, B→J1, C→J3, D→J4 = 13 &lt; 14 → <b>greedy 得不到最佳解（反例）</b>",
+     ask:LZ.ask("Greedy 得到 14。有沒有更便宜的指派？","有：13（B 做 J1、C 做 J3）",["沒有，14 就是最小","有：12","有：11"],"")},
+    {viz:tab(), say:"第 (2) 小題：分支界限法。這是<b>最小化</b>問題，所以 bound 是下限。",
+     write:`(2) bound = 已指派的成本 + Σ（每個還沒指派的工人，在還沒被選走的工作中最便宜的）<br>第 i 層決定第 i 個工人（A, B, C, D）做哪個工作；best-first，bound ≥ 目前最佳就剪掉。`},
+    {viz:tree(0)+qhtml([R.root]), say:`根節點：每個工人取自己最便宜的 → ${R.root.info.btxt}。`, write:`start：bound = 2 + 3 + 1 + 4 = 10`}];
+  let late=new Set();
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1;
+    if(ev[i]){ const {P,queue,dis}=ev[i]; dis.forEach(x=>late.add(x)); const L2=new Set(late); const nm=x=>x.parent?x.label:"start";
+      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue), say:(dis.length?`先取出 ${dis.map(nm).join("、")}，<span class="bad">bound ≥ 目前最佳，丟掉</span>。<br>`:"")+`展開 bound 最小的 <b>${P.parent?P.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、"):"start"}</b>：決定 ${Wk[P.info.as.length]} 做哪個工作。`,
+        write:dis.length?`取出 ${dis.map(x=>x.info.as.map((j,k)=>Wk[k]+J[j]).join("")).join("、")}：bound ≥ ${R.best}，不展開`:"",
+        ask:queue.length>1?LZ.ask("priority queue 裡下一個展開哪一個？",(P.parent?P.info.as.map((j,k)=>Wk[k]+J[j].slice(1)).join(""):"start"),queue.filter(x=>x!==P).map(x=>x.parent?x.info.as.map((j,k)=>Wk[k]+J[j].slice(1)).join(""):"start"),""):null}); }
+    const hl={}; n.info.as.forEach((j,k)=>hl[k+","+j]="background:var(--mark)"); const L2=new Set(late); const st=n.info.status;
+    steps.push({viz:()=>tree(i,{late:L2})+tab(hl),
+      say:`${n.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、")}<br>bound = ${n.info.btxt}` + (n.info.newBest?`<br><b class="ok">★ 完整指派，目前最佳 = ${n.info.bound}</b>`:st==="dead"?`<br><span class="bad">✗ ${n.info.why}</span>`:`<br>bound &lt; 目前最佳（${n.info.bestAfter===Infinity?"∞":n.info.bestAfter}）→ 放進 priority queue`),
+      write:`${n.info.as.map((j,k)=>Wk[k]+J[j].slice(1)).join("")}：${n.info.btxt.replace("已指派 ","").replace(" ＋ 剩下每人最便宜 "," + ")}${n.info.newBest?" ★":st==="dead"?" ✗":""}`,
+      ask: n.info.as.length<4 ? LZ.ask(`${n.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、")} 的 bound 是多少？`, n.info.bound, [n.info.bound-2,n.info.bound+3,n.info.bound+1], "") : null});
+  });
+  rest.forEach(x=>late.add(x)); R.order.forEach(n=>{ if(n.info.lateDead) late.add(n); });
+  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true}), say:`priority queue 裡剩下的 bound 都 ≥ 13，全部丟掉，結束。`,
+    write:`<b>答：</b>A→Job2、B→Job1、C→Job3、D→Job4，最小總成本 = ${R.best}；共 ${R.order.length} 個節點。`});
+  return {title:"工作指派：Greedy 反例＋Best-First B&B", terms:["greedy algorithm","counterexample","branch-and-bound","bound"],
+    q:{en:"N workers and N jobs; each worker does exactly one job and each job is done by exactly one worker; minimize the total cost. Costs: A (9, 2, 7, 8), B (6, 4, 3, 7), C (5, 8, 1, 8), D (7, 6, 9, 4). (1) Can a greedy algorithm solve it? If not, give a counterexample. (2) Solve it with branch-and-bound and show the state space tree.",
+       zh:"N 個工人做 N 個工作，一人一個，總成本最小。(1) 貪婪法可以嗎？不行就舉反例。(2) 用分支界限法解並畫出狀態空間樹。"}, steps,
+    rubric:["(1) 先寫清楚 greedy 怎麼選，再算出 greedy 成本 vs 最佳成本","(2) 說明 bound（下限）的算法","每個節點寫 bound 算式","依 bound 小的先展開","寫出最佳指派與總成本"]};
+};
+
+/* ================= CH7: insertion sort + inversions ================= */
+LESSONS.insertion = () => {
+  const a0=[5,2,4,6,1,3]; const a=a0.slice(); const steps=[]; let comps=0, shifts=0;
+  const view=(arr,o)=>LZ.arr(arr,{idx:1,...o});
+  steps.push({viz:view(a), say:"Insertion sort：左邊是「已經排好」的部分，每一輪從右邊拿一個數 x，往左比，比 x 大的就往右挪一格，直到遇到不比 x 大的數，把 x 插進空位。",
+    write:`原始：${a0.join(" ")}`});
+  for(let i=1;i<a.length;i++){
+    const x=a[i]; let j=i-1; const start=a.slice();
+    // final position for ask
+    let pos=i; while(pos>0&&start[pos-1]>x) pos--;
+    steps.push({viz:view(a,{hl:[i],fx:t=>t<i}), say:`第 ${i} 輪：拿出 x = ${x}。左邊 ${a.slice(0,i).join(" ")} 已經排好（綠色）。`,
+      ask:LZ.ask(`x = ${x} 最後會插在 index 幾？`, pos, [0,1,2,3,4,5].filter(p=>p!==pos&&p<=i).map(String), "")});
+    while(j>=0){ comps++; if(a[j]>x){ a[j+1]=a[j]; shifts++; steps.push({viz:view(a.slice(0,j).concat(["□"],a.slice(j+1)),{hl:[j+1],fx:t=>t<=i&&t!==j}), say:`比較 ${a[j]} &gt; ${x}（第 ${comps} 次比較）→ ${a[j]} 往右挪一格。`}); j--; } else { steps.push({viz:view(a,{hl:[j]}), say:`比較 ${a[j]} ≤ ${x}（第 ${comps} 次比較）→ 停下來。`}); break; } }
+    a[j+1]=x;
+    steps.push({viz:view(a,{hl:[j+1],fx:t=>t<=i}), say:`把 ${x} 放進 index ${j+1}。`, write:`i=${i}（x=${x}）：${a.slice(0,i+1).join(" ")} | ${a.slice(i+1).join(" ")}`});
+  }
+  const inv=ALG.inversions(a0);
+  steps.push({viz:view(a), say:`排好了。總共比較 ${comps} 次，挪動 ${shifts} 次。數一下原本的倒置：${inv.map(p=>`(${p})`).join(" ")}，共 ${inv.length} 個——<b>剛好等於挪動次數</b>，因為每挪一次只消掉一個倒置。`,
+    write:`比較次數 = ${comps}；倒置 ${inv.length} 個：${inv.map(p=>`(${p})`).join("")}<br>每次比較最多消掉 1 個倒置 → 最差 n(n−1)/2，平均 n(n−1)/4 → Θ(n²)`,
+    ask:LZ.ask(`[5, 2, 4, 6, 1, 3] 有幾個倒置？`, inv.length, [7,8,10,15], "")});
+  return {title:"Insertion Sort 追蹤＋倒置", terms:["insertion sort","inversion"],
+    q:{en:"Sort [5, 2, 4, 6, 1, 3] by insertion sort. Show the array after each pass, count the key comparisons, and list all inversions of the original list. Why can such algorithms not be better than quadratic time?",
+       zh:"用 insertion sort 排序 [5,2,4,6,1,3]，寫出每一輪後的陣列、比較次數，列出原陣列所有倒置，並說明為什麼這類演算法不可能優於平方時間。"}, steps,
+    rubric:["每一輪後的陣列都寫","比較次數算對","倒置全部列出","說明「每次比較只消除一個倒置」→ 下限 n(n−1)/2"]};
+};
+
+/* ================= CH7: heapsort ================= */
+LESSONS.heapsort = () => {
+  const a0=[11,14,2,7,6,3,9,5]; const S=ALG.heapsort(a0); const steps=[];
+  steps.push({viz:LZ.heap(S[0].a,S[0].a.length)+LZ.arr(S[0].a,{idx:1}), say:S[0].msg, write:`原始：${a0.join(" ")}（index i 的孩子：2i+1、2i+2）`});
+  let removed=0;
+  S.slice(1).forEach((s,ix)=>{ const prev=S[ix];
+    let ask=null;
+    if(s.phase==="sift"){ const kids=[prev.a[1],prev.a[2]].filter((v,i)=>i+1<prev.size+1&&v!==undefined); ask=LZ.ask(`把 ${prev.a[0]} 換到樹根後做 siftdown，新的樹根是？`, s.a[0], [prev.a[0],...kids,prev.a[3]].filter(v=>v!==undefined), ""); }
+    if(s.phase==="heap") ask=LZ.ask("建好的 heap，樹根（最大值）是？", s.a[0], [a0[0],a0[1],s.a[1]], "");
+    let write="";
+    if(s.phase==="heap") write=`<b>makeheap 後：</b>${s.a.join(" ")}`;
+    if(s.phase==="sift"){ removed++; write=`移除第 ${removed} 大後：${s.a.slice(0,s.size).join(" ")} | ${s.a.slice(s.size).join(" ")}`; }
+    if(s.phase==="done") write=`<b>結果：</b>${s.a.join(" ")}；Θ(n lg n)、in-place、<b>不穩定</b>`;
+    steps.push({viz:LZ.heap(s.a,s.phase==="build"||s.phase==="heap"?s.a.length:s.size,s.hl)+LZ.arr(s.a,{hl:s.hl,fx:i=>s.phase!=="build"&&s.phase!=="heap"&&i>=s.size,idx:1}),
+      say:s.msg+(s.phase==="build"?"（從最後一個有孩子的節點往回做）":""), write, ask});
+  });
+  return {title:"Heapsort：makeheap＋每次移除", terms:["heapsort","heap property","siftdown","essentially complete binary tree"],
+    q:{en:"Apply heapsort to [11, 14, 2, 7, 6, 3, 9, 5]. Show the heap after makeheap and the array after each removal of the root. Is heapsort stable? Is it in-place?",
+       zh:"對 [11,14,2,7,6,3,9,5] 做 heapsort，寫出建好的 heap 以及每次移除樹根後的陣列。heapsort 穩定嗎？是原地排序嗎？"}, steps,
+    rubric:["makeheap 從 index ⌊n/2⌋−1 往回做 siftdown","每次移除：樹根跟最後一個交換，再對新樹根 siftdown","每一步都寫出陣列","寫出 Θ(n lg n)、in-place、不穩定"]};
+};
+
+/* ================= CH7: decision tree lower bound ================= */
+LESSONS.dtree = () => {
+  ALG._id=0; const mk=(l,p,e,st)=>mkNode(l,p,{edge:e,status:st||"ok"});
+  const r=mk("a < b ?",null); const n1=mk("b < c ?",r,"yes"); const l1=mk("a, b, c",n1,"yes","sol"); const n2=mk("a < c ?",n1,"no"); const l2=mk("a, c, b",n2,"yes","sol"); const l3=mk("c, a, b",n2,"no","sol");
+  const n3=mk("a < c ?",r,"no"); const l4=mk("b, a, c",n3,"yes","sol"); const n4=mk("b < c ?",n3,"no"); const l5=mk("b, c, a",n4,"yes","sol"); const l6=mk("c, b, a",n4,"no","sol");
+  const order=[r,n1,l1,n2,l2,l3,n3,l4,n4,l5,l6]; const tree=LZ.treeMaker(r,order,n=>[n.label,""],{minw:70});
+  const says=["根節點：先比較 a 和 b。<b>每個內部節點 = 一次比較</b>。","a < b 成立。接著比 b 和 c。","b < c 也成立 → 順序確定是 a, b, c。<b>每個葉節點 = 一種排好的結果</b>。","b < c 不成立 → 還要比 a 和 c。","a < c → a, c, b。","a > c → c, a, b。",
+    "回到根節點，a < b 不成立（b 比較小）→ 比 a 和 c。","a < c → b, a, c。","a > c → 再比 b 和 c。","b < c → b, c, a。","b > c → c, b, a。"];
+  const steps=order.map((n,i)=>({viz:()=>tree(i), say:says[i]}));
+  steps[0].write="畫出 3 個 key 的決策樹：內部節點 = 一次比較，葉節點 = 排序結果";
+  steps.push({viz:()=>tree(order.length-1,{noCur:true}), say:"3 個 key 有 3! = 6 種排列，每一種都必須是一片葉子。這棵樹有 6 片葉子，最深是 3 層，代表最差要比 3 次。",
+    write:"n = 3：3! = 6 片葉子 → 深度 ≥ ⌈lg 6⌉ = 3", ask:LZ.ask("3 個 key 的決策樹至少要有幾片葉子？", 6, [3,8,9], "")});
+  steps.push({say:"一般化：深度 d 的二元樹最多 2^d 片葉子，要容納 n! 片葉子，所以 2^d ≥ n!，d ≥ lg(n!)。",
+    write:`一般 n：2^d ≥ n! → d ≥ ⌈lg(n!)⌉<br>lg(n!) ≥ n lg n − 1.45n → 最差比較次數 ∈ <b>Ω(n lg n)</b>（平均也是）`,
+    ask:LZ.ask("n = 4 時，任何比較排序最差至少要比較幾次？", 5, [4,6,24], "")});
+  steps.push({say:"⌈lg 24⌉ = 5（2⁴ = 16 &lt; 24 ≤ 32 = 2⁵）。結論：只靠比較 key 的排序不可能比 Θ(n lg n) 更快；radix sort 不靠比較，所以不受這個限制。",
+    write:"n = 4：⌈lg 4!⌉ = ⌈lg 24⌉ = 5。Mergesort / heapsort 已達到下限 → 最佳。"});
+  return {title:"排序下限：畫決策樹", terms:["decision tree","lower bound"],
+    q:{en:"Draw a decision tree for sorting three keys a, b, c. Use decision trees to show that any comparison-based sorting algorithm requires Ω(n lg n) comparisons in the worst case.",
+       zh:"畫出排序三個 key 的決策樹，並用決策樹證明任何比較式排序最差需要 Ω(n lg n) 次比較。"}, steps,
+    rubric:["內部節點是比較、葉節點是排列","n! 片葉子 → 深度 ≥ lg(n!)","寫出 lg(n!) ∈ Θ(n lg n) 的結論"]};
+};
+
+/* ================= CH7: radix ================= */
+LESSONS.radix = () => {
+  const a0=[239,234,879,878,123,358,137,416,317,225]; const S=ALG.radix(a0,3); const pos=["個","十","百"];
+  const piles=p=>p?LZ.table([0,1,2,3,4,5,6,7,8,9],[p.map(x=>x.join("<br>")||"—")]):"";
+  const steps=[{viz:LZ.arr(a0), say:"Radix sort（從個位開始）：每一輪依某一位數把數字分到 0～9 號堆，<b>同一堆保持原本的先後</b>，再從 0 號堆依序收回。", write:`原始：${a0.join(" ")}`}];
+  S.slice(1).forEach((s,i)=>{ steps.push({viz:piles(s.piles)+LZ.arr(s.a), say:`第 ${i+1} 輪：看「${pos[i]}位」分堆，再由 0 到 9 收回。`,
+    write:`第 ${i+1} 輪（${pos[i]}位）：${s.a.join(" ")}`, ask:LZ.ask(`第 ${i+1} 輪收回後，第一個數是？`, s.a[0], [S[i].a[0],s.a[1],s.a[s.a.length-1]], "")}); });
+  steps.push({say:"3 位數跑 3 輪就排好。每輪 n 個數各放一次，複雜度 Θ(numdigits × n)。不靠比較 key，所以不受 Ω(n lg n) 限制；但位數很多時（≥ lg n）就沒有比較快。",
+    write:"複雜度 Θ(numdigits · n)；不是比較排序。"});
+  return {title:"Radix Sort 逐輪分堆", terms:["radix sort"],
+    q:{en:"Sort 239, 234, 879, 878, 123, 358, 137, 416, 317, 225 by radix sort. Show the piles and the list after each pass. What is its time complexity?",
+       zh:"用 radix sort 排序這 10 個數，寫出每一輪的分堆和收回後的順序，並說明時間複雜度。"}, steps,
+    rubric:["從個位（最低位）開始","同一堆保持原順序","每輪都寫收回後的序列","Θ(numdigits · n)"]};
+};
+
+/* ================= CH8: interpolation vs binary ================= */
+LESSONS.interp = () => {
+  const S=[6,12,18,25,33,41,52,60,70,81], x=41; const R=ALG.interp(S,x);
+  const bin=[]; { let lo=1,hi=S.length; while(lo<=hi){ const m=(lo+hi)>>1; bin.push({lo,hi,m,v:S[m-1]}); if(S[m-1]===x) break; if(S[m-1]<x) lo=m+1; else hi=m-1; } }
+  const view=hl=>LZ.arr(S,{hl:[hl-1],idx:i=>i+1});
+  const steps=[{viz:view(0), say:"內插搜尋：像翻字典，找 Z 開頭的字會直接翻到後面。假設資料平均分布，用比例估計 x 的位置。", write:`S[1..10] = ${S.join(", ")}，x = ${x}<br>mid = low + ⌊(x − S[low]) × (high − low) / (S[high] − S[low])⌋`}];
+  R.rows.forEach((r,i)=>{ steps.push({viz:view(r.mid), say:`mid = ${r.calc}。S[${r.mid}] = ${r.v} ${r.res==="eq"?"= x，找到！":r.res==="lt"?"&gt; x → high = mid − 1":"&lt; x → low = mid + 1"}`,
+    write:`第 ${i+1} 次：mid = ${r.calc}，S[${r.mid}] = ${r.v}${r.res==="eq"?" ✓":""}`, ask:LZ.ask(`這一次 mid 算出來是多少？`, r.mid, [r.mid+1,r.mid-1,Math.floor((1+S.length)/2)], "")}); });
+  steps.push({viz:view(bin[bin.length-1].m), say:`同一個 x 用二元搜尋：${bin.map(b=>`mid=${b.m}(${b.v})`).join(" → ")}，比了 ${bin.length} 次。`, write:`二元搜尋：${bin.map(b=>`S[${b.m}]=${b.v}`).join(" → ")}，${bin.length} 次`});
+  steps.push({viz:LZ.arr([1,2,3,4,5,6,7,8,9,100],{idx:i=>i+1}), say:"但如果資料分布很不均勻（例如 1～9 再加一個 100），每次預測都偏到左邊，一次只前進一格，退化成接近循序搜尋。",
+    write:"平均 Θ(lg(lg n))；分布不均最差 Θ(n)。Robust 版加入 gap，最差 Θ((lg n)²)。",
+    ask:LZ.ask("內插搜尋什麼時候會變很慢？","資料分布很不均勻",["陣列長度是偶數","x 剛好在正中間","資料已排序"],"")});
+  return {title:"內插搜尋 vs 二元搜尋", terms:["interpolation search","robust interpolation search"],
+    q:{en:"Use interpolation search to find x = 41 in S = [6, 12, 18, 25, 33, 41, 52, 60, 70, 81]. Show the value of mid in each step and compare with binary search. When does interpolation search perform poorly?",
+       zh:"用內插搜尋在 S 中找 41，寫出每一步的 mid，跟二元搜尋比較；什麼情況下內插搜尋表現很差？"}, steps,
+    rubric:["寫出 mid 公式並代入數字","每一步都更新 low / high","比較兩者次數","說明分布不均時退化"]};
+};
+
+/* ================= CH8: BST insert/delete ================= */
+LESSONS.bst = () => {
+  const keys=[51,70,39,45,63,80,20,42]; const steps=[];
+  steps.push({viz:LZ.btree(null), say:"Binary search tree：每個節點左子樹都比它小、右子樹都比它大。插入：從樹根往下比，小往左、大往右，走到空位放下。", write:`依序插入 ${keys.join(", ")}`});
+  keys.forEach((k,i)=>{ const R=ALG.bst(keys.slice(0,i+1)); const path=R.path[i][1]; const parentDesc=path.length?path[path.length-1]:"";
+    steps.push({viz:LZ.btree(R.root,{hl:[k]}), say: i===0?`${k} 當樹根。`:`插入 ${k}：${path.join("，")}，放在這裡。`,
+      write: i===keys.length-1?`<b>建好的 BST</b>（中序走訪：${[...keys].sort((a,b)=>a-b).join(" ")}）`:"",
+      ask: i>0? LZ.ask(`${k} 會放在誰的哪一邊？`, parentDesc.replace("→左"," 的左邊").replace("→右"," 的右邊"), [...new Set(keys.slice(0,i).flatMap(p=>[p+" 的左邊",p+" 的右邊"]))].sort(()=>Math.random()-.5), "") : null}); });
+  let root=ALG.bst(keys).root;
+  const dels=[[20,"樹葉：直接刪掉。"],[39,"只有一個孩子（右子樹 45）：讓孩子接到 39 原本的位置。"],[51,"有兩個孩子：用<b>右子樹最小的節點（中序後繼）</b>取代，再刪掉那個後繼。"]];
+  dels.forEach(([k,txt])=>{ const R=ALG.bstDelete(root,k);
+    steps.push({viz:LZ.btree(root,{bad:[k]}), say:`刪除 ${k}：${txt}`, ask:LZ.ask(`刪除 ${k} 屬於哪一種情況？`, R.how==="leaf"?"樹葉":R.how==="one"?"只有一個孩子":"有兩個孩子", ["樹葉","只有一個孩子","有兩個孩子"], "")});
+    root=R.root;
+    steps.push({viz:LZ.btree(root,{ok:R.succ?[R.succ]:[]}), say: R.how==="two"?`${k} 換成右子樹最小的 ${R.succ}。`:"刪除完成。", write:`刪除 ${k}（${R.how==="leaf"?"樹葉":R.how==="one"?"一個孩子":"兩個孩子，用後繼 "+R.succ+" 取代"}）`}); });
+  steps.push({say:"BST 搜尋要比較「樹高」次。依排好的順序插入會變成一條歪斜的樹，退化成 Θ(n)，所以才需要 AVL、B-tree 這些平衡樹。", write:"平均 Θ(lg n)，最差（歪斜樹）Θ(n)"});
+  return {title:"BST：插入與三種刪除", terms:["binary search tree"],
+    q:{en:"Insert 51, 70, 39, 45, 63, 80, 20, 42 into an empty binary search tree. Then delete 20, 39 and 51 in order and draw the tree after each deletion.",
+       zh:"依序把 51,70,39,45,63,80,20,42 插入空的 BST，再依序刪除 20、39、51，畫出每次刪除後的樹。"}, steps,
+    rubric:["插入時每一步比較方向正確","刪除三種情況說清楚","兩個孩子要寫用中序後繼（或前驅）取代"]};
+};
+
+/* ================= CH8: AVL ================= */
+LESSONS.avl = () => {
+  const keys=[50,40,30,60,70,45,20,25]; const S=ALG.avl(keys); const steps=[];
+  const bf=t=>{ const h=x=>x?1+Math.max(h(x.l),h(x.r)):0; return h(t.l)-h(t.r); };
+  steps.push({say:"AVL tree：每個節點「左子樹高 − 右子樹高」只能是 −1、0、1。插入後如果有節點變成 ±2，就要旋轉。看新節點是從失衡節點的哪邊、哪邊進來的：LL、RR、LR、RL。",
+    write:`依序插入 ${keys.join(", ")}；節點旁標平衡因子 bf = 左高 − 右高`});
+  S.forEach(s=>{
+    if(s.rot){ steps.push({viz:LZ.btree(s.before,{hl:[s.k],bad:[s.rot.at],label:t=>bf(t)}), say:`插入 ${s.k} 後，${s.rot.at} 的平衡因子變成 ${bf((function f(t){ if(!t) return null; if(t.k===s.rot.at) return t; return f(t.l)||f(t.r); })(s.before))} → 失衡！`,
+        ask:LZ.ask(`插入 ${s.k} 後要做哪一種旋轉？`, s.rot.type, ["LL","RR","LR","RL"], "")});
+      const how={LL:"對失衡點右旋一次",RR:"對失衡點左旋一次",LR:"先對左孩子左旋，再對失衡點右旋",RL:"先對右孩子右旋，再對失衡點左旋"}[s.rot.type];
+      steps.push({viz:LZ.btree(s.after,{ok:[s.k],label:t=>bf(t)}), say:`${s.rot.type} 型：${how}。`, write:`插入 ${s.k}：${s.rot.at} 失衡，${s.rot.type} → ${how}`});
+    } else steps.push({viz:LZ.btree(s.after,{hl:[s.k],label:t=>bf(t)}), say:`插入 ${s.k}，每個節點 |bf| ≤ 1，不用旋轉。`, write:`插入 ${s.k}：平衡`});
+  });
+  return {title:"AVL：LL、RR、LR、RL 四種旋轉", terms:["AVL tree"],
+    q:{en:"Insert 50, 40, 30, 60, 70, 45, 20, 25 into an empty AVL tree. Draw the tree after each insertion and name each rotation (LL, RR, LR, RL).",
+       zh:"依序插入 50,40,30,60,70,45,20,25 到空的 AVL 樹，畫出每次插入後的樹並寫出旋轉種類。"}, steps,
+    rubric:["標出失衡的節點與平衡因子","旋轉類型判斷正確","旋轉後的樹仍是 BST"]};
+};
+
+/* ================= CH8: hashing ================= */
+LESSONS.hash = () => {
+  const keys=[62,42,13,57,8,60,73,26,49], m=13; const S=ALG.hashChain(keys,m); const steps=[];
+  const tbl=(T,h)=>LZ.table(["位置","內容"],T.map((c,j)=>[j,Array.isArray(c)?(c.join(" → ")||"—"):(c??"—")]),{cell:(r)=>r===h?"background:var(--cand-soft)":""});
+  steps.push({viz:tbl(S[0].T.map(()=>[]),-1), say:"雜湊：用 h(key) = key mod 13 直接算出位置，平均 O(1) 就能找到。不同 key 算到同一格叫<b>碰撞</b>。先用分別鏈結法（同一格串成串列）。", write:"h(key) = key mod 13；(a) separate chaining"});
+  S.forEach(s=>steps.push({viz:tbl(s.T,s.h), say:`${s.k} mod 13 = ${s.h}${s.T[s.h].length>1?"，<b>碰撞</b>，接在串列後面":""}。`, write:`${s.k} → ${s.h}${s.T[s.h].length>1?"（碰撞）":""}`, ask:LZ.ask(`${s.k} mod 13 = ?`, s.h, [(s.h+1)%13,(s.h+12)%13,Math.floor(s.k/13)], "")}));
+  // linear probing
+  const T=Array(m).fill(null); keys.forEach(k=>{ let h=k%m, probes=[h]; while(T[h]!==null){ h=(h+1)%m; probes.push(h); } T[h]=k;
+    steps.push({viz:tbl(T,h), say:`(b) 線性探測：${k} mod 13 = ${k%m}${probes.length>1?`，被佔了，往下一格找：${probes.join(" → ")}`:""}，放在 ${h}。`, write:`${k} → ${h}${probes.length>1?`（探測 ${probes.join("→")}）`:""}`,
+      ask:probes.length>1?LZ.ask(`線性探測：${k} 最後放在第幾格？`, h, [k%m,(h+1)%m,(k%m+1)%m], ""):null}); });
+  steps[steps.length-S.length-0].write = "(b) linear probing：" + steps[steps.length-S.length-0].write;
+  return {title:"雜湊：鏈結法與線性探測", terms:["hashing","hash function","collision","separate chaining","linear probing","open addressing"],
+    q:{en:"Insert 62, 42, 13, 57, 8, 60, 73, 26, 49 into a hash table of size 13 with h(key) = key mod 13, using (a) separate chaining and (b) linear probing. Show the final tables.",
+       zh:"用 h(key) = key mod 13，依序插入這 9 個 key，分別用 (a) 分別鏈結法 (b) 線性探測，畫出最後的表。"}, steps,
+    rubric:["每個 key 寫出 h(key)","碰撞處理方式正確","畫出最後的表"]};
+};
+
+/* ================= CH8: tournament (second largest) ================= */
+LESSONS.tournament = () => {
+  const a=[12,5,16,8,3,15,9,11]; const R=ALG.tournament(a); const steps=[];
+  steps.push({viz:LZ.arr(a), say:"找次大值：次大的人只可能輸給冠軍（因為只有冠軍比他大）。所以先辦錦標賽找冠軍，再只在「輸給冠軍的人」裡面找最大。", write:`資料：${a.join(" ")}`});
+  R.rounds.slice(1).forEach((r,i)=>steps.push({viz:R.rounds.slice(0,i+2).map((x,j)=>`<p style="margin:4px 0">${j===0?"參賽":"第 "+j+" 輪勝者"}</p>`+LZ.arr(x)).join(""), say:`第 ${i+1} 輪：兩兩比，大的晉級（${R.rounds[i].length/2} 次比較）。`, write:`第 ${i+1} 輪勝者：${r.join(" ")}`,
+    ask:LZ.ask(`第 ${i+1} 輪晉級的第一個是誰？`, r[0], [R.rounds[i][0],R.rounds[i][1],Math.min(R.rounds[i][0],R.rounds[i][1])], "")}));
+  steps.push({say:`冠軍 ${R.champ} 一路打敗了：${R.beat.join("、")}。次大值一定在這 ${R.beat.length} 個人裡面。`, write:`冠軍 ${R.champ} 打敗：${R.beat.join(", ")}`,
+    ask:LZ.ask("次大值是？", R.second, R.beat.filter(x=>x!==R.second).concat([a[0]]), "")});
+  steps.push({say:`再比 ${R.comps2} 次找出 ${R.second}。總比較 = (n − 1) + (⌈lg n⌉ − 1) = ${R.comps} + ${R.comps2} = ${R.comps+R.comps2} = n + ⌈lg n⌉ − 2。笨方法（找兩次最大）要 2n − 3 = ${2*a.length-3} 次。`,
+    write:`次大 = ${R.second}；比較次數 = n + ⌈lg n⌉ − 2 = ${a.length}+3−2 = ${R.comps+R.comps2}`});
+  return {title:"錦標賽法找次大值", terms:["tournament","selection problem"],
+    q:{en:"Use the tournament method to find the second largest key of [12, 5, 16, 8, 3, 15, 9, 11]. How many comparisons are needed in general?",
+       zh:"用錦標賽法找 [12,5,16,8,3,15,9,11] 的次大值，一般需要幾次比較？"}, steps,
+    rubric:["畫出錦標賽每一輪","列出輸給冠軍的人","寫出 n + ⌈lg n⌉ − 2"]};
+};
+
+/* ================= CH8: max & min ================= */
+LESSONS.maxmin = () => {
+  const a=[7,2,9,4,1,8,5,6]; const R=ALG.maxmin(a); const steps=[];
+  steps.push({viz:LZ.arr(a), say:"同時找最大和最小。笨方法：各掃一遍 2(n−1) 次。聰明方法：<b>兩兩一組</b>，組內先比一次，大的只跟 large 比、小的只跟 small 比，每 2 個數只用 3 次。", write:`資料：${a.join(" ")}`});
+  R.steps.forEach(s=>steps.push({viz:LZ.arr(a,{hl:s.i}), say:s.msg+`（累計 ${s.comps} 次）`, write:`(${s.i.map(i=>a[i]).join(",")})：large=${s.hi}, small=${s.lo}`,
+    ask:LZ.ask(`這組比完之後 large 是？`, s.hi, [Math.max(...s.i.map(i=>a[i])),Math.min(...s.i.map(i=>a[i])),s.lo], "")}));
+  steps.push({say:`共 ${R.comps} 次 = ⌈3n/2⌉ − 2 = ${Math.ceil(3*a.length/2)-2}。這也是下限，不可能更少。`, write:`max = ${R.hi}，min = ${R.lo}；比較 ${R.comps} 次 = ⌈3n/2⌉ − 2`});
+  return {title:"同時找最大與最小：⌈3n/2⌉ − 2", terms:["selection problem"],
+    q:{en:"Find both the largest and the smallest keys of [7, 2, 9, 4, 1, 8, 5, 6] using the pairing method. How many comparisons does it use?",
+       zh:"用兩兩配對的方法同時找最大與最小值，需要幾次比較？"}, steps, rubric:["兩兩一組的流程","每組 3 次","⌈3n/2⌉ − 2"]};
+};
+
+/* ================= CH8: selection — median of medians ================= */
+LESSONS.mom = () => {
+  const a=[12,3,45,7,22,9,31,18,5,40,27,14,8,36,2,50,1,33,29,11]; const k=15; const S=ALG.mom(a,k); const steps=[];
+  steps.push({viz:LZ.arr(a), say:`在沒排序的 ${a.length} 個數裡找第 ${k} 小（中位數附近）。排序要 Θ(n lg n)；selection 用 <b>median of medians</b> 選 pivot，保證最差 Θ(n)。`, write:`找第 ${k} 小；n = ${a.length}`});
+  S.forEach(s=>{
+    if(s.type==="groups") steps.push({viz:s.groups.map((g,i)=>LZ.arr(g,{hl:[Math.floor((g.length-1)/2)]})).join(""), say:`${s.depth?"（遞迴）":""}每 5 個一組，各自排好，取每組中位數（黃色）：${s.meds.join(", ")}。`, write:`分組取中位數：${s.meds.join(", ")}`});
+    if(s.type==="base") steps.push({viz:LZ.arr(s.sorted,{hl:[s.k-1]}), say:`剩 ${s.arr.length} 個（≤ 5），直接排序取第 ${s.k} 小 = ${s.ans}。${s.depth?"這就是「中位數的中位數」，拿來當 pivot。":""}`, write:s.depth?`pivot = 中位數的中位數 = ${s.ans}`:`直接排序取第 ${s.k} 小 = <b>${s.ans}</b>`,
+      ask:s.depth?LZ.ask(`中位數 ${s.arr.join(", ")} 的中位數是？`, s.ans, s.arr.filter(x=>x!==s.ans), ""):null});
+    if(s.type==="part") steps.push({viz:`<p>比 pivot 小：</p>${LZ.arr(s.L)}<p>等於：</p>${LZ.arr(s.E,{hl:[0]})}<p>比 pivot 大：</p>${LZ.arr(s.R)}`, say:`用 pivot ${s.piv} 分成三堆：小的 ${s.L.length} 個、等於 ${s.E.length} 個、大的 ${s.R.length} 個。要找第 ${s.k} 小 → ${s.side==="L"?"在左堆":s.side==="E"?"就是 pivot！":`在右堆，變成找右堆第 ${s.k-s.L.length-s.E.length} 小`}。`,
+      write:`partition：|L| = ${s.L.length}, |E| = ${s.E.length}, |R| = ${s.R.length} → ${s.side==="L"?"往左":s.side==="E"?"答案 = pivot":"往右，k = "+(s.k-s.L.length-s.E.length)}`,
+      ask:LZ.ask(`第 ${s.k} 小在哪裡？`, s.side==="L"?"左堆（比 pivot 小）":s.side==="E"?"就是 pivot":"右堆（比 pivot 大）", ["左堆（比 pivot 小）","就是 pivot","右堆（比 pivot 大）"], "")});
+    if(s.type==="hit") steps.push({say:`答案就是 pivot ${s.piv}。`, write:`<b>答：${s.piv}</b>`});
+  });
+  const ans=a.slice().sort((x,y)=>x-y)[k-1];
+  steps.push({say:`驗證：排序後第 ${k} 個確實是 ${ans}。pivot 保證至少有約 3n/10 個數比它小、3n/10 個比它大，每次至少丟掉 30%，T(n) ≤ T(n/5) + T(7n/10) + cn → <b>Θ(n)</b>。`,
+    write:`T(n) ≤ T(n/5) + T(7n/10) + cn ∈ Θ(n)`});
+  return {title:"Selection：Median of Medians 線性時間", terms:["selection problem","median","median of medians"],
+    q:{en:`Find the ${k}-th smallest key of the list below in linear worst-case time using the median-of-medians selection algorithm. Show the groups, the pivot, and each partition.`,
+       zh:`用 median of medians 在線性時間找第 ${k} 小，寫出分組、pivot 與每次 partition。`}, steps,
+    rubric:["5 個一組取中位數","遞迴找中位數的中位數當 pivot","partition 後判斷往哪邊","寫出遞迴式與 Θ(n)"]};
+};
+
+/* ================= CH9: decision problem in NP (TSP verification) ================= */
+LESSONS.npverify = () => {
+  const P={v1:[60,60],v2:[260,40],v3:[300,180],v4:[90,190]}; const W={"v1v2":2,"v1v3":9,"v1v4":6,"v2v3":3,"v2v4":7,"v3v4":4};
+  const w=(a,b)=>W[a+b]??W[b+a]; const E=Object.keys(W).map(k=>[k.slice(0,2),k.slice(2),W[k]]);
+  const g=(tour)=>{ const on=new Set(); if(tour) for(let i=0;i<tour.length;i++){ const a=tour[i],b=tour[(i+1)%tour.length]; on.add(a+b); on.add(b+a); } return LZ.graph({nodes:P,edges:E.map(([u,v,c])=>[u,v,c,on.has(u+v)?"fe-on":""])},{w:360,h:230}); };
+  const d=16; const t1=["v1","v2","v3","v4"], t2=["v1","v3","v2","v4"];
+  const sum=t=>t.reduce((s,x,i)=>s+w(x,t[(i+1)%t.length]),0);
+  const steps=[
+    {viz:g(), say:"最佳化問題：找最短的 tour。<b>決策問題</b>（decision problem）多一個參數 d，只問 yes / no：「有沒有總長 ≤ d 的 tour？」", write:`TSP decision problem：給定 d，是否存在總長 ≤ d 的 tour？（這題 d = ${d}）`,
+     ask:LZ.ask("TSP 的決策版本是哪一個？","給 d，有沒有總長 ≤ d 的 tour？",["找總長最短的 tour","列出所有 tour","找一條每個點走一次的路徑"],"")},
+    {viz:g(), say:"要證明一個決策問題屬於 NP，就寫一個<b>非確定性演算法</b>：猜測階段先「猜」一個答案，驗證階段在多項式時間內檢查這個猜測。", write:"證明 ∈ NP：(1) guessing stage：猜一個頂點順序 S。(2) verification stage：在多項式時間檢查 S。"},
+    {viz:g(t1), say:`猜測：S = ${t1.join("→")}→v1。`, write:`猜 S₁ = ${t1.join("→")}→v1`},
+    {viz:g(t1), say:"驗證第一步：S 是不是每個頂點剛好出現一次、而且相鄰的都有邊？是。", write:"檢查 ①：每個頂點恰好一次、每段都有邊 ✓"},
+    {viz:g(t1), say:`驗證第二步：總長 = ${t1.map((x,i)=>w(x,t1[(i+1)%4])).join(" + ")} = ${sum(t1)}，≤ d = ${d} 嗎？`, write:`檢查 ②：總長 = ${sum(t1)} ≤ ${d} → <b>yes</b>`,
+     ask:LZ.ask(`總長 ${sum(t1)} 跟 d = ${d} 比，這個猜測通過驗證嗎？`, "通過（yes）", ["不通過（no）"], "")},
+    {viz:g(t2), say:`換一個猜測 S₂ = ${t2.join("→")}→v1，總長 = ${t2.map((x,i)=>w(x,t2[(i+1)%4])).join(" + ")} = ${sum(t2)}。`, write:`猜 S₂ = ${t2.join("→")}→v1：總長 ${sum(t2)} &gt; ${d} → 這個猜測驗證失敗`,
+     ask:LZ.ask(`S₂ 的總長 ${sum(t2)}，通過驗證嗎？`, "不通過", ["通過"], "")},
+    {say:"S₂ 失敗不代表答案是 no；只要<b>存在一個</b>能通過驗證的猜測，答案就是 yes。驗證只需要把 n 段距離加起來、檢查 n 個頂點，是 polynomial time，所以 TSP decision ∈ NP。",
+     write:"驗證只花 O(n) 時間（多項式）→ TSP decision problem ∈ NP。<br>注意：NP ≠「非多項式」；NP = 多項式時間<b>可驗證</b>。"}];
+  return {title:"證明 TSP 決策問題屬於 NP", terms:["decision problem","NP","nondeterministic algorithm","guessing stage","verification stage"],
+    q:{en:`Give the decision version of the Traveling Salesperson problem and show that it is in NP by describing a polynomial-time nondeterministic algorithm. Verify two guesses for the graph below with d = ${d}.`,
+       zh:`寫出 TSP 的決策版本，並用多項式時間非確定性演算法證明它屬於 NP；用下圖（d = ${d}）驗證兩個猜測。`}, steps,
+    rubric:["決策版本要有參數 d 和 yes/no","寫出兩階段：guessing、verification","說明驗證是多項式時間"]};
+};
+
+/* ================= CH9: CNF-SAT ================= */
+LESSONS.sat = () => {
+  const C=[[[1,1],[2,1],[3,0]],[[1,0],[3,1]],[[2,0],[3,0]],[[1,1],[3,1]]];
+  const lit=([v,p])=>(p?"":"¬")+"x"+"₀₁₂₃"[v]; const cl=c=>"("+c.map(lit).join(" ∨ ")+")";
+  const expr=C.map(cl).join(" ∧ ");
+  const ev=(asg)=>C.map(c=>c.some(([v,p])=>asg[v]===!!p));
+  const steps=[{viz:`<p class="mono" style="font-size:16px">${expr}</p>`, say:"<b>literal</b>：一個變數或它的否定（x₁、¬x₃）。<b>clause</b>：用 OR 連起來的 literals。<b>CNF</b>：用 AND 把 clauses 連起來。CNF-SAT 問：有沒有一組 true/false 讓整個式子為真？",
+    write:`literal = 變數或其否定；clause = literals 的 OR；CNF = clauses 的 AND<br>式子：${expr}`,
+    ask:LZ.ask("(x₁ ∨ x₂ ∨ ¬x₃) 這一整個叫什麼？","clause（子句）",["literal","CNF","truth assignment"],"")}];
+  const tryA=(asg,name)=>{ const r=ev(asg); steps.push({say:`${name}：x₁=${asg[1]?"T":"F"}, x₂=${asg[2]?"T":"F"}, x₃=${asg[3]?"T":"F"}。一個一個 clause 檢查：只要 clause 裡有一個 literal 為真，clause 就為真。`, write:`${name}：x₁=${asg[1]?"T":"F"}, x₂=${asg[2]?"T":"F"}, x₃=${asg[3]?"T":"F"}`});
+    r.forEach((v,i)=>steps.push({viz:`<p class="mono" style="font-size:16px">${C.map((c,j)=>`<span style="${j===i?"background:var(--mark);":""}${j<i?(r[j]?"color:var(--ok)":"color:var(--bad)"):""}">${cl(c)}</span>`).join(" ∧ ")}</p>`,
+      say:`${cl(C[i])} → ${v?"<b class='ok'>true</b>":"<b class='bad'>false</b>"}`, write:`C${i+1} ${cl(C[i])} = ${v?"T":"F"}`, ask:LZ.ask(`${cl(C[i])} 在這組指派下是？`, v?"true":"false", [v?"false":"true"], "")}));
+    steps.push({say:r.every(Boolean)?"四個 clause 都為真 → 整個 CNF 為真，<b>可滿足</b>。":"有 clause 為假 → 這組指派不行（但不代表整個問題 no）。", write:r.every(Boolean)?"<b>全部為真 → satisfiable（yes）</b>":"有 clause 為 F → 這組指派失敗"}); };
+  tryA([null,true,true,false],"猜測 1"); tryA([null,true,false,true],"猜測 2");
+  steps.push({say:"驗證一組指派只要把每個 literal 看一次，是 polynomial time → CNF-SAT ∈ NP。它也是第一個被證明為 NP-complete 的問題（Cook 定理）：NP 中每個問題都能在多項式時間化約到它。",
+    write:"驗證 O(literal 數) → CNF-SAT ∈ NP；Cook：CNF-SAT 是 NP-complete"});
+  return {title:"CNF-Satisfiability：猜測與驗證", terms:["CNF-Satisfiability","literal","clause","conjunctive normal form","NP-complete"],
+    q:{en:`Is the CNF expression ${expr} satisfiable? Define literal, clause and CNF, and explain why CNF-Satisfiability is in NP.`,
+       zh:"這個 CNF 運算式可滿足嗎？定義 literal、clause、CNF，並說明為什麼 CNF-SAT 屬於 NP。"}, steps,
+    rubric:["三個名詞定義正確","逐個 clause 驗證","說明驗證是多項式時間"]};
+};
+
+/* ================= CH9: approximation TSP via MST ================= */
+LESSONS.tspapprox = () => {
+  const pts={v1:[1,1],v2:[4,1],v3:[6,3],v4:[3,4],v5:[1,4]}; const ids=Object.keys(pts);
+  const D=ids.map(a=>ids.map(b=>Math.abs(pts[a][0]-pts[b][0])+Math.abs(pts[a][1]-pts[b][1])));
+  const P={}; ids.forEach(k=>P[k]=[30+pts[k][0]*55,250-pts[k][1]*50]);
+  const mst=ALG.prim(D); const g=(edges,cls={})=>LZ.graph({nodes:P,edges:edges.map(([u,v,c,k])=>[ids[u],ids[v],c,k||""])},{w:400,h:240,cls});
+  const steps=[{viz:g([]), say:"5 個點，距離用「曼哈頓距離」|Δx| + |Δy|，滿足三角不等式 W(u,v) ≤ W(u,y) + W(y,v)。近似演算法：先建 MST，沿著 MST 繞一圈，再跳過重複的點。",
+    write:LZ.table(["",...ids],D.map((r,i)=>[ids[i],...r]),{rowHead:true})+"距離滿足三角不等式"}];
+  mst.forEach((e,i)=>{ const inT=new Set([0,...mst.slice(0,i).map(x=>x[1])]); const cand=[]; inT.forEach(u=>ids.forEach((_,v)=>{ if(!inT.has(v)) cand.push(`${ids[u]}–${ids[v]}（${D[u][v]}）`); }));
+    steps.push({viz:g(mst.slice(0,i+1).map((x,j)=>[...x,j===i?"fe-on":""])), say:`Prim：從「一端在樹裡、一端不在」的邊中選最短的 → ${ids[e[0]]}–${ids[e[1]]}（${e[2]}）。`, write:`MST 加入 ${ids[e[0]]}–${ids[e[1]]} (${e[2]})`,
+      ask:LZ.ask("下一條加入 MST 的邊是？", `${ids[e[0]]}–${ids[e[1]]}（${e[2]}）`, cand.filter(c=>c!==`${ids[e[0]]}–${ids[e[1]]}（${e[2]}）`).sort(()=>Math.random()-.5), "")}); });
+  const cost=mst.reduce((s,e)=>s+e[2],0);
+  const adj=ids.map(()=>[]); mst.forEach(([u,v])=>{ adj[u].push(v); adj[v].push(u); }); adj.forEach(l=>l.sort((a,b)=>a-b));
+  const pre=[]; (function dfs(u,p){ pre.push(u); adj[u].forEach(v=>{ if(v!==p) dfs(v,u); }); })(0,-1);
+  const tour=[...pre,0]; const tl=tour.slice(1).reduce((s,v,i)=>s+D[tour[i]][v],0);
+  let opt=Infinity, ot=null; (function perm(arr,l){ if(l===arr.length){ const t=[0,...arr,0]; const c=t.slice(1).reduce((s,v,i)=>s+D[t[i]][v],0); if(c<opt){opt=c;ot=t;} return; } for(let i=l;i<arr.length;i++){ [arr[l],arr[i]]=[arr[i],arr[l]]; perm(arr,l+1); [arr[l],arr[i]]=[arr[i],arr[l]]; } })([1,2,3,4],0);
+  steps.push({viz:g(mst.map(x=>[...x])), say:`MST 完成，成本 ${cost}。沿著 MST 每條邊走去再走回來，長度剛好 2 × ${cost} = ${2*cost}。`, write:`cost(MST) = ${cost}；繞 MST 一圈 = 2 × ${cost} = ${2*cost}`});
+  steps.push({viz:g(tour.slice(1).map((v,i)=>[tour[i],v,D[tour[i]][v],"fe-on"])), say:`從 v1 做 DFS（前序）走訪 MST：${pre.map(i=>ids[i]).join(" → ")}，遇到走過的點直接跳過（三角不等式保證不會變長），最後回 v1。長度 ${tl}。`,
+    write:`前序走訪＋跳過重複：${tour.map(i=>ids[i]).join(" → ")}，長度 = ${tl}`, ask:LZ.ask("近似旅程的長度一定 ≤ 多少？", `2 × cost(MST) = ${2*cost}`, [`cost(MST) = ${cost}`,`${cost+1}`,`1.5 × cost(MST)`], "")});
+  steps.push({viz:g(ot.slice(1).map((v,i)=>[ot[i],v,D[ot[i]][v],"fe-on"])), say:`暴力算出最佳旅程長度 ${opt}（${ot.map(i=>ids[i]).join("→")}）。近似值 ${tl} &lt; 2 × ${opt} = ${2*opt}。因為 cost(MST) &lt; 最佳旅程（最佳旅程拿掉一條邊就是一棵生成樹），所以近似值 &lt; 2 × 最佳。`,
+    write:`OPT = ${opt}；minapprox = ${tl} ≤ 2·cost(MST) &lt; 2·OPT ✓`});
+  return {title:"近似演算法：用 MST 做 TSP（2 倍保證）", terms:["approximation algorithm","triangle inequality","minimum spanning tree"],
+    q:{en:"For the TSP with the triangle inequality, describe the MST-based approximation algorithm and apply it to the 5 points below. Show that the tour found is less than twice the optimal tour length.",
+       zh:"在滿足三角不等式的 TSP 上，說明以 MST 為基礎的近似演算法並套用在 5 個點上，證明結果小於最佳的兩倍。"}, steps,
+    rubric:["建出 MST（Prim 或 Kruskal）","前序走訪並跳過重複點","寫出 minapprox < 2 × mindist 的理由"]};
+};
+
+/* ================= CH9: bin packing ================= */
+LESSONS.binpack = () => {
+  const sz=[0.5,0.7,0.5,0.2,0.4,0.2,0.5,0.1,0.6]; const steps=[];
+  const bins=b=>`<div class="lz-bins">${b.map((x,j)=>`<div><div class="lz-bin">${x.map(v=>`<span style="height:${v*120}px">${v}</span>`).join("")}</div><small>箱 ${j+1}（${x.reduce((s,v)=>s+v,0).toFixed(1)}）</small></div>`).join("")}</div>`;
+  [false,true].forEach(desc=>{ const R=ALG.binpack(sz,desc);
+    steps.push({viz:bins([]), say:desc?"(b) Nonincreasing first-fit：先由大到小排序，再做 first-fit。保證 &lt; 1.5 × 最佳（大約 11/9 倍）。":"(a) First-fit：依原順序，每個物品放進<b>第一個放得下</b>的箱子（容量 1），都放不下就開新箱。",
+      write:desc?`(b) 由大到小：${R.order.join(", ")}`:`(a) first-fit，順序：${R.order.join(", ")}`});
+    R.steps.forEach((s,i)=>{ const prev=i?R.steps[i-1].bins:[]; steps.push({viz:bins(s.bins), say:`${s.x} → 第 ${s.k+1} 箱${s.k>=prev.length?"（前面都放不下，開新箱）":""}。`, write:"",
+      ask:(prev.length&&(i%2===0||s.k>=prev.length))?LZ.ask(`${s.x} 會放進第幾箱？`, s.k+1, [1,2,3,4,5].filter(x=>x!==s.k+1&&x<=prev.length+1), ""):null}); });
+    steps[steps.length-1].write=`${desc?"(b)":"(a)"} 共 ${R.bins.length} 箱：${R.bins.map(b=>"["+b.join(",")+"]").join(" ")}`; });
+  steps.push({say:`總大小 ${sz.reduce((a,b)=>a+b,0).toFixed(1)}，至少要 ${Math.ceil(sz.reduce((a,b)=>a+b,0)-1e-9)} 箱。Bin packing 是 NP-hard，近似演算法不保證最佳，但保證跟最佳差不多。`, write:"近似演算法：不保證最佳，保證誤差範圍"});
+  return {title:"Bin Packing：first-fit vs nonincreasing first-fit", terms:["bin packing","first-fit","nonincreasing first-fit","approximation algorithm"],
+    q:{en:"Pack items of sizes 0.5, 0.7, 0.5, 0.2, 0.4, 0.2, 0.5, 0.1, 0.6 into bins of capacity 1 using (a) first-fit and (b) nonincreasing first-fit. How many bins does each use?",
+       zh:"用 (a) first-fit (b) 遞減 first-fit 裝箱（容量 1），各用幾個箱子？"}, steps,
+    rubric:["first-fit 的規則寫清楚","每個物品放哪一箱","比較兩種方法的箱數"]};
+};
+
+/* ================= CHX: max flow ================= */
+LZ.flowLesson = (cfg) => () => {
+  const R=ALG.maxflow(cfg.nodes,cfg.edges,"s","t"); const P=cfg.pos; const steps=[];
+  const flowG=(flow,path)=>{ const on=new Set(); for(let i=0;i+1<(path||[]).length;i++) on.add(path[i]+">"+path[i+1]);
+    return LZ.graph({directed:true,nodes:P,edges:flow.map(([u,v,c,f])=>[u,v,`${f}/${c}`,(on.has(u+">"+v)?"fe-on ":"")+(f===c?"full":"")])},{w:cfg.w||500,h:cfg.h||230}); };
+  const resG=(flow,path)=>{ const on=new Set(); for(let i=0;i+1<(path||[]).length;i++) on.add(path[i]+">"+path[i+1]); const ed=[];
+    flow.forEach(([u,v,c,f])=>{ if(c-f>0) ed.push([u,v,String(c-f),on.has(u+">"+v)?"fe-on":"",5]); if(f>0) ed.push([v,u,String(f),(on.has(v+">"+u)?"fe-on ":"")+"fe-back",5]); });
+    return LZ.graph({directed:true,nodes:P,edges:ed},{w:cfg.w||500,h:cfg.h||230}); };
+  let flow=cfg.edges.map(([u,v,c])=>[u,v,c,0]);
+  steps.push({viz:`<p class="lz-cap">流量網路（流量 / 容量）</p>`+flowG(flow), say:cfg.intro, write:cfg.write0});
+  R.steps.forEach((s,i)=>{ const before=flow;
+    steps.push({viz:`<p class="lz-cap">剩餘圖 residual graph（藍虛線 = 可以退回的反向邊）</p>`+resG(before,s.path), say:`在剩餘圖找 s 到 t 的路：<b>${s.path.join(" → ")}</b>。路上每條邊的剩餘容量取最小值就是瓶頸。`,
+      ask:LZ.ask(`增廣路徑 ${s.path.join("→")} 的瓶頸是多少？`, s.d, [s.d+1,s.d+2,Math.max(1,s.d-1)], "")});
+    flow=s.flow;
+    steps.push({viz:`<p class="lz-cap">推完流量後</p>`+flowG(flow,s.path), say:`沿路推 ${s.d} 單位：${s.desc.join("、")}。目前總流量 = ${s.total}。`, write:`第 ${i+1} 條：${s.path.join("→")}，瓶頸 ${s.d}，總流量 ${s.total}`});
+  });
+  const matched=cfg.match?flow.filter(([u,v,c,f])=>f===1&&u!=="s"&&v!=="t").map(([u,v])=>u+"–"+v):[];
+  steps.push({viz:`<p class="lz-cap">最後的剩餘圖：s 走不到 t</p>`+resG(flow,[]), say:`剩餘圖裡已經找不到 s 到 t 的路 → 最大流量 = ${R.total}。`+(cfg.match?`中間流量為 1 的邊就是匹配：<b>${matched.join("、")}</b>。注意過程中可能會經過反向邊「退回」之前的配對，這就是剩餘圖的用處。`:""), write:`<b>答：最大流量 = ${R.total}</b>${cfg.match?`，最大匹配 = {${matched.join(", ")}}`:""}${cfg.cut?`<br>驗算：${cfg.cut}`:""}`});
+  return {title:cfg.title, terms:["flow network","residual graph","augmenting path","maximum flow","Ford-Fulkerson method"], q:cfg.q, steps,
+    rubric:["每條增廣路徑與瓶頸都寫出","畫出（或描述）剩餘圖","寫出最大流量，最好用最小割驗算"]};
+};
+LESSONS.maxflow = LZ.flowLesson({title:"最大流量：Ford-Fulkerson",
+  nodes:["s","v1","v2","v3","v4","t"], edges:[["s","v1",16],["s","v2",13],["v2","v1",4],["v1","v3",12],["v3","v2",9],["v2","v4",14],["v4","v3",7],["v3","t",20],["v4","t",4]],
+  pos:{s:[40,115],v1:[175,40],v2:[175,190],v3:[330,40],v4:[330,190],t:[460,115]},
+  intro:"每條邊標「流量 / 容量」。Ford-Fulkerson：在<b>剩餘圖</b>上一直找 s 到 t 的增廣路徑，把瓶頸量推過去，直到找不到為止。",
+  write0:"Ford-Fulkerson：重複在剩餘圖找 s→t 增廣路徑，推入瓶頸量。", cut:"割 {s, v1, v2, v4} | {v3, t}：12 + 7 + 4 = 23 = 最大流量",
+  q:{en:"Find the maximum flow from s to t in the flow network below using the Ford-Fulkerson method. Show each augmenting path, its bottleneck, and the residual graph.",
+     zh:"用 Ford-Fulkerson 方法找下圖從 s 到 t 的最大流量，寫出每條增廣路徑、瓶頸與剩餘圖。"}});
+LESSONS.matching = LZ.flowLesson({title:"二分圖最大匹配（化成最大流量）",
+  nodes:["s","a","b","c","x","y","z","t"], edges:[["s","a",1],["s","b",1],["s","c",1],["a","x",1],["a","y",1],["b","x",1],["c","y",1],["c","z",1],["x","t",1],["y","t",1],["z","t",1]],
+  pos:{s:[40,120],a:[170,40],b:[170,120],c:[170,200],x:[330,40],y:[330,120],z:[330,200],t:[460,120]},
+  intro:"左邊 a, b, c 是人、右邊 x, y, z 是工作，有邊代表可以配對。加一個 s 連到左邊、右邊連到 t，<b>所有容量都設成 1</b>（每個人、每個工作最多用一次）。最大流量 = 最大匹配數。",
+  write0:"建流量網路：s→L、L→R（原本的邊）、R→t，容量全部 = 1",
+  match:true,
+  q:{en:"Find a maximum matching of the bipartite graph with L = {a, b, c}, R = {x, y, z} and edges a–x, a–y, b–x, c–y, c–z by reducing it to a maximum-flow problem.",
+     zh:"把二分圖最大匹配化成最大流量問題來解（L = {a,b,c}，R = {x,y,z}）。"}});
+
+/* ================= CHX: degrees & strongly connected ================= */
+LESSONS.graphterms = () => {
+  const P={A:[60,60],B:[220,40],C:[340,120],D:[200,190],E:[60,180]};
+  const E=[["A","B"],["B","C"],["C","D"],["D","B"],["D","E"],["E","A"]];
+  const g=(hl=[],cls={})=>LZ.graph({directed:true,nodes:P,edges:E.map(([u,v])=>[u,v,"",hl.includes(u+v)?"fe-on":""])},{w:400,h:230,cls});
+  const ind={}, outd={}; Object.keys(P).forEach(v=>{ ind[v]=E.filter(e=>e[1]===v).length; outd[v]=E.filter(e=>e[0]===v).length; });
+  const steps=[{viz:g(), say:"有向圖：<b>in-degree</b> = 指向它的箭頭數，<b>out-degree</b> = 從它出發的箭頭數。", write:"in-degree / out-degree 表："},
+    ...Object.keys(P).map(v=>({viz:g(E.filter(e=>e.includes(v)).map(e=>e.join("")),{[v]:"n-cur"}), say:`${v}：進來 ${ind[v]} 條、出去 ${outd[v]} 條。`, write:`${v}：in ${ind[v]}，out ${outd[v]}`,
+      ask:LZ.ask(`${v} 的 in-degree 是多少？`, ind[v], [outd[v],ind[v]+1,0], "")})),
+    {viz:g(["AB","BC","CD","DE","EA"]), say:"Strongly connected：任兩點 u、v 都能 u→v 也能 v→u。找到一個經過所有點的環 A→B→C→D→E→A，任兩點都能沿著環走到 → 強連通。", write:"環 A→B→C→D→E→A 經過所有點 → <b>strongly connected</b>",
+     ask:LZ.ask("這張圖是 strongly connected 嗎？","是",["不是"],"")},
+    {say:"所有 in-degree 總和 = 所有 out-degree 總和 = 邊數。", write:`Σin = Σout = |E| = ${E.length}`}];
+  return {title:"圖論名詞：degree 與 strongly connected", terms:["in-degree","out-degree","strongly connected"],
+    q:{en:"For the directed graph below, give the in-degree and out-degree of every vertex and determine whether the graph is strongly connected.",
+       zh:"寫出每個頂點的 in-degree 與 out-degree，並判斷這張有向圖是否強連通。"}, steps};
+};
+
+/* ================= PAST FINAL Q1/Q2: matrix search ================= */
+LZ.matLesson = (cfg) => () => {
+  const M=cfg.M, m=M.length, n=M[0].length; const steps=[];
+  const view=(o={})=>LZ.grid(M,(r,c,v)=>{ let st="width:40px;height:34px;text-align:center;font-size:15px;"; const idx=r*n+c;
+    if(o.cur&&o.cur[0]===r&&o.cur[1]===c) st+="background:var(--mark);font-weight:700;"; else if(o.elim&&o.elim.has(r+","+c)) st+="opacity:.22;"; else if(o.range&&o.range(r,c,idx)) st+="background:var(--accent-soft);"; else if(o.done&&o.done(r,c)) st+="opacity:.35;";
+    return {st}; });
+  steps.push({viz:view(), say:cfg.intro, write:cfg.write0});
+  cfg.methods.forEach(meth=>{
+    steps.push({viz:view(), say:meth.say, write:LZ.code(meth.code)});
+    meth.tests.forEach(x=>{ const rows=meth.run(x);
+      steps.push({viz:view(), say:`示範：找 x = ${x}。`, write:`例：找 ${x}`});
+      rows.forEach((r,i)=>steps.push({viz:view(r.o), say:r.say, ask:(meth.ask&&i<6)?meth.ask(r):null}));
+      const last=rows[rows.length-1]; steps.push({viz:view(last.o), say:last.found?`找到，回傳 ${last.found}。`:"範圍用完，回傳 NOT FOUND。", write:`→ ${last.found?`return ${last.found}`:"return NOT_FOUND"}（比較 ${rows.length} 次）`});
+    });
+    steps.push({say:meth.cx, write:meth.cxw});
+  });
+  if(cfg.outro) steps.push({say:cfg.outro, write:cfg.outrow});
+  return {title:cfg.title, q:cfg.q, steps, rubric:cfg.rubric, terms:["time complexity"]};
+};
+LZ.matMethods = (M,tests) => { const m=M.length,n=M[0].length;
+  return [
+  {say:"(1) O(m×n)：兩層迴圈，一格一格比。", code:`Search1(M, m, n, x):\n  for i = 0 to m-1\n    for j = 0 to n-1\n      if M[i][j] == x: return (i, j)\n  return NOT_FOUND`, tests:[tests[0]],
+   run:x=>{ const rows=[]; for(let r=0;r<m;r++)for(let c=0;c<n;c++){ const v=M[r][c]; const hit=v===x; rows.push({o:{cur:[r,c],done:(a,b)=>a<r||(a===r&&b<c)},say:`M[${r}][${c}] = ${v}${hit?" = x":" ≠ x，下一格"}`,found:hit?`(${r}, ${c})`:null}); if(hit) return rows; } return rows; },
+   cx:"最差每格比一次：m·n 次。", cxw:"(1) W(m, n) = mn ∈ O(m × n)"},
+  {say:"(2) O(m log n)：每一列都是排好的，對每一列做二元搜尋。<b>要寫出二元搜尋的概念</b>：看中間、比較、砍一半。", code:`Search2(M, m, n, x):\n  for i = 0 to m-1\n    low = 0; high = n-1\n    while low <= high\n      mid = (low + high) / 2\n      if M[i][mid] == x: return (i, mid)\n      else if x < M[i][mid]: high = mid - 1\n      else: low = mid + 1\n  return NOT_FOUND`, tests,
+   run:x=>{ const R=ALG.rowBinary(M,x); return R.rows.map((q,i)=>({o:{cur:[q.r,q.m],range:(a,b)=>a===q.r&&b>=q.l&&b<=q.h,done:(a)=>a<q.r},found:(i===R.rows.length-1&&R.found)?`(${q.r}, ${q.m})`:null,
+     say:`第 ${q.r} 列：low=${q.l}, high=${q.h}, mid=${q.m}，M[${q.r}][${q.m}] = ${q.v} ${q.v===x?"= x":q.v<x?"&lt; x → low = mid+1":"&gt; x → high = mid−1"}`, q})); },
+   ask:r=>LZ.ask(`第 ${r.q.r} 列，low=${r.q.l}、high=${r.q.h}，mid 是？`, r.q.m, [r.q.l,r.q.h,r.q.m+1].filter(v=>v!==r.q.m), ""),
+   cx:"每列最多 ⌊lg n⌋ + 1 次，共 m 列。", cxw:"(2) W = m(⌊lg n⌋ + 1) ∈ O(m log n)"},
+  {say:"(3) O(m+n)：站在右上角，它是這一列最大、這一行最小。比 x 大 → 整行刪掉往左；比 x 小 → 整列刪掉往下。", code:`Search3(M, m, n, x):\n  i = 0; j = n-1\n  while i < m and j >= 0\n    if M[i][j] == x: return (i, j)\n    else if M[i][j] > x: j = j - 1\n    else: i = i + 1\n  return NOT_FOUND`, tests,
+   run:x=>{ const R=ALG.staircase(M,x); const el=new Set(); return R.rows.map((q,i)=>{ const o={cur:[q.r,q.c],elim:new Set(el)}; if(q.res==="left") for(let a=0;a<m;a++) el.add(a+","+q.c); if(q.res==="down") for(let b=0;b<n;b++) el.add(q.r+","+b);
+     return {o,q,found:q.res==="eq"?`(${q.r}, ${q.c})`:null,say:`M[${q.r}][${q.c}] = ${q.v} ${q.res==="eq"?"= x":q.res==="left"?"&gt; x → 這一行下面都更大，往左 ←":"&lt; x → 這一列左邊都更小，往下 ↓"}`}; }); },
+   ask:r=>LZ.ask(`M[${r.q.r}][${r.q.c}] = ${r.q.v}，x = 下一步？`, r.q.res==="eq"?"找到":r.q.res==="left"?"往左 ←":"往下 ↓", ["找到","往左 ←","往下 ↓"], ""),
+   cx:"每一步刪掉一整列或一整行，最多 m + n − 1 步。", cxw:"(3) W ≤ m + n − 1 ∈ O(m + n)"}]; };
+LESSONS.m1 = LZ.matLesson({title:"考古 Q1：列與列相接的排序矩陣", M:[[1,3,4,6],[7,8,9,10],[11,13,14,15],[17,18,20,21]],
+  intro:"M₁ 每列遞增，而且每列第一個比上一列最後一個大。三小題都要寫演算法，<b>找到要 return 位置、找不到也要 return</b>（各 1 分）。", write0:"M₁：row sorted，且 row i+1 的第一個 &gt; row i 的最後一個",
+  methods:LZ.matMethods([[1,3,4,6],[7,8,9,10],[11,13,14,15],[17,18,20,21]],[14,16]),
+  outro:"加分觀察：M₁ 一列接一列讀就是一條排好的陣列，可以直接對 0..mn−1 做一次二元搜尋（第 k 個 = M[⌊k/n⌋][k mod n]），O(log mn)。",
+  outrow:"(加分) 把 M₁ 當長度 mn 的排序陣列：O(log(mn))",
+  q:{en:"An m × n matrix M₁ has rows sorted ascending, and the first value of each row is greater than the last value of the previous row. Write algorithms to determine whether a value is in M₁ in (1) O(m × n), (2) O(m log n), (3) O(m + n).",
+     zh:"M₁ 每列遞增，且每列第一個比上一列最後一個大。寫出 (1) O(m×n) (2) O(m log n) (3) O(m+n) 的搜尋演算法。"},
+  rubric:["(1) 循序搜尋正確 4 分 + 找到／找不到的 return 各 1 分","(2) 二元搜尋概念完整 6 分、對每一列做 2 分、兩種 return 各 1 分","(3) 演算法正確 8 分、兩種 return 各 1 分"]});
+LESSONS.m2 = LZ.matLesson({title:"考古 Q2：行列都排序的矩陣", M:[[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]],
+  intro:"M₂ 每列遞增、每行也遞增，但<b>列跟列接不起來</b>（第 4 列的 10 比第 1 列的 11 小），所以不能把整個矩陣當一條排好的陣列。", write0:"M₂：每列遞增、每行遞增",
+  methods:LZ.matMethods([[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]],[9,15]),
+  q:{en:"An m × n matrix M₂ has every row sorted ascending from left to right and every column sorted ascending from top to bottom. Write algorithms to determine whether a value is in M₂ in (1) O(m × n), (2) O(m log n), (3) O(m + n).",
+     zh:"M₂ 每列、每行都遞增。寫出三種複雜度的搜尋演算法。"},
+  rubric:["同 Q1：三小題各自寫演算法、找到與找不到的 return","(2) 一定要每列各做一次二元搜尋","(3) 右上角（或左下角）階梯法"]});
+
+/* ================= PAST FINAL Q3: maze with keys ================= */
+LESSONS.keymaze = () => {
+  const G=[[0,0,1,0,0],[1,0,1,0,1],[1,1,0,1,1],[1,1,1,0,1],[0,0,0,0,0]]; const steps=[];
+  const grid=(path,cur,D,fill)=>LZ.grid(G,(r,c,v)=>{ const k=r+","+c; let st="width:44px;height:40px;text-align:center;font-size:13px;"; if(v) st+="background:var(--ink);color:var(--surface);"; if(path&&path.has(k)) st+=v?"background:var(--cand);":"background:var(--ok-soft);"; if(cur===k) st+="outline:3px solid var(--cand);outline-offset:-3px;"; if(fill&&fill===k) st+="background:var(--mark);color:var(--mark-ink);";
+    return {st, t: D? (D[r][c]===null?"":D[r][c]) : (v?"門":"0")}; });
+  steps.push({viz:grid(), say:"0 = 可以直接走，1 = 門（用掉一把鑰匙才能進去）。只能往右或往下，從 (0,0) 到 (4,4)。", write:"迷宮：0 可走、1 需要鑰匙；只能 → 或 ↓"});
+  // (1) paths
+  const RA=ALG.keyMaze(G,2,false);
+  steps.push({viz:grid(), say:`(1) 列出用 2 把鑰匙的所有路徑。技巧：用「先右再下」的固定順序，就不會漏。共 ${RA.sols.length} 條。`, write:`(1) 共 ${RA.sols.length} 條：`,
+    ask:LZ.ask("用 2 把鑰匙，總共有幾條路徑？", RA.sols.length, [6,8,12], "")});
+  RA.sols.forEach((p,i)=>steps.push({viz:grid(new Set(p.path.map(x=>x.join(",")))), say:`第 ${i+1} 條：${p.path.map(x=>`(${x})`).join("→")}，經過的門：${p.path.filter(([r,c])=>G[r][c]).map(x=>`(${x})`).join("、")}。`,
+    write:`${i+1}. ${p.path.map(x=>`(${x})`).join("")}`}));
+  // (2) backtracking tree
+  const R=ALG.keyMaze(G,2,true); const tree=LZ.treeMaker(R.root,R.order,n=>[n.label,`鑰匙 ${n.info.used}`]);
+  steps.push({viz:tree(0)+grid(new Set(["0,0"]),"0,0"), say:"(2) 回溯法（K = 2）：狀態空間樹每個節點是一個格子，左分支 = 往右、右分支 = 往下，節點記錄已用的鑰匙數。用超過 K 就剪掉。",
+    write:`(2) 狀態空間樹：節點 = 格子 (i,j)，左 = 往右、右 = 往下；節點標「已用鑰匙數」；用的鑰匙 &gt; K = 2 → ✗`});
+  R.order.slice(1).forEach((n,ix)=>{ const i=ix+1; const path=new Set(); for(let p=n;p;p=p.parent) path.add(p.label.slice(1,-1).replace(/\s/g,""));
+    const st=n.info.status;
+    steps.push({viz:()=>tree(i)+grid(path,n.label.slice(1,-1)), say:`往${n.info.edge==="→"?"右":"下"}到 ${n.label}${n.info.door?"（門，用 1 把鑰匙）":""}，已用 ${n.info.used} 把。`+(st==="dead"?`<span class="bad">超過 K = 2 → ✗</span>`:st==="sol"?`<b class="ok">到達 (4,4) → 印 "Yes"</b>`:""),
+      write: st==="dead"?`${n.label} 鑰匙 ${n.info.used} &gt; 2 ✗`: st==="sol"?`<b>${n.label} 到達 → Yes</b>`:"",
+      ask: n.info.door? {q:`${n.label} 是門，進去後用了 ${n.info.used} 把鑰匙（K = 2）。這個節點？`, opts:[["promising，繼續",st!=="dead",""],["✗ 鑰匙超過 K",st==="dead",""]]} : null}); });
+  // (3) DP table
+  const D=G.map(r=>r.map(()=>null));
+  steps.push({viz:grid(null,null,D), say:"(3) DP（K = 1）：令 D(i,j) = 走到 (i,j) 最少要幾把鑰匙。最後一步只能從上或左來，取比較少的那邊，再加上這格本身。",
+    write:`(3) D(0,0) = M[0][0]<br>D(i,j) = M[i][j] + min(D(i−1,j), D(i,j−1))（出界當 ∞）<br>答案：D(N−1,N−1) ≤ K → Yes，否則 No`});
+  for(let i=0;i<5;i++) for(let j=0;j<5;j++){ const up=i?D[i-1][j]:Infinity, left=j?D[i][j-1]:Infinity; const v=(i||j)?G[i][j]+Math.min(up,left):G[0][0]; D[i][j]=v; const snap=D.map(r=>r.slice());
+    const f=x=>x===Infinity?"∞":x;
+    steps.push({viz:grid(null,null,snap,i+","+j), say:i||j?`D(${i},${j}) = ${G[i][j]} + min(上 ${f(up)}, 左 ${f(left)}) = ${v}`:`D(0,0) = ${v}`,
+      ask:((i+j)%2===1)?LZ.ask(`D(${i},${j}) = ?`, v, [v+1,Math.max(0,v-1),v+2], ""):null}); }
+  steps[steps.length-1].write=LZ.table(null,D.map(r=>r.map(String)))+`D(4,4) = ${D[4][4]} &gt; K = 1 → <b>No</b>`;
+  steps.push({say:`D(4,4) = ${D[4][4]}：最少要 2 把，只有 1 把走不到，印 "No"。`, ask:LZ.ask("K = 1 時要印什麼？", "No", ["Yes"], "")});
+  // (4)(5)
+  steps.push({say:"(4) 回溯：每條路徑長 2(N−1)，每步 2 個選擇，最差約 2^(2N) = 4^N 個節點。DP：N² 格，每格看上、左兩格。不同路徑會重複經過同一格，DP 把結果存起來只算一次。",
+    write:"(4) Backtracking O(4^N)；DP O(N²)（布林表版本 O(N²K)）→ <b>DP 較好</b>：子問題重疊，每格只算一次",
+    ask:LZ.ask("哪個演算法比較好？", "DP，O(N²)", ["Backtracking，O(4^N)","一樣快","看 K 大小決定"], "")});
+  steps.push({say:"(5) 最少鑰匙數就是 (3) 的 D 表，直接回傳 D(N−1,N−1)。要輸出路徑就從 (N−1,N−1) 往回走，每次走到 D 比較小的鄰居（上或左）。",
+    write:LZ.code(`MinKeys(M, N):\n  D[0][0] = M[0][0]\n  for i = 0 to N-1\n    for j = 0 to N-1\n      if (i, j) == (0, 0): continue\n      up   = (i > 0) ? D[i-1][j] : INF\n      left = (j > 0) ? D[i][j-1] : INF\n      D[i][j] = M[i][j] + min(up, left)\n  return D[N-1][N-1]     // = 2`)});
+  return {title:"考古 Q3：N 道門、k 把鑰匙的迷宮", terms:["backtracking","state space tree","dynamic programming","recurrence equation"],
+    q:{en:"An N × N binary maze: 0 = free cell, 1 = door (needs one key). Moving only right or down from (0,0) to (4,4): (1) list all paths with 2 keys; (2) use backtracking with K = 2 and draw the state space tree; (3) use dynamic programming with K = 1 and give the recurrence; (4) compare the time complexities; (5) write an efficient algorithm for the minimum number of keys.",
+       zh:"0 可走、1 是門要鑰匙，只能往右或往下。(1) 列出用 2 把鑰匙的所有路徑 (2) 回溯 K=2 畫狀態空間樹 (3) DP K=1 寫遞迴式 (4) 比較複雜度 (5) 求最少鑰匙數的演算法。"}, steps,
+    rubric:["(1) 9 條路徑（每條 0.5 分）","(2) 要畫樹、分支意義清楚（沒畫 = 0 分）","(3) 遞迴式正確","(4) 兩個複雜度＋結論（只對一個 3 分）","(5) 演算法邏輯正確"]};
+};
+
+/* ================= MIDTERM (this year) lessons ================= */
+LESSONS.mq1 = () => {
+  const F=[["Θ(lg n)",n=>Math.log2(n)],["Θ(n)",n=>n],["Θ(n lg n)",n=>n*Math.log2(n)],["Θ(n²)",n=>n*n],["Θ(2ⁿ)",n=>2**n]];
+  const fmt=v=>v>=1e6?v.toExponential(1):Math.round(v);
+  const tab=(ns,hl)=>LZ.table(["函數",...ns.map(n=>"n = "+n)],F.map(([f,g],i)=>[f,...ns.map(n=>fmt(g(n)))]),{rowHead:true,cell:(r)=>hl===r?"background:var(--mark)":""});
+  const steps=[
+    {viz:tab([16]), say:"比成長速度最簡單的方法：代一個大一點的 n 進去算。n = 16 時：lg 16 = 4、16、16×4 = 64、256、65536。", write:"代 n = 16：lg n = 4，n = 16，n lg n = 64，n² = 256，2ⁿ = 65536"},
+    {viz:tab([16,64]), say:"再代 n = 64 確認順序不會改變。2ⁿ 已經大到 1.8×10¹⁹。", ask:LZ.ask("哪一個成長最慢？","Θ(lg n)",["Θ(n)","Θ(n lg n)","Θ(2ⁿ)"],"")},
+    {viz:tab([16,64],4), say:"<b>ascending = 由小到大</b>。去年考的是 descending（由大到小），今年反過來，一定要看清楚方向。", write:"題目要 ascending（由小到大）",
+     ask:LZ.ask("ascending 的意思是？","由小到大",["由大到小","依字母順序","不用排序"],"")},
+    {say:"規則記法：對數 &lt; 多項式（次方越高越大）&lt; 指數；n lg n 夾在 n 和 n² 中間。", write:"<b>答：</b>Θ(lg n) &lt; Θ(n) &lt; Θ(n lg n) &lt; Θ(n²) &lt; Θ(2ⁿ)",
+     ask:LZ.ask("Θ(n lg n) 排在哪兩個之間？","Θ(n) 和 Θ(n²)",["Θ(lg n) 和 Θ(n)","Θ(n²) 和 Θ(2ⁿ)","最後面"],"")}];
+  return {title:"期中 Q1：複雜度由小到大排序", terms:["time complexity","ascending","descending"],
+    q:{en:"Sort Θ(lg n), Θ(n), Θ(n lg n), Θ(n²), Θ(2ⁿ) in ascending order.", zh:"把五個複雜度由小到大排列。"}, steps, rubric:["順序正確（3 分）","方向是 ascending（2 分）"]};
+};
+
+LESSONS.mq2 = () => {
+  const steps=[{viz:LZ.code(`for (i = 1; i <= 1.5n; i++)  cout << i;\nfor (i = n; i >= 1; i--)     cout << i;`), say:"兩個迴圈是<b>前後</b>排的，不是包在一起。第一個從 1 數到 1.5n，第二個從 n 倒數到 1。", write:"兩個迴圈前後執行（不是巢狀）"}];
+  [2,4,6].forEach(n=>{ const out=[]; const lim=1.5*n;
+    steps.push({viz:LZ.arr([],{}), say:`n = ${n}：第一個迴圈跑到 1.5 × ${n} = ${lim}。`, ask:LZ.ask(`n = ${n} 時，第一個迴圈的 i 最大到多少？`, lim, [n,2*n,lim+1], "")});
+    for(let i=1;i<=lim;i++){ out.push(i); }
+    steps.push({viz:LZ.arr(out.slice(),{hl:out.map((_,i)=>i)}), say:`第一個迴圈印出 1 到 ${lim}。`});
+    for(let i=n;i>=1;i--) out.push(i);
+    steps.push({viz:LZ.arr(out,{fx:i=>i>=lim}), say:`第二個迴圈從 ${n} 倒數到 1。總共印 ${lim} + ${n} = ${out.length} 個數。`, write:`n = ${n}：${out.join(" ")}（${out.length} 個）`}); });
+  steps.push({say:"每印一個數算一次基本運算。第一個迴圈 1.5n 次、第二個 n 次，前後相加。", write:"T(n) = 1.5n + n = 2.5n ∈ <b>Θ(n)</b>",
+    ask:LZ.ask("T(n) 是多少？","2.5n ∈ Θ(n)",["1.5n² ∈ Θ(n²)","n ∈ Θ(n)","Θ(n lg n)"],"兩個迴圈前後相加，不是相乘")});
+  return {title:"期中 Q2：迴圈輸出與 T(n)", terms:["time complexity"],
+    q:{en:"For the code below, give the output when n = 2, 4, 6 and the time complexity T(n) (n is even).", zh:"寫出 n = 2、4、6 的輸出，以及 T(n)。"}, steps, rubric:["三種 n 的輸出全部正確（6 分）","推導合理（1 分）","Θ(n)（3 分）"]};
+};
+
+LESSONS.mq3 = () => {
+  const s="character", n=s.length; const L=[...Array(n)].map(()=>Array(n).fill(null)); const steps=[];
+  const view=(hi,hj,path)=>LZ.table(["",...[...s].map((c,j)=>`${j}<br>${c}`)],L.map((row,i)=>[`${i} ${s[i]}`,...row.map((v,j)=>j<i?"":v===null?"":v)]),{rowHead:true,cell:(r,c)=>{ const j=c-1; if(r===hi&&j===hj) return "background:var(--mark);font-weight:700"; if(path&&path.has(r+","+j)) return "background:var(--ok-soft)"; return j<r?"background:var(--bg)":""; }});
+  steps.push({viz:view(), say:"子序列可以跳著挑，但順序不能變。令 L[i][j] = s[i..j] 裡最長回文子序列的長度。看頭 s[i] 和尾 s[j]：一樣就兩個都收、包住中間；不一樣就丟掉頭或丟掉尾，取比較長的。",
+    write:`L[i][i] = 1<br>s[i] = s[j]：L[i][j] = L[i+1][j−1] + 2<br>s[i] ≠ s[j]：L[i][j] = max(L[i+1][j], L[i][j−1])<br>依子字串長度由短到長填表，答案 L[0][n−1]`});
+  for(let i=0;i<n;i++) L[i][i]=1;
+  steps.push({viz:view(), say:"長度 1：單一字元自己就是回文，對角線全部填 1。"});
+  let cnt=0;
+  for(let len=2;len<=n;len++) for(let i=0;i+len-1<n;i++){ const j=i+len-1; const same=s[i]===s[j];
+    const v= same ? (len===2?2:L[i+1][j-1]+2) : Math.max(L[i+1][j],L[i][j-1]); L[i][j]=v; cnt++;
+    const detail = same?`s[${i}] = s[${j}] = '${s[i]}' → L[${i+1}][${j-1}] + 2 = ${len===2?0:L[i+1][j-1]} + 2 = ${v}`:`'${s[i]}' ≠ '${s[j]}' → max(L[${i+1}][${j}] = ${L[i+1][j]}, L[${i}][${j-1}] = ${L[i][j-1]}) = ${v}`;
+    if(same||len>=n-2||cnt%6===0||len===2&&i<2) steps.push({viz:view(i,j), say:`L[${i}][${j}]（"${s.slice(i,j+1)}"）：${detail}`, ask:(same||cnt%3===0)?LZ.ask(`L[${i}][${j}] = ?`, v, [v+1,Math.max(1,v-1),v+2], ""):null}); }
+  steps.push({viz:view(0,n-1), say:`整張表填完，L[0][8] = ${L[0][n-1]}。`, write:`L[0][8] = ${L[0][n-1]}`});
+  // traceback
+  let i=0,j=n-1; const left=[], right=[]; const path=new Set();
+  while(i<=j){ path.add(i+","+j); if(i===j){ left.push(s[i]); steps.push({viz:view(i,j,new Set(path)), say:`只剩 '${s[i]}'，放在正中間。`}); break; }
+    if(s[i]===s[j]){ left.push(s[i]); right.unshift(s[j]); steps.push({viz:view(i,j,new Set(path)), say:`s[${i}] = s[${j}] = '${s[i]}'，兩邊各收一個，往內縮。`}); i++; j--; }
+    else if(L[i+1][j]>=L[i][j-1]){ steps.push({viz:view(i,j,new Set(path)), say:`'${s[i]}' ≠ '${s[j]}'，L[${i+1}][${j}] = ${L[i+1][j]} ≥ L[${i}][${j-1}] = ${L[i][j-1]} → 丟掉頭 '${s[i]}'。`}); i++; }
+    else { steps.push({viz:view(i,j,new Set(path)), say:`'${s[i]}' ≠ '${s[j]}'，L[${i}][${j-1}] = ${L[i][j-1]} 比較大 → 丟掉尾 '${s[j]}'。`}); j--; } }
+  const ans=left.join("")+right.join("");
+  steps.push({say:`收到的字：${ans}。`, write:`回推得到 <b>${ans}</b>（長度 ${ans.length}）`, ask:LZ.ask("回推出來的回文是？", ans, ["civic","chrac","arara"], "")});
+  steps.push({say:"表有 n(n+1)/2 格，每格 O(1)。", write:"時間 Θ(n²)，空間 Θ(n²)"});
+  return {title:"期中 Q3：最長回文子序列（DP）", terms:["palindrome","subsequence","dynamic programming"],
+    q:{en:"Give an efficient algorithm to find the longest palindrome that is a subsequence of a given string (e.g., character → carac), and analyze its running time.", zh:"找出字串中最長的回文子序列（character → carac），並分析時間。"}, steps,
+    rubric:["能找出回文子序列、最長的、並輸出字串（各 2 分）","指出 O(n²) DP 概念（4 分）","演算法過程清楚（5 分）","時間分析正確（5 分）"]};
+};
+
+LESSONS.mq4 = () => {
+  const A=[1,3,8,9,15], B=[7,11,18,19,21,25]; const steps=[]; const tot=A.length+B.length;
+  steps.push({viz:`<p>A：</p>${LZ.arr(A)}<p>B：</p>${LZ.arr(B)}`, say:`兩個排好的陣列，共 ${tot} 個（奇數），中位數是合併後第 ${(tot-1)/2} 個（0-based）。`, write:`例：A = [${A}]，B = [${B}]，m + n = ${tot}（奇數）`});
+  // (1) merge
+  let i=0,j=0; const out=[]; const target=Math.floor(tot/2);
+  steps.push({say:"(1) O(m+n)：用 merge sort 的合併。兩個指標，每次拿比較小的那個，數到中間就停。", write:LZ.code(`Median1(A, B):\n  i = j = 0\n  for t = 0 to (m+n)/2\n    if j >= n or (i < m and A[i] <= B[j]): cur = A[i++]\n    else: cur = B[j++]\n    prev = 上一個 cur\n  odd : return cur\n  even: return (prev + cur) / 2`)});
+  while(out.length<=target){ const takeA = j>=B.length || (i<A.length && A[i]<=B[j]); const v=takeA?A[i]:B[j];
+    steps.push({viz:`<p>A：</p>${LZ.arr(A,{hl:takeA?[i]:[],dim:A.map((_,k)=>k).filter(k=>k<i)})}<p>B：</p>${LZ.arr(B,{hl:takeA?[]:[j],dim:B.map((_,k)=>k).filter(k=>k<j)})}<p>合併：</p>${LZ.arr(out.concat([v]),{hl:[out.length]})}`,
+      say:`比 A[${i}] = ${A[i]??"∞"} 和 B[${j}] = ${B[j]??"∞"}，拿小的 ${v}（合併後第 ${out.length} 個）。`,
+      ask:out.length<3?LZ.ask("下一個拿誰？", v, [takeA?B[j]:A[i]].filter(x=>x!==undefined), ""):null}); out.push(v); takeA?i++:j++; }
+  steps.push({say:`數到第 ${target} 個 = ${out[target]}，就是中位數。最多走 m + n 步。`, write:`(1) 合併到第 ${target} 個：median = ${out[target]}，O(m + n)`});
+  // (2) partition
+  const R=ALG.median2(A,B); const f=v=>v===Infinity?"+∞":v===-Infinity?"−∞":v;
+  steps.push({say:"(2) O(log min(m,n))：在短陣列 A 上二元搜尋「切點」i，長陣列切點 j = half − i，讓左半邊剛好有一半的數。", write:`(2) half = ⌊(m+n+1)/2⌋；在短陣列二分 i，j = half − i<br>切對：A[i−1] ≤ B[j] 且 B[j−1] ≤ A[i]<br>奇數：max(A[i−1], B[j−1])；偶數：(max(左) + min(右)) / 2`});
+  R.rows.forEach(r=>steps.push({viz:`<p>A：</p>${LZ.arr(R.A,{fx:k=>k<r.i})}<p>B：</p>${LZ.arr(R.B,{fx:k=>k<r.j})}`,
+    say:`low=${r.lo}, high=${r.hi} → i = ${r.i}，j = ${r.j}。A 左 ${f(r.Al)} ｜ A 右 ${f(r.Ar)}，B 左 ${f(r.Bl)} ｜ B 右 ${f(r.Br)}。`+(r.res==="ok"?` 兩個條件都成立 → 切對了，median = <b>${R.med}</b>`: r.res==="left"?" A 左 &gt; B 右 → A 切太右，high = i − 1":" B 左 &gt; A 右 → A 切太左，low = i + 1"),
+    write:`i=${r.i}, j=${r.j}：${r.res==="ok"?"切對，median = "+R.med:r.res==="left"?"A 切太右，往左":"A 切太左，往右"}`,
+    ask:LZ.ask(`i = ${r.i}、j = ${r.j} 這個切點？`, r.res==="ok"?"切對了":r.res==="left"?"A 切太右，往左":"A 切太左，往右", ["切對了","A 切太右，往左","A 切太左，往右"], "")}));
+  const R2=ALG.median2([1,2],[3,4]);
+  steps.push({viz:`<p>A：</p>${LZ.arr([1,2])}<p>B：</p>${LZ.arr([3,4])}`, say:`偶數的例子：A = [1,2]、B = [3,4]，切成左 {1,2}、右 {3,4}，median = (2 + 3) / 2 = ${R2.med}。<b>奇數、偶數兩種都要寫</b>（各 2 分）。`, write:`偶數例：[1,2]、[3,4] → (2+3)/2 = ${R2.med}；每次範圍砍半 → O(log min(m, n))`});
+  return {title:"期中 Q4：兩個排序陣列的中位數", terms:["median","divide-and-conquer"],
+    q:{en:"Given two sorted arrays of sizes m and n, return the median of all m + n numbers. Give algorithms in (1) O(m + n) and (2) O(log(min(m, n))) time.", zh:"兩個排序陣列找中位數，(1) O(m+n) (2) O(log min(m,n))。"}, steps,
+    rubric:["(1) 合併到中間，O(m+n)（6 分）","(1)(2) 奇數、偶數都處理（各 2 分）","(2) 切點二元搜尋過程完整（9 分）"]};
+};
+
+LESSONS.mq5 = () => {
+  const P={v1:[60,60],v2:[230,40],v3:[160,170],v4:[330,190],v5:[330,90]};
+  const E=[["v1","v2",1],["v1","v3",3],["v2","v3",3],["v2","v4",6],["v3","v4",4],["v3","v5",2],["v4","v5",5]];
+  const g=(chosen,cur,rej,inT)=>LZ.graph({nodes:P,edges:E.map(([u,v,w])=>{ const k=u+v; return [u,v,w,(cur===k?"fe-on":chosen.has(k)?"fe-on":"")+(rej&&rej.has(k)?" full":"")]; })},{w:400,h:230,cls:Object.fromEntries([...(inT||[])].map(x=>[x,"n-sol"]))});
+  const steps=[{viz:g(new Set(),null), say:"自己畫一張連通、無向、有權重的圖（頂點、邊、權重都要標清楚，2 分）。這裡用 5 個頂點、7 條邊。", write:"圖：V = {v1..v5}，E：v1v2(1) v1v3(3) v2v3(3) v2v4(6) v3v4(4) v3v5(2) v4v5(5)"},
+    {say:"Prim：從任意一點開始，每次在「一端在樹裡、一端不在」的邊中挑最小的。", write:`<b>Prim</b>：任選 v1 加入 V(T)；每次選一端在 V(T) 的最小邊；|E(T)| = |V(T)| − 1 = 4 時結束`}];
+  const inT=new Set(["v1"]), ch=new Set(); let tot=0;
+  while(inT.size<5){ const cand=E.filter(([u,v])=>inT.has(u)!==inT.has(v)).sort((a,b)=>a[2]-b[2]); const e=cand[0]; const nv=inT.has(e[0])?e[1]:e[0];
+    steps.push({viz:g(new Set(ch),null,null,new Set(inT)), say:`樹裡有 ${[...inT].join("、")}。候選邊：${cand.map(c=>c[0]+c[1]+"("+c[2]+")").join("、")}。`,
+      ask:LZ.ask("Prim 下一條選哪一條？", `${e[0]}–${e[1]}（${e[2]}）`, cand.slice(1).map(c=>`${c[0]}–${c[1]}（${c[2]}）`).concat(E.filter(x=>!cand.includes(x)).slice(0,1).map(c=>`${c[0]}–${c[1]}（${c[2]}）`)), "")});
+    ch.add(e[0]+e[1]); inT.add(nv); tot+=e[2];
+    steps.push({viz:g(new Set(ch),e[0]+e[1],null,new Set(inT)), say:`選 ${e[0]}–${e[1]}（${e[2]}），${nv} 加入樹。`, write:`Prim 加入 ${e[0]}${e[1]} (${e[2]})`}); }
+  steps.push({say:`|E(T)| = 4 = |V(T)| − 1，結束。總權重 ${tot}。`, write:`Prim 完成，總權重 ${tot}`});
+  steps.push({viz:g(new Set(),null), say:"Kruskal：先把所有邊由小到大排序，一條一條看，會形成環就丟掉。", write:`<b>Kruskal</b>：邊排序 ${[...E].sort((a,b)=>a[2]-b[2]).map(e=>e[0]+e[1]+"("+e[2]+")").join(" ")}；成環就丟；選滿 n−1 = 4 條結束`});
+  const par={}; Object.keys(P).forEach(v=>par[v]=v); const find=x=>par[x]===x?x:(par[x]=find(par[x]));
+  const kc=new Set(), rej=new Set(); let cntE=0;
+  for(const e of [...E].sort((a,b)=>a[2]-b[2])){ if(cntE===4) break; const a=find(e[0]),b=find(e[1]); const ok=a!==b;
+    steps.push({viz:g(new Set(kc),e[0]+e[1],new Set(rej)), say:`看 ${e[0]}–${e[1]}（${e[2]}）：${ok?"兩端在不同的樹，不會成環 → 加入":"兩端已經連通，加了會成環 → <span class='bad'>丟掉</span>"}。`,
+      write:`${e[0]}${e[1]} (${e[2]})：${ok?"加入":"成環，丟掉"}`, ask:LZ.ask(`${e[0]}–${e[1]}（${e[2]}）要加入嗎？`, ok?"加入":"丟掉（會成環）", ["加入","丟掉（會成環）"], "")});
+    if(ok){ par[a]=b; kc.add(e[0]+e[1]); cntE++; } else rej.add(e[0]+e[1]); }
+  steps.push({viz:g(new Set(kc),null,new Set(rej)), say:"選滿 4 條，結束。兩個演算法得到同樣的 MST（權重 10）。"});
+  steps.push({say:"(2) 稀疏圖（邊很少，m ≈ n）：Kruskal Θ(m lg m) ≈ Θ(n lg n) 比 Prim Θ(n²) 快。高度連通（m ≈ n²）：Kruskal Θ(n² lg n) 比 Prim Θ(n²) 慢。",
+    write:"(2) Prim Θ(n²)、Kruskal Θ(m lg m)。(a) sparse → <b>Kruskal</b>；(b) highly connected → <b>Prim</b>",
+    ask:LZ.ask("邊很少的稀疏圖，用哪一個比較好？","Kruskal",["Prim","一樣"],"")});
+  return {title:"期中 Q5：Prim 與 Kruskal", terms:["minimum spanning tree","sparse graph","dense graph"],
+    q:{en:"(1) Give a graph and show how Prim's and Kruskal's algorithms work. (2) Which is better when the graph is (a) very sparse, (b) highly connected?", zh:"(1) 自己出一張圖示範 Prim 和 Kruskal。(2) 稀疏圖、高度連通圖各用哪個比較好？"}, steps,
+    rubric:["圖的頂點、邊、權重清楚（2 分）","Prim：起點、選邊規則、結束條件（3 分）＋順序（1 分）","Kruskal：結束條件、成環檢查（3 分）＋順序（1 分）","(2) 兩種情況的結論與理由（5 分）"]};
+};
+
+LESSONS.mq6 = () => {
+  const a=[7,2,9,4,1,8,5,6]; ALG._id=0; const order=[]; let comps=0;
+  const build=(lo,hi,p)=>{ const nd=mkNode(`[${a.slice(lo,hi+1).join(",")}]`,p,{lo,hi,status:"ok"}); order.push(nd);
+    if(hi-lo<=1){ if(hi>lo){ comps++; } nd.info.mx=Math.max(...a.slice(lo,hi+1)); nd.info.mn=Math.min(...a.slice(lo,hi+1)); nd.info.base=true; nd.info.c=comps; return nd; }
+    const m=(lo+hi)>>1; const L=build(lo,m,nd), R=build(m+1,hi,nd); comps+=2; nd.info.mx=Math.max(L.info.mx,R.info.mx); nd.info.mn=Math.min(L.info.mn,R.info.mn); nd.info.c=comps; nd.info.combine=true; return nd; };
+  const root=build(0,a.length-1,null);
+  // order of "finishing": post-order for results
+  const post=[]; (function po(n){ n.kids.forEach(po); post.push(n); })(root);
+  const tree=LZ.treeMaker(root,order,n=>[n.label,""],{minw:60});
+  const done=new Set();
+  const lab=n=>[n.label, done.has(n)?`max ${n.info.mx} / min ${n.info.mn}`:""];
+  const steps=[{viz:tree(0), say:"Divide-and-conquer：把陣列切兩半，各自遞迴找 max 和 min，再合併（左右的 max 比一次、min 比一次）。剩 2 個時直接比 1 次。", write:"採用 <b>divide-and-conquer</b>：切兩半 → 遞迴求各半的 max、min → 合併比 2 次"},
+    {viz:()=>tree(order.length-1,{noCur:true}), say:"先一路切到每段剩 2 個。", write:LZ.code(`MaxMin(lo, hi):\n  if hi - lo == 1: 比一次，回傳 (大, 小)\n  mid = (lo + hi) / 2\n  (x1, n1) = MaxMin(lo, mid)\n  (x2, n2) = MaxMin(mid+1, hi)\n  return (max(x1, x2), min(n1, n2))   // 2 次`)}];
+  post.forEach(n=>{ done.add(n); const D=new Set(done); const t2=LZ.treeMaker(root,order,x=>[x.label, D.has(x)?`↑${x.info.mx} ↓${x.info.mn}`:""],{minw:60});
+    steps.push({viz:()=>t2(order.length-1,{focus:n,noCur:true}), say: n.info.base?`${n.label} 只有兩個：比 1 次 → max ${n.info.mx}、min ${n.info.mn}。（累計 ${n.info.c} 次）`:`合併 ${n.label}：左右的 max 比一次、min 比一次 → max ${n.info.mx}、min ${n.info.mn}。（累計 ${n.info.c} 次）`,
+      ask: n.info.combine?LZ.ask(`合併 ${n.label} 後 max 是？`, n.info.mx, [n.kids[0].info.mx,n.kids[1].info.mx,n.info.mn].filter(x=>x!==n.info.mx), ""):null}); });
+  steps.push({say:`共 ${comps} 次 = 3n/2 − 2 = ${3*a.length/2-2}。遞迴式：T(2) = 1、T(n) = 2T(n/2) + 2。`, write:`T(2) = 1，T(n) = 2T(n/2) + 2<br>展開：T(n) = 2^(k−1)·T(2) + 2(2^(k−1) − 1)，n = 2^k<br>= n/2 + n − 2 = <b>3n/2 − 2 ∈ O(n)</b>（本例 ${comps} 次）`,
+    ask:LZ.ask("n = 8 時總共比幾次？", comps, [7,14,12], "")});
+  return {title:"期中 Q6：分治法找最大最小", terms:["divide-and-conquer","recurrence equation"],
+    q:{en:"Design a divide-and-conquer algorithm that finds both the maximum and the minimum of n numbers in O(n) time. Give the recurrence and solve it.", zh:"用分治法在 O(n) 找最大值和最小值，寫出遞迴式並解出來。"}, steps,
+    rubric:["明寫 divide-and-conquer（3 分）","舉例示範過程（3 分）","O(n)（4 分）＋正確複雜度（1 分）","遞迴式與推導（4 分）"]};
+};
+
+LESSONS.mq7 = () => {
+  const a=[4,12,-17,5,8,-2,7,-3]; const steps=[]; const dp=[], best=[];
+  const view=(k)=>LZ.table(["i",...a.map((_,i)=>i)],[["a[i]",...a],["dp[i]",...a.map((_,i)=>i<=k?dp[i]:"")],["best",...a.map((_,i)=>i<=k?best[i]:"")]],{rowHead:true,cell:(r,c)=>c-1===k?"background:var(--mark)":""});
+  steps.push({viz:view(-1), say:"dp[i] = 「以 a[i] 結尾」的最大連續和。到了 a[i] 只有兩種選擇：接在前面那段後面（dp[i−1] + a[i]），或從 a[i] 自己重新開始。", write:"dp[0] = a[0]；dp[i] = max(a[i], dp[i−1] + a[i])；答案 = max(dp[0..n−1])"});
+  a.forEach((x,i)=>{ dp[i]= i? Math.max(x,dp[i-1]+x):x; best[i]= i?Math.max(best[i-1],dp[i]):dp[i];
+    steps.push({viz:view(i), say: i?`dp[${i}] = max(${x}, ${dp[i-1]} + ${x} = ${dp[i-1]+x}) = ${dp[i]}${dp[i]===x&&i?"（重新開始）":""}；best = ${best[i]}`:`dp[0] = a[0] = ${x}`,
+      write:`i=${i}：dp=${dp[i]}, best=${best[i]}`, ask:i?LZ.ask(`dp[${i}] = ?`, dp[i], [dp[i-1]+x===dp[i]?x:dp[i-1]+x, dp[i]+1, Math.max(0,dp[i])], ""):null}); });
+  steps.push({say:"答案 18 = 5 + 8 − 2 + 7（index 3 到 6）。", write:"<b>答：18</b>（5 + 8 − 2 + 7）"});
+  const b=[-5,-2,-8]; steps.push({viz:LZ.arr(b), say:"全部都是負數時：初始值要用 a[0]，不能用 0，不然會錯印 0。−5、−2、−8 的答案是 −2。這一條就是 5 分。", write:"全負數：best 初始用 a[0]，不用 0 → [−5, −2, −8] 答 −2",
+    ask:LZ.ask("[−5, −2, −8] 的答案是？", -2, [0,-15,-5], "")});
+  steps.push({say:"一個迴圈，每個元素 O(1)。", write:"T(n) = n − 1 次比較 ∈ <b>Θ(n)</b>，空間 O(1)"});
+  return {title:"期中 Q7：最大連續子序列和（DP）", terms:["dynamic programming","contiguous"],
+    q:{en:"Given n real values, find the maximum sum of any contiguous sublist (e.g., 4, 12, −17, 5, 8, −2, 7, −3 → 18) using dynamic programming, and analyze it.", zh:"用 DP 找最大連續子序列和並分析。"}, steps,
+    rubric:["全負數處理正確（5 分）","範例答案 18（4 分）","連續子序列（3 分）","狀態轉移方程式（3 分）","分析與 Big-O（5 分）"]};
+};
+
+LESSONS.mq8 = () => {
+  const F={N:231,A:58,E:126,T:605,S:186,B:149,U:283,W:61,K:132,C:38,L:79,O:111,G:34,I:155};
+  let Q=Object.entries(F).map(([k,v])=>({k,v,lab:k})); const steps=[];
+  const pq=(hl=[])=>`<div class="lz-pq"><b>priority queue（由小到大）</b>：${Q.slice().sort((a,b)=>a.v-b.v).map(x=>`<span style="${hl.includes(x)?"background:var(--mark)":""}">${x.lab} ${x.v}</span>`).join("")}</div>`;
+  steps.push({viz:pq(), say:"霍夫曼：把所有字母依頻率放進 priority queue，每次取出最小的兩個合併成新節點（權重相加），放回去，直到剩一棵樹。小的放左邊（0）、大的放右邊（1）。", write:"每次取最小兩個合併（小的在左 = 0，大的在右 = 1）"});
+  let idx=0;
+  while(Q.length>1){ Q.sort((a,b)=>a.v-b.v); const x=Q[0], y=Q[1];
+    const others=Q.slice(2,4).map(z=>`${z.lab}(${z.v})`);
+    steps.push({viz:pq([x,y]), say:`最小的兩個：${x.lab}(${x.v}) 和 ${y.lab}(${y.v})。`, ask:idx<5?LZ.ask("下一次合併哪兩個？", `${x.lab}(${x.v}) + ${y.lab}(${y.v})`, [`${x.lab}(${x.v}) + ${others[0]}`, `${y.lab}(${y.v}) + ${others[0]}`, `${others.join(" + ")}`], ""):null});
+    Q=Q.slice(2); const nd={v:x.v+y.v,l:x,r:y,lab:String(x.v+y.v)}; Q.push(nd); idx++;
+    steps.push({viz:pq([nd]), say:`合併成 ${nd.v}，放回 priority queue。`, write:`${x.v} + ${y.v} = ${nd.v}`}); }
+  const root=Q[0]; const codes={}; (function walk(t,c){ if(!t.l){ codes[t.k]=c; return; } walk(t.l,c+"0"); walk(t.r,c+"1"); })(root,"");
+  // draw tree
+  let cur=0; const pos=new Map(); (function lay(t,d){ if(!t.l){ pos.set(t,{x:cur*44+26,y:d*50+22}); cur++; return; } lay(t.l,d+1); lay(t.r,d+1); pos.set(t,{x:(pos.get(t.l).x+pos.get(t.r).x)/2,y:d*50+22}); })(root,0);
+  const W=cur*44+10, H=Math.max(...[...pos.values()].map(p=>p.y))+36; let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="霍夫曼樹">`;
+  (function draw(t){ const p=pos.get(t); if(t.l){ [[t.l,0],[t.r,1]].forEach(([c,b])=>{ const q=pos.get(c); s+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="te"/><text x="${(p.x+q.x)/2+(b?5:-5)}" y="${(p.y+q.y)/2}" class="tel" text-anchor="${b?"start":"end"}">${b}</text>`; draw(c); }); }
+    s+= t.l?`<g class="tn n-ok"><circle cx="${p.x}" cy="${p.y}" r="17"/><text x="${p.x}" y="${p.y+4}" class="t2" text-anchor="middle">${t.v}</text></g>`:`<g class="tn n-sol"><rect x="${p.x-20}" y="${p.y-17}" width="40" height="34" rx="6"/><text x="${p.x}" y="${p.y-2}" class="t1" text-anchor="middle">${t.k}</text><text x="${p.x}" y="${p.y+11}" class="t2" text-anchor="middle">${t.v}</text></g>`; })(root);
+  const treeSvg=`<div class="viz">${s}</svg></div>`;
+  steps.push({viz:treeSvg, say:"畫出整棵樹，每個節點都要標權重（5 分）。從樹根走到葉子，左 0 右 1，就是那個字母的字碼。", write:"畫出霍夫曼樹（每個節點標權重）"});
+  const letters=Object.keys(F).sort((a,b)=>codes[a].length-codes[b].length||F[b]-F[a]);
+  steps.push({viz:treeSvg+LZ.table(["字母","頻率","字碼"],letters.map(k=>[k,F[k],`<span class="mono">${codes[k]}</span>`])), say:"頻率越高字碼越短：T 最常出現，只要 2 碼。",
+    write:letters.map(k=>`${k}=${codes[k]}`).join("　"), ask:LZ.ask("T 的字碼是？", codes.T, ["0","110","01"], "")});
+  const word="UTCSALGO";
+  steps.push({viz:LZ.table(["字母",...word.split("")],[["字碼",...word.split("").map(c=>`<span class="mono">${codes[c]}</span>`)]],{rowHead:true}), say:`把 ${word} 每個字母換成字碼接起來。`, write:`${word} = ${word.split("").map(c=>codes[c]).join(" ")}`,
+    ask:LZ.ask("C 的字碼是？", codes.C, [codes.G, codes.L, codes.O], "")});
+  const bits=Object.keys(F).reduce((t,k)=>t+F[k]*codes[k].length,0);
+  steps.push({say:`驗算：Σ(頻率 × 字碼長度) = ${bits}，等於所有合併權重相加。考場上算一次就知道樹有沒有建錯。`, write:`驗算：總位元數 = ${bits}`});
+  return {title:"期中 Q8：霍夫曼編碼", terms:["Huffman code","priority queue"],
+    q:{en:"Given the letter frequencies N 231, A 58, E 126, T 605, S 186, B 149, U 283, W 61, K 132, C 38, L 79, O 111, G 34, I 155, construct the Huffman tree, encode the letters, and encode the word \"UTCSALGO\".", zh:"依頻率建霍夫曼樹、寫出字碼，並編碼 UTCSALGO。"}, steps,
+    rubric:["樹的結構正確（5 分）","每個節點標權重（5 分）","全部字碼正確（5 分）","UTCSALGO 編碼正確（5 分）"]};
+};
 
 /* ================= storage ================= */
 const SKEY="algo-final-notes-v1";
@@ -1987,7 +3159,7 @@ $$(".sim[id]").forEach(s=>io.observe(s));
 
 /* ================= static renders ================= */
 (function(){
-  const KM=KMG; $("#kmFig").innerHTML=kmTable(null,null);
+  const KM=KMG; if($("#kmFig")) $("#kmFig").innerHTML=kmTable(null,null);
   const R=ALG.keyMaze(KM,2,false);
   $("#kmPaths").textContent=R.sols.map((p,i)=>`${i+1}. `+p.path.map(([r,c])=>`(${r},${c})`).join("→")+`　門：${p.path.filter(([r,c])=>KM[r][c]).map(([r,c])=>`(${r},${c})`).join("、")}`).join("\n");
   $("#kmDP").innerHTML=`<table><tr><th>D(i,j)</th>${[0,1,2,3,4].map(c=>`<th>j=${c}</th>`).join("")}</tr>${R.D.map((row,r)=>`<tr><th>i=${r}</th>${row.map((v,c)=>`<td class="${r===4&&c===4?"hit":""}" style="${KM[r][c]?"background:var(--cand-soft)":""}">${v}</td>`).join("")}</tr>`).join("")}</table><p style="font-size:13px;color:var(--muted)">橘色底 = 這格是門（M=1，自己就要 +1）。例：D(1,1) = 0 + min(D(0,1)=0, D(1,0)=1) = 0。</p>`;
@@ -2006,20 +3178,20 @@ $$(".sim[id]").forEach(s=>io.observe(s));
   // inversion tool
   const inv=()=>{ const a=$("#invIn").value.split(/[ ,，]+/).filter(Boolean).map(Number); const r=ALG.inversions(a); const n=a.length;
     $("#invOut").innerHTML=`倒置 ${r.length} 個：${r.map(p=>`(${p.join(",")})`).join(" ")||"沒有（已經排好）"}<br><span style="color:var(--muted);font-size:14px">最多 n(n−1)/2 = ${n*(n-1)/2} 個；insertion sort 至少要比較 ${r.length} 次。</span>`; };
-  $("#invBtn").addEventListener("click",inv); inv();
+  if($("#invBtn")){ $("#invBtn").addEventListener("click",inv); inv(); }
   // BST tool
   const bst=()=>{ const keys=$("#bstIn").value.split(/[ ,，]+/).filter(Boolean).map(Number); const R=ALG.bst(keys); if(!R.root){ $("#bstOut").innerHTML=""; return; }
     let c=0; const P=new Map(); (function lay(t,d){ if(!t) return; lay(t.l,d+1); P.set(t,{x:c*42+24,y:d*50+22}); c++; lay(t.r,d+1); })(R.root,0);
     const W=c*42+10, H=Math.max(...[...P.values()].map(p=>p.y))+30; let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="二元搜尋樹">`;
     (function d(t){ if(!t) return; const p=P.get(t); [t.l,t.r].forEach(k=>{ if(k){ const q=P.get(k); s+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="te"/>`; d(k);} }); s+=`<g class="tn n-ok"><circle cx="${p.x}" cy="${p.y}" r="16"/><text x="${p.x}" y="${p.y+4}" class="t1" text-anchor="middle">${t.k}</text></g>`; })(R.root);
     $("#bstOut").innerHTML=s+`</svg><p style="font-size:13px;color:var(--muted)">中序走訪：${(function io(t){ return t? [...io(t.l),t.k,...io(t.r)]:[]; })(R.root).join(" ")}（一定是排好的）</p>`; };
-  $("#bstBtn").addEventListener("click",bst); bst();
+  if($("#bstBtn")){ $("#bstBtn").addEventListener("click",bst); bst(); }
   // SAT toy
   const x=[false,false,false]; const box=$("#satCtrl");
   const paint=()=>{ box.innerHTML=x.map((v,i)=>`<button data-i="${i}" class="${v?"on":""}">x${"₁₂₃"[i]} = ${v?"T":"F"}</button>`).join("");
     const c=[x[0]||x[1], !x[0]||x[2], !x[1]||!x[2]]; $("#satOut").innerHTML=`子句：${c.map((v,i)=>`C${i+1} ${v?"✓":"✗"}`).join("　")}　→ 整個式子 <b>${c.every(Boolean)?"TRUE，可滿足！":"FALSE"}</b>`;
     $$("button",box).forEach(b=>b.addEventListener("click",()=>{ x[+b.dataset.i]=!x[+b.dataset.i]; paint(); })); };
-  paint();
+  if(box) paint();
 })();
 
 /* ================= per-chapter quiz ================= */
@@ -2052,6 +3224,9 @@ $$(".quiz[data-quiz]").forEach(makeQuiz);
 $$("[data-vocab]").forEach(d=>{ const ch=d.dataset.vocab; d.innerHTML=`<table><tr><th class="l">English</th><th class="l">中文</th><th class="l">一句話</th></tr>${GLOSS.filter(g=>g[2]===ch).map(g=>`<tr><td class="l mono">${esc(g[0])}</td><td class="l">${esc(g[1])}</td><td class="l" style="color:var(--muted)">${esc(g[3])}</td></tr>`).join("")}</table>`; });
 
 updateXP();
+document.addEventListener("click",e=>{ const j=e.target.closest("[data-jump]"); if(j){ e.preventDefault(); const t=document.getElementById("t-"+j.dataset.jump); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); } });
+const lio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting&&!e.target.dataset.on){ e.target.dataset.on=1; mountLesson(e.target); } }),{rootMargin:"400px"});
+$$(".lesson[data-lesson]").forEach(l=>lio.observe(l));
 go(location.hash.slice(1)||"ch5");
 
 </script>
