@@ -221,8 +221,13 @@ input[type=text],input[type=search],select{font:inherit;font-size:14px;padding:6
 <!-- ================= FINAL OLD (reconstructed) ================= -->
 <section class="mod" data-mod="final-old" data-group="final" data-tab="去年期末考古" hidden><div class="wrap">
 <div class="eyebrow">考古題詳解 · 去年第二次考試（期末範圍）</div>
-<h1>去年期末考古（從評分標準還原）</h1>
-<p class="lede">手上只有這份考試的評分標準，所以題目是我<b>從評分標準反推、自己重寫</b>的。最有說服力的證據是第 3 題：評分標準列出的 9 條路徑，我用「8 個障礙格 + 2 道隔板」的迷宮跑回溯，<mark>剛好得到同樣的 9 條路徑，連順序都一樣</mark>。</p>
+<h1>去年期末考古題詳解</h1>
+<p class="lede">這是去年的完整考卷，共 4 大題 120 分。<mark>今年期末最可能照這份換數字重出</mark>，四題都要練到閉眼也寫得出來。題目是我用自己的英文重新寫的，數字和圖跟原卷一樣，答案都用程式驗算過。</p>
+<div class="kpi">
+  <div><b>26 + 26</b><span>Q1、Q2 矩陣搜尋：同樣三種複雜度，兩種矩陣</span></div>
+  <div><b>46</b><span>Q3 鑰匙迷宮：列路徑、回溯樹、DP、比較、最少鑰匙</span></div>
+  <div><b>22</b><span>Q4 工作指派：Greedy 反例＋Branch-and-Bound 樹</span></div>
+</div>
 <details class="box exam" style="margin:14px 0"><summary><b>考前必讀：滿分守則＋英文題目解碼表</b>（點開）</summary><div><h3>從評分標準學到的「滿分守則」</h3>
 <p>評分標準把分數拆得很細，每一條都是可以白拿的分數。寫完每一題，對照這張清單檢查一次。</p>
 <div class="grid2">
@@ -262,134 +267,178 @@ input[type=text],input[type=search],select{font:inherit;font-size:14px;padding:6
 <tr><td class="l">in O(...) time</td><td class="l">在指定的複雜度內</td><td class="l">演算法必須達到這個複雜度，並說明為什麼</td></tr>
 </table></div>
 </div></details>
-<div class="box warn"><h4>注意</h4><p>第 1、2 題的評分標準一模一樣，代表兩題是同一個題型、條件不同。我把兩種最可能的版本都寫出來。</p></div>
 
 <!-- Q1 -->
-<div class="q"><div class="q-head"><b>Q1 / Q2　矩陣搜尋</b><span class="pill hi">期末很可能重出</span><span class="pill lo">26 分</span></div><div class="q-body">
-<div class="en">Given an m × n matrix A in which <b>every row and every column is sorted in increasing order</b>, and a key x. (1) Write a sequential search algorithm to determine whether x is in A. (2) Use binary search to solve the problem. (3) Design a more efficient algorithm. For each part, show what your algorithm returns when x is found and when x is not found.</div>
-<div class="zh">給一個每列、每行都遞增排序的 m×n 矩陣和一個 key x。(1) 用循序搜尋；(2) 用二元搜尋；(3) 設計更有效率的方法。每一小題都要說明找到與找不到時回傳什麼。</div>
-<h4>評分重點（勾起來自我檢查）</h4>
-<ul class="rubric" data-rubric="fo1">
+<div class="q"><div class="q-head"><b>Q1　矩陣搜尋（一）：整個矩陣「一列接一列」排好</b><span class="pill hi">必考</span><span class="pill lo">26 分</span></div><div class="q-body">
+<div class="en">An m × n integer matrix M₁ has two properties: each row is sorted in ascending order from left to right, and the first value of each row is greater than the last value of the previous row. Write algorithms that determine whether a given value is in M₁ in (1) O(m × n), (2) O(m log n), and (3) O(m + n) time.</div>
+<div class="zh">M₁ 每一列由左到右遞增，而且每一列的第一個數比上一列最後一個數大。寫出判斷某個值在不在 M₁ 裡的演算法，複雜度分別是 (1) O(m×n) (2) O(m log n) (3) O(m+n)。</div>
+<pre class="code">M₁ =   1   3   4   6
+       7   8   9  10
+      11  13  14  15
+      17  18  20  21</pre>
+<h4>評分重點</h4>
+<ul class="rubric" data-rubric="fq1">
 <li><label><input type="checkbox">(1) 循序搜尋過程正確<span class="pt">4</span></label></li>
-<li><label><input type="checkbox">(1)(2)(3) 找到時有 return（每小題）<span class="pt">1×3</span></label></li>
+<li><label><input type="checkbox">(1)(2)(3) 找到時有 return 位置（每小題）<span class="pt">1×3</span></label></li>
 <li><label><input type="checkbox">(1)(2)(3) 找不到時有 return（每小題）<span class="pt">1×3</span></label></li>
-<li><label><input type="checkbox">(2) binary search 概念敘述完整（只寫名字只有 1 分）<span class="pt">6</span></label></li>
-<li><label><input type="checkbox">(2) 對每一列做 binary search<span class="pt">2</span></label></li>
-<li><label><input type="checkbox">(3) 演算法完整、沒有邏輯錯誤<span class="pt">8</span></label></li>
+<li><label><input type="checkbox">(2) binary search 概念完整說明（只寫名稱只拿 1 分）<span class="pt">6</span></label></li>
+<li><label><input type="checkbox">(2) 寫出「對每一列做 binary search」<span class="pt">2</span></label></li>
+<li><label><input type="checkbox">(3) 演算法完整、沒有邏輯錯誤（有錯只剩 2 分）<span class="pt">8</span></label></li>
 </ul>
-<details><summary>模範答案</summary><div>
-<h4>(1) 循序搜尋 O(mn)</h4>
-<pre class="code">SeqSearch(A, m, n, x):
+<details><summary>(1) O(m×n)：一格一格找</summary><div>
+<pre class="code">Search1(M, m, n, x):
   for i = 0 to m-1
     for j = 0 to n-1
-      if A[i][j] == x: return (i, j)      // found
-  return NOT_FOUND                        // not found</pre>
-<p>最差情況每一格都比一次：<b>W(m,n) = mn ∈ Θ(mn)</b>。</p>
-<h4>(2) 每一列做二元搜尋 O(m lg n)</h4>
-<p><b>二元搜尋概念</b>：陣列已排序。每次比較中間 mid = ⌊(low+high)/2⌋：x 等於 A[mid] 就找到；x 比較小就只留左半 low..mid−1；比較大就只留右半 mid+1..high。每比一次範圍砍一半，low &gt; high 時代表不在這列。</p>
-<pre class="code">RowBinary(A, m, n, x):
-  for i = 0 to m-1                       // 每一列都是排好的
+      if M[i][j] == x: return (i, j)       // 找到：回傳位置
+  return NOT_FOUND                         // 全部看完都沒有</pre>
+<p>兩層迴圈，最差每格比一次：W(m,n) = m·n ∈ <b>O(m×n)</b>。</p>
+</div></details>
+<details><summary>(2) O(m log n)：每一列做二元搜尋</summary><div>
+<p><b>二元搜尋的概念（要寫出來才有 6 分）</b>：一列已經由小到大排好。看中間那格 mid = ⌊(low+high)/2⌋：等於 x 就找到；x 比較小，答案只可能在左半邊（high = mid−1）；x 比較大，只可能在右半邊（low = mid+1）。每比一次範圍砍一半，low &gt; high 代表這一列沒有。一列 n 個最多比 ⌊lg n⌋+1 次。</p>
+<pre class="code">Search2(M, m, n, x):
+  for i = 0 to m-1                        // 每一列都排好了
     low = 0; high = n-1
     while low &lt;= high
       mid = ⌊(low+high)/2⌋
-      if A[i][mid] == x: return (i, mid)  // found
-      else if x &lt; A[i][mid]: high = mid-1
+      if M[i][mid] == x: return (i, mid)  // 找到
+      else if x &lt; M[i][mid]: high = mid-1
       else: low = mid+1
-  return NOT_FOUND                        // not found</pre>
-<p>每列 ⌊lg n⌋+1 次，共 m 列：<b>W = m(⌊lg n⌋+1) ∈ Θ(m lg n)</b>。</p>
-<h4>(3) 右上角階梯走法 O(m+n)</h4>
-<p><b>關鍵觀察</b>：站在右上角 A[0][n−1]。它是<b>這一列最大、這一行最小</b>。</p>
-<ul><li>A[i][j] = x → 找到</li><li>A[i][j] &gt; x → 這一行下面都更大，<b>整行刪掉</b>，往左 j−1</li><li>A[i][j] &lt; x → 這一列左邊都更小，<b>整列刪掉</b>，往下 i+1</li></ul>
-<pre class="code">Staircase(A, m, n, x):
-  i = 0; j = n-1
+  return NOT_FOUND                        // 每一列都沒有</pre>
+<p>m 列 × 每列 O(log n) = <b>O(m log n)</b>。</p>
+<p style="font-size:14px;color:var(--muted)">加分寫法（這題特有）：因為列跟列也接得起來，可以先看每列的最後一個數決定 x 在哪一列，再對那一列做二元搜尋，甚至整個矩陣直接當成長度 mn 的陣列做一次二元搜尋，O(log(mn))，比 O(m log n) 還快，一樣符合題目要求。</p>
+</div></details>
+<details><summary>(3) O(m+n)：從右上角走階梯</summary><div>
+<p>先看懂為什麼可以：每列遞增，而且下一列的數全部比上一列大，所以<b>每一行由上到下也是遞增</b>。站在右上角 M[0][n−1]，它是<b>這一列最大、這一行最小</b>：</p>
+<ul><li>等於 x → 找到</li><li>比 x 大 → 這一行下面只會更大，整行都不可能，往左 j−1</li><li>比 x 小 → 這一列左邊只會更小，整列都不可能，往下 i+1</li></ul>
+<pre class="code">Search3(M, m, n, x):
+  i = 0; j = n-1                          // 右上角
   while i &lt; m and j &gt;= 0
-    if A[i][j] == x: return (i, j)        // found
-    else if A[i][j] &gt; x: j = j-1          // 刪掉第 j 行
+    if M[i][j] == x: return (i, j)        // 找到
+    else if M[i][j] &gt; x: j = j-1          // 刪掉第 j 行
     else: i = i+1                          // 刪掉第 i 列
-  return NOT_FOUND                         // not found</pre>
-<p>每一步刪掉一整列或一整行，最多走 m+n−1 步：<b>W ∈ Θ(m+n)</b>。</p>
+  return NOT_FOUND                         // 走出矩陣 = 沒有</pre>
+<p>每一步刪掉一整列或一整行，最多 m+n−1 步：<b>O(m+n)</b>。</p>
 </div></details>
-<div class="sim" id="sim-matrix"></div>
-<details><summary>Q2 的另一種版本：每列遞增，而且下一列第一個比上一列最後一個大</summary><div>
-<p>這時整個矩陣「一列接一列讀」就是一個排好序的長陣列，長度 mn。把第 k 個位置換算成 (⌊k/n⌋, k mod n)，直接對 0..mn−1 做一次二元搜尋：<b>Θ(lg(mn)) = Θ(lg m + lg n)</b>，比 Θ(m+n) 更快。</p>
-<pre class="code">FlatBinary(A, m, n, x):
-  low = 0; high = m*n-1
-  while low &lt;= high
-    mid = ⌊(low+high)/2⌋;  i = ⌊mid/n⌋;  j = mid mod n
-    if A[i][j] == x: return (i, j)
-    else if x &lt; A[i][j]: high = mid-1
-    else: low = mid+1
-  return NOT_FOUND</pre>
+<div class="sim" id="sim-m1"></div>
+</div></div>
+
+<!-- Q2 -->
+<div class="q"><div class="q-head"><b>Q2　矩陣搜尋（二）：每列、每行各自排好</b><span class="pill hi">必考</span><span class="pill lo">26 分</span></div><div class="q-body">
+<div class="en">An m × n integer matrix M₂ has two properties: each row is sorted in ascending order from left to right, and each column is sorted in ascending order from top to bottom. Write algorithms that determine whether a given value is in M₂ in (1) O(m × n), (2) O(m log n), and (3) O(m + n) time.</div>
+<div class="zh">M₂ 每一列由左到右遞增、每一行由上到下遞增。一樣寫出三種複雜度的搜尋演算法。</div>
+<pre class="code">M₂ =   1   4   7  11
+       2   5   8  12
+       3   6   9  16
+      10  13  14  17</pre>
+<ul class="rubric" data-rubric="fq2">
+<li><label><input type="checkbox">(1) 循序搜尋 + 找到／找不到的 return<span class="pt">6</span></label></li>
+<li><label><input type="checkbox">(2) 二元搜尋概念 + 每一列做 + 兩種 return<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(3) 階梯法完整正確 + 兩種 return<span class="pt">10</span></label></li>
+</ul>
+<div class="box warn"><h4>Q1 和 Q2 差在哪？（這是考點）</h4>
+<p>三個演算法<b>寫法跟 Q1 完全一樣</b>，(1) 循序、(2) 每列二元搜尋、(3) 右上角階梯都能用。唯一差別是 Q1 的加分寫法<b>不能用在 Q2</b>：M₂ 第 4 列的 10 比第 1 列的 11 還小，列跟列接不起來，不能把整個矩陣當成一條排好的陣列。</p>
+<p>所以 Q2 的 (2) 一定要「每一列各做一次二元搜尋」，(3) 一定要靠「每行也排好」走階梯。</p></div>
+<details><summary>(3) 階梯法手算：在 M₂ 找 9 和 15</summary><div>
+<div class="formula">找 9：11&gt;9 ← 7&lt;9 ↓ 8&lt;9 ↓ 9=9 → return (2, 2)
+找 15：11&lt;15 ↓ 12&lt;15 ↓ 16&gt;15 ← 9&lt;15 ↓ 14&lt;15 ↓ 出界 → return NOT FOUND</div>
+<p>考卷上就寫成這種「每一步比了誰、往哪走」的表，自己舉例一定要同時示範找到和找不到。</p>
 </div></details>
+<div class="sim" id="sim-m2"></div>
 </div></div>
 
 <!-- Q3 -->
-<div class="q"><div class="q-head"><b>Q3　迷宮路徑：回溯 vs 動態規劃</b><span class="pill hi">期末很可能重出</span><span class="pill lo">約 40 分</span></div><div class="q-body">
-<div class="en">A robot starts at (0, 0) of the 5 × 5 maze below and wants to reach (4, 4). It can only move <b>right</b> or <b>down</b>, and cannot enter a wall cell or cross a thick barrier. (1) List all paths. (2) Use backtracking to find a path and draw the state space tree. (3) Give a recurrence equation for the number of paths. (4) Compare the time complexities of the backtracking algorithm and the dynamic programming algorithm. (5) Write a dynamic programming algorithm to compute the number of paths.</div>
-<div class="zh">機器人從 (0,0) 走到 (4,4)，只能往右或往下，不能進入黑格、不能穿過粗隔板。(1) 列出所有路徑 (2) 用回溯找路並畫狀態空間樹 (3) 寫出路徑數的遞迴式 (4) 比較回溯與 DP 的時間複雜度 (5) 寫出 DP 演算法。</div>
-<div class="tbl" id="mazeFig"></div>
-<p style="font-size:13px;color:var(--muted)">黑格 = 牆；紅色粗線 = 隔板：(0,2)↓(1,2) 不能走、(3,1)→(3,2) 不能走。</p>
+<div class="q"><div class="q-head"><b>Q3　N 道門、k 把鑰匙的迷宮</b><span class="pill hi">必考</span><span class="pill lo">46 分</span></div><div class="q-body">
+<div class="en">An N × N binary maze: 0 means the cell can be visited, 1 means the cell can only be visited by using a key. Starting from (0, 0) and moving only <b>right</b> or <b>down</b>, decide whether the bottom-right cell can be reached using at most k keys; print "Yes" or "No". For the 5 × 5 maze below with k = 2:
+(1) Show all paths from (0, 0) to (4, 4) using 2 keys.
+(2) Solve the problem with a <b>backtracking algorithm</b> for N = 5, K = 2, and draw the state space tree.
+(3) Solve it with <b>dynamic programming</b> for N = 5, K = 1, and give the recurrence equation.
+(4) Analyze the time complexity of both algorithms and explain which one is better.
+(5) New problem: find a path with the <b>minimum number of keys</b>. Write an efficient algorithm that outputs that minimum.</div>
+<div class="zh">0 = 可以走；1 = 門，要用一把鑰匙才能進去。只能往右或往下。(1) 列出用 2 把鑰匙的所有路徑 (2) 用回溯法解 K=2 並畫狀態空間樹 (3) 用 DP 解 K=1 並寫遞迴式 (4) 分析兩者複雜度、哪個好 (5) 寫出求「最少鑰匙數」的有效率演算法。</div>
+<div id="kmFig"></div>
+<p style="font-size:13px;color:var(--muted);text-align:center">深色格 = 1（門，要鑰匙）；白色格 = 0（可以直接走）</p>
 <h4>評分重點</h4>
-<ul class="rubric" data-rubric="fo3">
+<ul class="rubric" data-rubric="fq3">
 <li><label><input type="checkbox">(1) 9 條路徑全對（每條 0.5 分）<span class="pt">6</span></label></li>
-<li><label><input type="checkbox">(2) 用 backtracking，畫出狀態空間樹，左右子樹意義清楚（第一次走到終點就停，或走完全部都可以）<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(3) 遞迴式邏輯正確、寫法正確<span class="pt">≥5</span></label></li>
-<li><label><input type="checkbox">(4) Backtracking O(4ⁿ)、DP O(n²)，比較結果正確<span class="pt">10</span></label></li>
-<li><label><input type="checkbox">(5) DP 演算法邏輯正確<span class="pt">≥8</span></label></li>
+<li><label><input type="checkbox">(2) 用 backtracking，畫出狀態空間樹，分支意義清楚（找到第一條就停或走完全部都可以；沒畫樹或看不懂 = 0 分）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(3) 遞迴式邏輯正確、寫法正確<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(4) 兩個複雜度都對，而且結論正確（只對一個 3 分）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(5) 演算法邏輯正確<span class="pt">10</span></label></li>
 </ul>
-<details><summary>(1) 9 條路徑</summary><div><pre class="code" id="mazePaths"></pre><p>技巧：用「先右再下」的固定順序列，才不會漏。</p></div></details>
-<div class="sim" id="sim-maze"></div>
-<details><summary>(3)(5) 遞迴式與 DP 表</summary><div>
-<p>令 P(i, j) = 從 (0,0) 走到 (i, j) 的路徑數。要走到 (i, j)，最後一步只可能從<b>上面</b>或<b>左邊</b>來：</p>
-<div class="formula">P(0, 0) = 1
-P(i, j) = 0                                  若 (i, j) 是牆
-P(i, j) = [能從上面進來] P(i−1, j) + [能從左邊進來] P(i, j−1)
-          （超出邊界、或中間有隔板，那一項就是 0）
-答案 = P(4, 4)</div>
-<div class="tbl" id="mazeDP"></div>
-<pre class="code">CountPaths(maze, n):
-  P[0][0] = 1
-  for i = 0 to n-1
-    for j = 0 to n-1
-      if (i,j) == (0,0) or wall(i,j): continue    // 牆格保持 0
-      up   = (i &gt; 0 and canMove((i-1,j),(i,j))) ? P[i-1][j] : 0
-      left = (j &gt; 0 and canMove((i,j-1),(i,j))) ? P[i][j-1] : 0
-      P[i][j] = up + left
-  return P[n-1][n-1]</pre>
+<details><summary>(1) 9 條路徑（每條剛好用 2 把鑰匙）</summary><div><pre class="code" id="kmPaths"></pre>
+<p><b>技巧</b>：先找「一定要經過的門」。第 0 列 (0,2) 是門，第 1 列只有 (1,1)、(1,3) 是 0。往下走一定會撞到門，所以每條路至少要 2 把；用「先右再下」的固定順序列，才不會漏掉。</p></div></details>
+<div class="sim" id="sim-km"></div>
+<details><summary>(3) DP 的遞迴式（K = 1）</summary><div>
+<p>令 <b>D(i, j) = 從 (0,0) 走到 (i, j) 最少要用幾把鑰匙</b>。最後一步只可能從上面或左邊來，挑用比較少鑰匙的那邊，再加上這格要不要鑰匙：</p>
+<div class="formula">D(0, 0) = M[0][0]
+D(i, j) = M[i][j] + min( D(i−1, j), D(i, j−1) )     （超出邊界的那一項當 ∞）
+答案：D(N−1, N−1) ≤ K 就印 "Yes"，否則印 "No"</div>
+<div class="tbl" id="kmDP"></div>
+<p>D(4,4) = 2 &gt; K = 1 → 印 <b>"No"</b>（只有 1 把鑰匙走不到）。K = 2 時 2 ≤ 2 → "Yes"，跟 (1) 找到 9 條路一致。</p>
+<details><summary>另一種寫法：布林表 R(i, j, k)</summary><div>
+<div class="formula">R(i, j, k) = 能不能用「最多 k 把鑰匙」走到 (i, j)
+R(0, 0, k) = (M[0][0] ≤ k)
+R(i, j, k) = R(i−1, j, k − M[i][j]) OR R(i, j−1, k − M[i][j])    （k − M[i][j] &lt; 0 就是 false）
+答案：R(N−1, N−1, K)</div>
+<p>這個版本的表有 N×N×(K+1) 格，複雜度 O(N²K)。兩種都對，D 表比較好算也比較好畫。</p></div></details>
 </div></details>
 <details><summary>(4) 複雜度比較</summary><div>
-<p><b>Backtracking</b>：從 (0,0) 到 (n−1, n−1) 每條路徑長 2(n−1) 步，每一步最多 2 個選擇（右、下），狀態空間樹最多 2^(2n) = <b>4ⁿ</b> 個節點 → <b>O(4ⁿ)</b>。</p>
-<p><b>DP</b>：每一格只算一次，每格 O(1)，共 n² 格 → <b>O(n²)</b>。</p>
-<p><b>結論</b>：DP 遠快於 backtracking。原因是不同路徑會重複經過同一格，backtracking 每次都重走，DP 把「到這格有幾條路」存起來重複使用。但如果題目要<b>列出每一條路徑</b>，輸出本身就可能是指數個，這時 backtracking 比較直接。</p>
+<p><b>Backtracking</b>：每條路徑都要走 2(N−1) 步，每一步最多 2 個選擇（右、下），狀態空間樹最多約 2^(2N) = <b>4^N</b> 個節點 → <b>O(4^N)</b>（指數）。用鑰匙超過 K 時可以剪枝，但最差情況（幾乎沒有門）還是指數。</p>
+<p><b>DP</b>：表有 N² 格，每格只看上、左兩格，O(1) → <b>O(N²)</b>（布林表版本 O(N²K)）。</p>
+<p><b>結論：DP 比較好</b>。不同的路徑會一再經過同一格，回溯法每次都重新走一遍；DP 把「到這格最少要幾把鑰匙」存起來，每格只算一次。只有在題目要「列出每一條路徑」時，回溯法才有用（因為路徑本身可能有指數條）。</p>
+</div></details>
+<details><summary>(5) 最少鑰匙數的演算法</summary><div>
+<p>就是 (3) 的 D 表，最後直接輸出 D(N−1, N−1)：</p>
+<pre class="code">MinKeys(M, N):
+  D[0][0] = M[0][0]
+  for i = 0 to N-1
+    for j = 0 to N-1
+      if i == 0 and j == 0: continue
+      up   = (i &gt; 0) ? D[i-1][j] : ∞
+      left = (j &gt; 0) ? D[i][j-1] : ∞
+      D[i][j] = M[i][j] + min(up, left)
+  return D[N-1][N-1]          // 這個迷宮答案 = 2</pre>
+<p>時間 O(N²)。要輸出路徑的話，從 (N−1, N−1) 往回走：每次走到 D 值比較小的那個鄰居（上或左），走回 (0,0) 再倒過來就是路徑。</p>
+<p style="font-size:14px;color:var(--muted)">這其實就是「只能往右、往下的最小路徑和」，格子的成本是 0 或 1。</p>
 </div></details>
 </div></div>
 
 <!-- Q4 -->
-<div class="q"><div class="q-head"><b>Q4　Greedy 能不能最佳？＋ Branch-and-Bound</b><span class="pill hi">期末很可能重出</span><span class="pill lo">約 25 分</span></div><div class="q-body">
-<div class="en">(1) Can a greedy approach always produce an optimal solution to the 0-1 Knapsack problem? If yes, prove it. If no, explain how the greedy approach works and give an example where it fails. (2) Solve the following instance with the best-first search branch-and-bound algorithm. Explain how the bound is computed and show the bound of every node in the state space tree. n = 4, W = 16, (p, w) = (40, 2), (30, 5), (50, 10), (10, 5).</div>
-<div class="zh">(1) 貪婪法能不能保證 0-1 背包的最佳解？能就證明，不能就說明怎麼貪、給一個失敗的例子。(2) 用最佳優先搜尋的分支界限法解這組資料，說明 bound 怎麼算，並在狀態空間樹每個節點寫出 bound。</div>
-<h4>評分重點</h4>
-<ul class="rubric" data-rubric="fo4">
-<li><label><input type="checkbox">(1) 回答「否」，說明貪婪策略，並舉出反例<span class="pt">全</span></label></li>
-<li><label><input type="checkbox">(2) 使用 Branch-and-Bound<span class="pt">必要</span></label></li>
-<li><label><input type="checkbox">(2) 說明 bound 的計算方式<span class="pt">必要</span></label></li>
-<li><label><input type="checkbox">(2) 狀態空間樹每個節點都寫出 bound 算式<span class="pt">12</span></label></li>
+<div class="q"><div class="q-head"><b>Q4　工作指派問題 Job Assignment</b><span class="pill hi">必考</span><span class="pill lo">22 分</span></div><div class="q-body">
+<div class="en">There are N workers and N jobs. Any worker can do any job, and the cost depends on the worker–job pair. Assign exactly one job to each worker and exactly one worker to each job so that the total cost is minimized. With 4 workers (A, B, C, D) and 4 jobs, the costs are shown below.
+(1) Can this problem be solved by a <b>greedy algorithm</b>? If yes, give the algorithm and prove it is correct; otherwise, give a counterexample.
+(2) Solve the problem with a <b>branch-and-bound algorithm</b> and show the state space tree.</div>
+<div class="zh">N 個工人、N 個工作，每人剛好做一個、每個工作剛好一人做，讓總成本最小。(1) 貪婪法可以嗎？可以就寫演算法並證明；不行就舉反例。(2) 用分支界限法解並畫狀態空間樹。</div>
+<div class="tbl"><table><tr><th></th><th>Job1</th><th>Job2</th><th>Job3</th><th>Job4</th></tr>
+<tr><th>A</th><td>9</td><td>2</td><td>7</td><td>8</td></tr><tr><th>B</th><td>6</td><td>4</td><td>3</td><td>7</td></tr>
+<tr><th>C</th><td>5</td><td>8</td><td>1</td><td>8</td></tr><tr><th>D</th><td>7</td><td>6</td><td>9</td><td>4</td></tr></table></div>
+<ul class="rubric" data-rubric="fq4">
+<li><label><input type="checkbox">(1) 回答「不行」，說明 greedy 怎麼選，並舉出反例（算出 greedy 成本 vs 最佳成本）<span class="pt">10</span></label></li>
+<li><label><input type="checkbox">(2) 使用 Branch-and-Bound（不是 B&amp;B = 0 分）<span class="pt">必要</span></label></li>
+<li><label><input type="checkbox">(2) 說明 bound 怎麼算（沒說明 = 0 分）<span class="pt">必要</span></label></li>
+<li><label><input type="checkbox">(2) 狀態空間樹每個節點都寫 bound 算式（看不清楚只剩 6 分）<span class="pt">12</span></label></li>
 </ul>
-<details><summary>(1) 模範答案：不能</summary><div>
-<p><b>Greedy 做法</b>：依「每公斤價值 pᵢ/wᵢ」由大到小排序，一個一個拿，放得下就整個拿。</p>
-<p><b>反例</b>：W = 30；item1 (p=50, w=5, 10/kg)、item2 (p=140, w=20, 7/kg)、item3 (p=60, w=10, 6/kg)。Greedy 拿 item1 + item2（重 25，價值 190），剩 5 放不下 item3。最佳解是 item2 + item3（重 30，價值 200）。<mark>190 &lt; 200，greedy 失敗。</mark></p>
-<p><b>原因</b>：0-1 背包的物品不能切，剩下的空間可能浪費掉。如果是 <b>Fractional knapsack</b>，就能把剩下的空間用下一個物品的一部分補滿，greedy 才保證最佳。</p>
+<details><summary>(1) 模範答案：不行，用反例</summary><div>
+<p><b>Greedy 策略</b>：依序讓 A、B、C、D 各自挑<b>還沒被選走、自己成本最低</b>的工作。</p>
+<div class="formula">A：最便宜是 Job2 (2)           → A→Job2 = 2
+B：剩 Job1,3,4，最便宜 Job3 (3) → B→Job3 = 3
+C：剩 Job1,4，最便宜 Job1 (5)   → C→Job1 = 5
+D：只剩 Job4                    → D→Job4 = 4
+Greedy 總成本 = 2 + 3 + 5 + 4 = 14
+
+最佳解：A→Job2 (2)、B→Job1 (6)、C→Job3 (1)、D→Job4 (4) = 13</div>
+<p><mark>14 &gt; 13，greedy 沒有得到最佳解</mark>。原因：B 貪心拿走 Job3，害 C 拿不到只要 1 的 Job3，後面每一步都被前面的選擇綁住。</p>
+<p style="font-size:14px;color:var(--muted)">如果你想的 greedy 是「每次挑整張表最小的格子」，這題剛好會得到 13，所以不能用這題當反例。改用 2×2 的表：A:(1, 2)、B:(2, 100)。先挑最小的 1（A→Job1），B 只剩 100，總成本 101；但 A→Job2、B→Job1 只要 4。<b>寫反例時，一定要先講清楚你的 greedy 怎麼選。</b></p>
 </div></details>
 <details><summary>(2) bound 怎麼算（一定要寫在答案卷上）</summary><div>
-<p>物品先依 pᵢ/wᵢ 由大到小排：20、6、5、2（已經排好）。對某個節點（已決定前 i 個物品，目前 profit、weight）：</p>
-<div class="formula">若 weight ≥ W：bound = 0（不可行或已滿）
-否則：從第 i+1 個開始，能整個放進去就整個放（直到第 k−1 個），
-      第 k 個放不下的話，用「剩餘容量 × p_k / w_k」補滿：
-bound = profit + Σ(j=i+1..k−1) p_j + (W − totweight) × p_k / w_k
-節點 promising ⇔ weight &lt; W 且 bound &gt; maxprofit</div>
-<p>最佳優先搜尋：每次從待展開的節點中，挑 <b>bound 最大</b>的展開；取出時如果 bound ≤ maxprofit，直接丟掉。</p>
+<p>這是<b>最小化</b>問題，bound 是<b>下限</b>：這個節點往下，總成本至少是多少。</p>
+<div class="formula">bound = 已經指派的成本 ＋ 每個還沒指派的工人「在還沒被選走的工作中」最便宜的那個
+根節點：A 最小 2、B 最小 3、C 最小 1、D 最小 4 → bound = 10
+節點 A→Job2：2 ＋ B 在 {1,3,4} 最小 3 ＋ C 在 {1,3,4} 最小 1 ＋ D 在 {1,3,4} 最小 4 = 10
+nonpromising ⇔ bound ≥ 目前找到的最小總成本</div>
+<p>用最佳優先搜尋：每次展開 bound 最小的節點。第 1 層決定 A 做哪個工作、第 2 層決定 B、依此類推。</p>
 </div></details>
-<div class="sim" id="sim-fo4"></div>
+<div class="sim" id="sim-job"></div>
 </div></div>
 </div></section>
 
@@ -556,7 +605,7 @@ E126+K132=258 B149+151=300  I155+S186=341 230+N231=461
 <section class="mod" data-mod="final-pred" data-group="final" data-tab="模擬練習題" hidden><div class="wrap">
 <div class="eyebrow">期末考古題 · 模擬練習</div>
 <h1>模擬練習題</h1>
-<p class="lede">照去年期末考的題型和期末範圍出的 9 題。<b>先在紙上限時寫完</b>（每 10 分給自己 8 分鐘），再打開答案對照評分重點。題目數字都是新的，答案都跑程式驗算過。</p>
+<p class="lede">照去年期末考題型（矩陣搜尋、鑰匙迷宮、工作指派）和期末範圍出的 9 題。<b>先在紙上限時寫完</b>（每 10 分給自己 8 分鐘），再打開答案對照評分重點。題目數字都是新的，答案都跑程式驗算過。</p>
 <div class="box key"><h4>計分</h4><p>每題做完，自己勾選「我拿到的分數」。頁面會記住，也會算進上方的完成度。</p></div>
 
 <div class="q"><div class="q-head"><b>P1　矩陣搜尋</b><span class="pill hi">重出機率很高</span></div><div class="q-body">
@@ -575,28 +624,39 @@ x = 13：15&gt;13← 11&lt;13↓ 12&lt;13↓ 16&gt;13← 9&lt;13↓ 14&gt;13← 
 <div class="rubric" data-score="p1"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>P2　迷宮路徑數（DP）</b><span class="pill hi">重出機率很高</span></div><div class="q-body">
-<div class="en">In a 5 × 5 grid, cells (1,1), (2,3), (3,1) are blocked. Moving only right or down from (0,0) to (4,4), (a) give the recurrence, (b) fill the DP table, (c) how many paths are there? (d) What are the time complexities of backtracking and DP?</div>
+<div class="q"><div class="q-head"><b>P2　鑰匙迷宮（換一張圖）</b><span class="pill hi">去年 Q3 同型</span></div><div class="q-body">
+<div class="en">0 = free cell, 1 = door (needs one key). Move only right or down from (0,0) to (4,4). (a) With K = 1, list all paths. (b) Give the recurrence for the minimum number of keys, fill the table, and state the minimum. (c) With K = 0, is the answer "Yes" or "No"?</div>
+<pre class="code">    0 1 2 3 4
+0   0 1 0 0 1
+1   0 0 1 0 0
+2   1 0 0 1 0
+3   0 1 0 0 1
+4   1 0 1 0 0</pre>
 <details><summary>答案</summary><div>
-<div class="formula">P(i,j) = 0（障礙）；P(0,0) = 1；P(i,j) = P(i−1,j) + P(i,j−1)
+<div class="formula">D(i,j) = M[i][j] + min(D(i−1,j), D(i,j−1))
 
-  1  1  1  1  1
-  1  ✗  1  2  3
-  1  1  2  ✗  3
-  1  ✗  2  2  5
-  1  1  3  5  10      → 共 10 條路徑</div>
-<p>Backtracking O(4ⁿ)（路徑長 2n、每步 2 選擇）；DP O(n²)。</p>
+  0 1 1 1 2
+  0 0 1 1 1
+  1 0 0 1 1
+  1 1 0 0 1
+  2 1 1 0 0      → 最少 0 把鑰匙</div>
+<p>(a) K = 1 共 <b>8 條</b>路徑（其中 1 條一把都不用）。(c) 最少是 0 ≤ 0 → <b>"Yes"</b>，路徑 (0,0)→(1,0)→(1,1)→(2,1)→(2,2)→(3,2)→(3,3)→(4,3)→(4,4)。下面模擬器可以看完整的回溯樹。</p>
 </div></details>
+<div class="sim" id="sim-kmp"></div>
 <div class="rubric" data-score="p2"></div>
 </div></div>
 
-<div class="q"><div class="q-head"><b>P3　0-1 背包：Greedy 反例 + 最佳優先 B&amp;B</b><span class="pill hi">重出機率很高</span></div><div class="q-body">
-<div class="en">n = 4, W = 16, (p, w) = (45, 3), (30, 5), (45, 9), (10, 5). (a) Does "highest p/w first" give the optimal solution here? (b) Solve it with best-first branch-and-bound; show the bound of every node.</div>
+<div class="q"><div class="q-head"><b>P3　工作指派（換一張表）</b><span class="pill hi">去年 Q4 同型</span></div><div class="q-body">
+<div class="en">Costs (rows = workers A–D, columns = Job1–Job4): A (3, 8, 6, 9), B (4, 7, 2, 6), C (5, 6, 8, 3), D (2, 9, 7, 8). (a) Show that "each worker in turn takes the cheapest remaining job" is not optimal. (b) Solve with best-first branch-and-bound; show the bound of every node.</div>
 <details><summary>答案</summary><div>
-<p>p/w = 15, 6, 5, 2。(a) Greedy：拿 item1（重 3）、item2（重 5）→ 重 8、價值 75；item3 重 9，8+9 = 17 &gt; 16 放不下；item4 重 5 → 重 13、價值 85。最佳是 item1 + item3 = 90，<b>greedy 85 不是最佳</b>。</p>
-<p>(b) 打開下面的模擬器，選「模擬考 P3」逐步看每個節點的 bound 算式。答案 maxprofit = 90，拿 {item1, item3}，最佳優先共檢查 11 個節點（BFS 需要 17 個）。</p>
+<div class="formula">(a) Greedy：A→J1 (3)、B→J3 (2)、C→J4 (3)、D 只剩 J2 (9) = 17
+    最佳：A→J2 (8)、B→J3 (2)、C→J4 (3)、D→J1 (2) = 15     → 17 &gt; 15，greedy 失敗
+(b) 根節點 bound = 3 + 2 + 3 + 2 = 10
+    A→J1：3 + (B 在 J2,J3,J4 最小 2) + (C 最小 3) + (D 最小 7) = 15
+    A→J2：8 + 2 + 3 + 2 = 15      A→J3：6 + 4 + 3 + 2 = 15      A→J4：9 + 2 + 5 + 2 = 18</div>
+<p>完整的樹在下面的模擬器（共 17 個節點，最佳 15）。注意 A→J1 的 bound 很低，但 D 最便宜的 J1 被拿走了，D 只能付 7 以上，這就是 greedy 會失敗的原因。</p>
 </div></details>
-<div class="sim" id="sim-p3"></div>
+<div class="sim" id="sim-jobp"></div>
 <div class="rubric" data-score="p3"></div>
 </div></div>
 
@@ -783,6 +843,12 @@ promising ⇔ weight &lt; W 且 bound &gt; maxprofit</div>
   bound = 14 + 7 + 4 + 2 + 4 = 31</div>
 <p>口訣：<b>走過的邊照算；還沒離開的點取「能去的地方」裡最短的。</b>已經被進入過的點不能再去；最後一個點在還沒走完前不能回 v1；其他點可以回 v1。</p></div>
 <div class="sim" id="sim-tsp"></div>
+
+<h2>工作指派 Job Assignment（去年期末考過）</h2>
+<p>N 個工人、N 個工作，一人一個，總成本最小。這是最小化問題，bound 是<b>下限</b>：</p>
+<div class="formula">bound = 已指派的成本 ＋ 每個還沒指派的工人在「還沒被選走的工作」中最便宜的那個
+bound ≥ 目前最佳總成本 → 剪掉</div>
+<p>Greedy（每個人輪流挑最便宜的）不保證最佳。完整題目和逐步模擬器在 <button data-go="final-old">期末考古題 Q4</button>。</p>
 
 <h2>假說推論（診斷）Abductive Inference</h2>
 <p>給一組症狀 S，在 n 種疾病裡找出最可能的疾病組合 D（讓 p(D|S) 最大）。狀態空間樹：<b>往左 = 加入這個疾病，往右 = 排除</b>，跟背包的「拿／不拿」一樣。bound 的依據：<b>一組疾病的機率 ≥ 這組疾病再加上其他疾病的機率</b>，所以 p(D) 可以當成子樹的上限。用 Bayesian network 表示疾病與症狀的機率關係。</p>
@@ -1339,6 +1405,51 @@ ALG.bst = function(keys){ let root=null; const path=[]; for(const k of keys){ if
 ALG.insertion = function(a){ a=a.slice(); let comps=0,assign=0; const steps=[{a:a.slice(),msg:"開始"}]; for(let i=1;i<a.length;i++){ const x=a[i]; assign++; let j=i-1; while(j>=0){ comps++; if(a[j]>x){ a[j+1]=a[j]; assign++; j--; } else break; } a[j+1]=x; assign++; steps.push({a:a.slice(),hl:j+1,msg:`插入 ${x} 到 index ${j+1}`}); } return {steps,comps,assign}; };
 ALG.inversions = function(a){ const r=[]; for(let i=0;i<a.length;i++) for(let j=i+1;j<a.length;j++) if(a[i]>a[j]) r.push([a[i],a[j]]); return r; };
 
+/* maze with keys: 1-cells need a key; backtracking right-then-down */
+ALG.keyMaze = function(G,K,firstOnly){
+  ALG._id=0; const n=G.length; const u0=G[0][0];
+  const root=mkNode("(0,0)",null,{status:u0>K?"dead":"ok",used:u0}); const order=[root]; const sols=[]; let stop=false;
+  (function go(r,c,used,nd,path){
+    if(stop) return;
+    if(r===n-1&&c===n-1){ nd.info.status="sol"; sols.push({path,used}); if(firstOnly) stop=true; return; }
+    for(const [rr,cc,a] of [[r,c+1,"→"],[r+1,c,"↓"]]){
+      if(stop) return; if(rr>=n||cc>=n) continue;
+      const u=used+G[rr][cc];
+      const ch=mkNode(`(${rr},${cc})`,nd,{edge:a,used:u,door:G[rr][cc]===1,status:u>K?"dead":"ok",why:u>K?`這格是門，鑰匙要用第 ${u} 把 > K=${K}`:""});
+      order.push(ch);
+      if(u<=K) go(rr,cc,u,ch,path.concat([[rr,cc]]));
+    }
+  })(0,0,u0,root,[[0,0]]);
+  const D=[...Array(n)].map(()=>Array(n).fill(Infinity));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){ if(!i&&!j){D[0][0]=G[0][0];continue;} D[i][j]=G[i][j]+Math.min(i?D[i-1][j]:Infinity,j?D[i][j-1]:Infinity); }
+  return {root,order,sols,D};
+};
+
+/* job assignment B&B best-first: bound = cost so far + sum over unassigned workers of min over free jobs */
+ALG.jobBB = function(C,W,J){
+  ALG._id=0; const n=C.length; let best=Infinity, bestA=null;
+  const bound=(as)=>{ const used=new Set(as); let cost=0, parts=[]; as.forEach((j,i)=>{cost+=C[i][j]; parts.push(`${C[i][j]}`);});
+    const terms=[]; for(let i=as.length;i<n;i++){ let m=Infinity; for(let j=0;j<n;j++) if(!used.has(j)) m=Math.min(m,C[i][j]); terms.push(m); }
+    const b=cost+terms.reduce((a,c)=>a+c,0);
+    return {b,txt:(parts.length?`已指派 ${parts.join("+")} = ${cost}`:"已指派 0")+(terms.length?` ＋ 剩下每人最便宜 ${terms.join("+")}`:"")+` = ${b}`}; };
+  const r0=bound([]); const root=mkNode("start",null,{bound:r0.b,btxt:r0.txt,status:"ok",as:[]}); const order=[root];
+  let Q=[{nd:root,as:[],b:r0.b}];
+  while(Q.length){
+    let k=0; for(let t=1;t<Q.length;t++) if(Q[t].b<Q[k].b) k=t;
+    const cur=Q.splice(k,1)[0];
+    if(!(cur.b<best)){ cur.nd.info.lateDead=`輪到展開時 bound ${cur.b} ≥ 目前最佳 ${best}`; continue; }
+    const i=cur.as.length;
+    for(let j=0;j<n;j++){ if(cur.as.includes(j)) continue;
+      const as=cur.as.concat(j); const bd=bound(as);
+      const c=mkNode(`${W[i]}→${J[j]}`,cur.nd,{bound:bd.b,btxt:bd.txt,as,edge:""});
+      if(as.length===n){ if(bd.b<best){ best=bd.b; bestA=as; c.info.newBest=true; c.info.status="sol"; } else { c.info.status="dead"; c.info.why=`總成本 ${bd.b} ≥ 目前最佳 ${best}`; } }
+      else { const pr=bd.b<best; c.info.status=pr?"ok":"dead"; c.info.why=pr?"":`bound ${bd.b} ≥ 目前最佳 ${best}`; if(pr) Q.push({nd:c,as,b:bd.b}); }
+      c.info.bestAfter=best; order.push(c);
+    }
+  }
+  return {root,order,best,bestA};
+};
+
 /* ---------- glossary: [en, zh, chapter, short note] ---------- */
 const GLOSS = [
 ["backtracking","回溯法","ch5","DFS 走狀態空間樹，不可能成功就退回"],
@@ -1572,6 +1683,12 @@ mc("ch8","Inserting 51, 70, 39, 45, 63 into an empty BST, what is the parent of 
 mc("ch3","For the longest palindromic subsequence, if s[i] ≠ s[j], then L[i][j] = ?","最長回文子序列，s[i] ≠ s[j] 時 L[i][j] 等於？",[["max(L[i+1][j], L[i][j−1])",1,"頭尾不能一起用，丟掉頭或丟掉尾，取較大。"],["L[i+1][j−1] + 2",0,"那是 s[i] = s[j] 的情況。"],["L[i+1][j−1]",0,"少考慮只丟一邊的情況。"],["0",0,"中間可能還有回文。"]],["palindrome","subsequence","dynamic programming"]);
 mc("ch3","Kadane's algorithm on −5, −2, −8 should return ...","Kadane 演算法對 −5、−2、−8 應該回傳？",[["−2",1,"全負數時答案是最大的那一個；初始值要用 a[0] 不能用 0。"],["0",0,"用 0 初始化的常見錯誤（會被扣 5 分）。"],["−15",0,"那是全部加起來。"],["−5",0,"−2 比較大。"]],["contiguous","dynamic programming"]);
 
+mc("ch6","Job assignment, costs A:(9,2,7,8) B:(6,4,3,7) C:(5,8,1,8) D:(7,6,9,4). What is the bound of the root node?","工作指派（成本如題），根節點的 bound 是多少？",[["10",1,"每個工人取自己最便宜的：2 + 3 + 1 + 4 = 10。"],["13",0,"13 是最佳解的總成本，不是根節點的下限。"],["14",0,"14 是依序 greedy 得到的成本。"],["4",0,"只算了 D。"]],["bound","branch-and-bound"]);
+mc("ch6","In the same job assignment problem, what is the bound of node A→Job1?","同一題，節點 A→Job1 的 bound 是多少？",[["17",1,"9 ＋ B 在 {J2,J3,J4} 最小 3 ＋ C 最小 1 ＋ D 最小 4 = 17。"],["10",0,"那是根節點。"],["9",0,"只算了已指派的部分，還要加上其他人的最小值。"],["13",0,"那是最佳解。"]],["bound"]);
+tf("ch6","For the job assignment problem, letting each worker in turn take the cheapest remaining job always gives the minimum total cost.","工作指派問題中，讓每個工人輪流挑最便宜的剩餘工作，一定得到最小總成本。",false,"去年考題：A→J2, B→J3, C→J1, D→J4 = 14，但最佳是 13（B 做 J1、C 做 J3）。",["greedy algorithm","counterexample"]);
+mc("ch3","Maze with doors: D(i,j) = minimum keys to reach (i,j). Which recurrence is correct?","鑰匙迷宮：D(i,j) = 走到 (i,j) 最少的鑰匙數，正確的遞迴式是？",[["D(i,j) = M[i][j] + min(D(i−1,j), D(i,j−1))",1,"最後一步只能從上或左來，取鑰匙較少的，再加上這格要不要鑰匙。"],["D(i,j) = D(i−1,j) + D(i,j−1)",0,"那是「算路徑數」的遞迴式。"],["D(i,j) = M[i][j] + max(D(i−1,j), D(i,j−1))",0,"要最少，所以取 min。"],["D(i,j) = min(D(i−1,j), D(i,j−1))",0,"忘了加上這一格本身是不是門。"]],["dynamic programming","recurrence equation"]);
+mc("ch2","Row-sorted matrix where each row's first value exceeds the previous row's last value. Which search runs in O(log(mn))?","每列遞增且下一列第一個 > 上一列最後一個的矩陣，哪個方法是 O(log(mn))？",[["Treat it as one sorted array of length mn and binary search, mapping k to (⌊k/n⌋, k mod n)",1,"列跟列接得起來，所以整體就是一條排好的陣列。"],["Start at the top-right corner and walk left or down",0,"那是 O(m+n)。"],["Binary search on every row",0,"那是 O(m log n)。"],["It is impossible",0,"這種矩陣可以。只有「行列各自排好」的矩陣不行。"]],["time complexity"]);
+
 /* ================= storage ================= */
 const SKEY="algo-final-notes-v1";
 let ST={visited:{},rub:{},score:{},dr:{right:{},wrong:{}}};
@@ -1663,7 +1780,7 @@ function treeSim(el,title,variants){
     (function lay(n,d){ const kids=n.kids; if(!kids.length){ const w=W(n); pos.set(n,{x:cur+w/2,y:d*LH+30,w}); cur+=w+gap; return; }
       kids.forEach(c=>lay(c,d+1)); const a=pos.get(kids[0]).x, b=pos.get(kids[kids.length-1]).x; pos.set(n,{x:(a+b)/2,y:d*LH+30,w:W(n)}); })(R.root,0);
     const width=Math.max(cur,300), depth=Math.max(...[...pos.values()].map(p=>p.y))+40;
-    const legend=`<div class="legend"><span><i style="border-color:var(--accent)"></i>promising（繼續）</span><span><i style="border-color:var(--bad)"></i>剪掉 ✗</span><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>解／更新最佳</span><span><i style="border-color:var(--cand);background:var(--mark)"></i>現在這一步</span></div>`;
+    const legend=`<div class="legend"><span><i style="border-color:var(--accent)"></i>promising（繼續）</span><span><i style="border-color:var(--bad)"></i>剪掉 ✗</span><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>解／更新最佳</span><span><i style="border-color:var(--cand);background:var(--mark)"></i>現在這一步</span><span><i style="border-color:var(--accent);border-style:dashed"></i>虛線：排隊時被剪掉（不展開）</span></div>`;
     const ctl=controls(body,order.length,(k,stage)=>{
       const shown=new Set(order.slice(0,k+1)); const now=order[k];
       let s=`<svg width="${width}" height="${depth}" viewBox="0 0 ${width} ${depth}" role="img" aria-label="狀態空間樹">`;
@@ -1745,6 +1862,53 @@ function mazeTable(path,cur){ const B=new Set(MZ.blocked.map(a=>a.join(",")));
     t+=`<td class="${cls}" style="${st}text-align:center;${cur===k?"outline:3px solid var(--cand);outline-offset:-3px;":""}">${B.has(r+","+c)?"":`${r},${c}`}</td>`; } t+="</tr>"; }
   return t+"</table>"; }
 
+
+const KMG=[[0,0,1,0,0],[1,0,1,0,1],[1,1,0,1,1],[1,1,1,0,1],[0,0,0,0,0]];
+function kmTable(path,cur,G){ G=G||KMG; let t=`<table class="maze" style="margin:0 auto;border-collapse:collapse">`;
+  for(let r=0;r<5;r++){ t+="<tr>"; for(let c=0;c<5;c++){ const k=`(${r},${c})`; const door=G[r][c]===1; const on=path&&path.has(k);
+    t+=`<td style="text-align:center;font-size:13px;${door?"background:var(--ink);color:var(--surface);":""}${on?(door?"background:var(--cand);color:var(--surface);":"background:var(--ok-soft);"):""}${cur===k?"outline:3px solid var(--cand);outline-offset:-3px;":""}">${door?"門 1":"0"}<br><small style="opacity:.6">${r},${c}</small></td>`; } t+="</tr>"; }
+  return t+"</table>"; }
+function kmVar(label,K,first,G){ G=G||KMG;
+  return {label,run:()=>ALG.keyMaze(G,K,first),
+    lab:x=>[x.label,`鑰匙 ${x.info.used}`],
+    desc:(x,end,R)=>{ let h=x.parent?`從 ${esc(x.parent.label)} 往 <b>${x.info.edge==="→"?"右":"下"}</b> 到 ${esc(x.label)}${x.info.door?"（是門，用掉 1 把鑰匙）":"（0，可以直接走）"}<br>目前用了 ${x.info.used} 把，K = ${K}<br>`:`從 (0,0) 出發，K = ${K}。規則：先試往右，再試往下；鑰匙用超過 K 就剪掉。<br>`;
+      h+= x.info.status==="dead"?`<span style="color:var(--bad)">✗ ${esc(x.info.why)} → nonpromising，退回</span>`: x.info.status==="sol"?`<span style="color:var(--ok)">★ 到達 (4,4) → 印 "Yes"</span>`:"promising，繼續往下";
+      if(end) h+=`<hr style="border:0;border-top:1px dashed var(--line)">${R.sols.length?`找到 ${R.sols.length} 條路徑`:"沒有任何路徑 → 印 \"No\""}，狀態空間樹共 ${R.order.length} 個節點`;
+      return h; },
+    extra:(x)=>{ const path=new Set(); for(let p=x;p;p=p.parent) path.add(p.label); return kmTable(path,x.label,G); }};
+}
+function jobVar(label,C){ const W=["A","B","C","D"], J=["J1","J2","J3","J4"];
+  return {label,run:()=>ALG.jobBB(C,W,J),
+    lab:n=>[n.label==="start"?"start":n.label, `b=${n.info.bound}`],
+    desc:(n,end,R)=>{ let h=n.parent?`<b>${esc(n.label)}</b>（路徑：${n.info.as.map((j,i)=>W[i]+"→"+J[j]).join("、")}）<br>`:"<b>根節點</b>：還沒指派任何人<br>";
+      h+=`bound = ${esc(n.info.btxt)}<br>`;
+      if(n.info.newBest) h+=`<span style="color:var(--ok)">★ 完整指派，總成本 ${n.info.bound}，更新目前最佳</span><br>`;
+      else if(n.info.status==="dead") h+=`<span style="color:var(--bad)">✗ ${esc(n.info.why)}</span><br>`;
+      else if(n.parent) h+=`promising：bound &lt; 目前最佳（${n.info.bestAfter===Infinity?"∞":n.info.bestAfter}）<br>`;
+      if(n.info.lateDead) h+=`<span style="color:var(--bad)">後來：${esc(n.info.lateDead)}，不展開</span>`;
+      if(end) h+=`<hr style="border:0;border-top:1px dashed var(--line)">最佳指派：${R.bestA.map((j,i)=>W[i]+"→"+J[j]).join("、")}，總成本 <b>${R.best}</b>，共 ${R.order.length} 個節點`;
+      return h; },
+    extra:()=>`<details><summary>看成本表</summary><div class="tbl"><table><tr><th></th>${J.map(j=>`<th>${j}</th>`).join("")}</tr>${C.map((r,i)=>`<tr><th>${W[i]}</th>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div></details>`};
+}
+function matSim(el,title,M,methods){
+  const m=M.length,n=M[0].length;
+  const run={
+    seq:x=>{ const rows=[]; for(let r=0;r<m;r++)for(let c=0;c<n;c++){ rows.push({r,c,v:M[r][c],msg:`M[${r}][${c}] = ${M[r][c]} ${M[r][c]===x?"= x → return ("+r+", "+c+")":"≠ x，下一格"}`}); if(M[r][c]===x) return {rows,found:1}; } return {rows,found:0}; },
+    row:x=>{ const R=ALG.rowBinary(M,x); return {found:R.found,rows:R.rows.map(q=>({r:q.r,c:q.m,lo:q.l,hi:q.h,msg:`第 ${q.r} 列：low=${q.l}, high=${q.h}, mid=${q.m}，M[${q.r}][${q.m}] = ${q.v} ${q.v===x?"= x → return ("+q.r+", "+q.m+")":q.v<x?"&lt; x → 往右半邊 low = mid+1":"&gt; x → 往左半邊 high = mid−1"}`}))}; },
+    stair:x=>{ const R=ALG.staircase(M,x); const el=new Set(); return {found:R.found,rows:R.rows.map(q=>{ const o={r:q.r,c:q.c,elim:new Set(el),msg:`M[${q.r}][${q.c}] = ${q.v} ${q.res==="eq"?"= x → return ("+q.r+", "+q.c+")":q.res==="left"?"&gt; x → 這一行下面都更大，刪掉整行，往左":"&lt; x → 這一列左邊都更小，刪掉整列，往下"}`}; if(q.res==="left") for(let a=0;a<m;a++) el.add(a+","+q.c); if(q.res==="down") for(let b=0;b<n;b++) el.add(q.r+","+b); return o; })}; },
+    flat:x=>{ let lo=0,hi=m*n-1; const rows=[]; while(lo<=hi){ const mid=(lo+hi)>>1, r=Math.floor(mid/n), c=mid%n, v=M[r][c]; rows.push({r,c,flo:lo,fhi:hi,msg:`low=${lo}, high=${hi}, mid=${mid} → (⌊${mid}/${n}⌋, ${mid} mod ${n}) = (${r}, ${c})，值 ${v} ${v===x?"= x → return ("+r+", "+c+")":v<x?"&lt; x → low = mid+1":"&gt; x → high = mid−1"}`}); if(v===x) return {rows,found:1}; if(v<x) lo=mid+1; else hi=mid-1; } return {rows,found:0}; }
+  };
+  const names={seq:"(1) 循序 O(mn)",row:"(2) 每列二元 O(m log n)",stair:"(3) 階梯 O(m+n)",flat:"加分：整體二元 O(log mn)"};
+  shell(el,title,methods.map(k=>names[k]),(i,body)=>{
+    const top=document.createElement("div"); top.className="ctrl"; top.innerHTML=`<label>要找的 x：<input type="text" value="${M[2][2]}" size="4" aria-label="要找的數"></label><button class="primary">開始</button><span style="font-size:13px;color:var(--muted)">（也試試找不到的數）</span>`;
+    const go=()=>{ const x=+$("input",top).value; const R=run[methods[i]](x); const inner=document.createElement("div"); body.innerHTML=""; body.appendChild(top); body.appendChild(inner);
+      controls(inner,R.rows.length,(k,st)=>{ const q=R.rows[k];
+        st.innerHTML=`<table class="maze" style="margin:0 auto;border-collapse:collapse">${M.map((row,a)=>`<tr>${row.map((v,b)=>{ const idx=a*n+b; let sty="";
+          if(a===q.r&&b===q.c) sty="background:var(--mark);font-weight:700;"; else if(q.elim&&q.elim.has(a+","+b)) sty="opacity:.25;"; else if(q.lo!==undefined&&a===q.r&&b>=q.lo&&b<=q.hi) sty="background:var(--accent-soft);"; else if(q.flo!==undefined&&idx>=q.flo&&idx<=q.fhi) sty="background:var(--accent-soft);"; else if(methods[i]==="seq"&&(a<q.r||(a===q.r&&b<q.c))) sty="opacity:.35;";
+          return `<td style="text-align:center;font-size:15px;${sty}">${v}</td>`; }).join("")}</tr>`).join("")}</table>
+          <div class="why" style="margin-top:8px">${q.msg}${k===R.rows.length-1&&!R.found?"<br><b>沒有範圍了 → return NOT FOUND</b>":""}${k===R.rows.length-1?`<br>共比較 ${R.rows.length} 次`:""}</div>`; }); };
+    $("button",top).addEventListener("click",go); go(); });
+}
 /* ---------- mount tree sims ---------- */
 const TSP_A=[[0,14,4,10,20],[14,0,7,8,7],[4,5,0,7,16],[11,7,9,0,2],[18,7,17,4,0]];
 const TSP_B=[[0,8,2,1,5],[2,0,8,4,7],[15,13,0,9,2],[8,2,12,0,6],[9,10,4,12,0]];
@@ -1757,6 +1921,12 @@ const sims={
   "sim-p3":()=>treeSim($("#sim-p3"),"模擬考 P3 背包",[knapVar("best-first",KN_B,16,"best"),knapVar("BFS",KN_B,16,"bfs"),knapVar("DFS",KN_B,16,"dfs")]),
   "sim-tsp":()=>treeSim($("#sim-tsp"),"TSP 最佳優先 B&B",[tspVar("5 城市例題",TSP_A),tspVar("模擬考 P4",TSP_B)]),
   "sim-p4":()=>treeSim($("#sim-p4"),"模擬考 P4 TSP",[tspVar("best-first",TSP_B)]),
+  "sim-km":()=>treeSim($("#sim-km"),"Q3(2) 回溯法狀態空間樹（K = 2）",[kmVar("找到第一條就停",2,true),kmVar("找出全部路徑",2,false),kmVar("K = 1（全部剪光 → No）",1,false)]),
+  "sim-job":()=>treeSim($("#sim-job"),"Q4(2) 最佳優先 Branch-and-Bound",[jobVar("考古題",[[9,2,7,8],[6,4,3,7],[5,8,1,8],[7,6,9,4]]),jobVar("練習題 P3",[[3,8,6,9],[4,7,2,6],[5,6,8,3],[2,9,7,8]])]),
+  "sim-jobp":()=>treeSim($("#sim-jobp"),"練習題 P3 工作指派",[jobVar("best-first",[[3,8,6,9],[4,7,2,6],[5,6,8,3],[2,9,7,8]])]),
+  "sim-kmp":()=>treeSim($("#sim-kmp"),"練習題 P2（K = 1）",[kmVar("全部路徑",1,false,[[0,1,0,0,1],[0,0,1,0,0],[1,0,0,1,0],[0,1,0,0,1],[1,0,1,0,0]])]),
+  "sim-m1":()=>matSim($("#sim-m1"),"在 M₁ 上試三種方法",[[1,3,4,6],[7,8,9,10],[11,13,14,15],[17,18,20,21]],["seq","row","stair","flat"]),
+  "sim-m2":()=>matSim($("#sim-m2"),"在 M₂ 上試三種方法",[[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]],["seq","row","stair"]),
   "sim-maze":()=>treeSim($("#sim-maze"),"Q3(2) 迷宮回溯狀態空間樹",[mazeVar("走到第一條就停",true),mazeVar("找出全部路徑",false)]),
 };
 
@@ -1817,11 +1987,10 @@ $$(".sim[id]").forEach(s=>io.observe(s));
 
 /* ================= static renders ================= */
 (function(){
-  const R=ALG.maze(MZ.n,MZ.blocked,MZ.walls,false);
-  $("#mazeFig").innerHTML=mazeTable(null,null);
-  $("#mazePaths").textContent=R.sols.map((p,i)=>`${i+1}. `+p.map(([r,c])=>`(${r},${c})`).join("→")).join("\n");
-  const B=new Set(MZ.blocked.map(a=>a.join(",")));
-  $("#mazeDP").innerHTML=`<table><tr><th>P(i,j)</th>${[0,1,2,3,4].map(c=>`<th>j=${c}</th>`).join("")}</tr>${R.D.map((row,r)=>`<tr><th>i=${r}</th>${row.map((v,c)=>`<td class="${B.has(r+","+c)?"bad":r===4&&c===4?"hit":""}">${B.has(r+","+c)?"牆":v}</td>`).join("")}</tr>`).join("")}</table>`;
+  const KM=KMG; $("#kmFig").innerHTML=kmTable(null,null);
+  const R=ALG.keyMaze(KM,2,false);
+  $("#kmPaths").textContent=R.sols.map((p,i)=>`${i+1}. `+p.path.map(([r,c])=>`(${r},${c})`).join("→")+`　門：${p.path.filter(([r,c])=>KM[r][c]).map(([r,c])=>`(${r},${c})`).join("、")}`).join("\n");
+  $("#kmDP").innerHTML=`<table><tr><th>D(i,j)</th>${[0,1,2,3,4].map(c=>`<th>j=${c}</th>`).join("")}</tr>${R.D.map((row,r)=>`<tr><th>i=${r}</th>${row.map((v,c)=>`<td class="${r===4&&c===4?"hit":""}" style="${KM[r][c]?"background:var(--cand-soft)":""}">${v}</td>`).join("")}</tr>`).join("")}</table><p style="font-size:13px;color:var(--muted)">橘色底 = 這格是門（M=1，自己就要 +1）。例：D(1,1) = 0 + min(D(0,1)=0, D(1,0)=1) = 0。</p>`;
   // LPS table
   const s="character", n=s.length, L=[...Array(n)].map(()=>Array(n).fill(0));
   for(let i=n-1;i>=0;i--){ L[i][i]=1; for(let j=i+1;j<n;j++) L[i][j]= s[i]===s[j]? (j-i===1?2:L[i+1][j-1]+2) : Math.max(L[i+1][j],L[i][j-1]); }
