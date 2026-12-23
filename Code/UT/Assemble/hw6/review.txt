@@ -1,0 +1,6 @@
+1|蘋果|apple
+1|蘋果|apple
+1|書|book
+1|學校|school
+1|朋友|friend
+1|水|water

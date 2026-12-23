@@ -1,0 +1,36 @@
+1|蘋果|apple
+1|書|book
+1|學校|school
+1|朋友|friend
+1|水|water
+1|快樂的|happy
+1|老師|teacher
+1|電腦|computer
+1|早上|morning
+1|家庭|family
+1|音樂|music
+1|天氣|weather
+2|環境|environment
+2|經驗|experience
+2|機會|opportunity
+2|重要的|important
+2|決定（名詞）|decision
+2|溝通|communication
+2|解釋|explain
+2|比較|compare
+2|責任|responsibility
+2|方便的|convenient
+2|鼓勵|encourage
+2|建議（名詞）|suggestion
+3|利用；佔…的便宜|take advantage of
+3|期待|look forward to
+3|照顧|take care of
+3|放棄|give up
+3|處理；應付|deal with
+3|由…組成|consist of
+3|與…保持聯絡|keep in touch with
+3|導致；造成|result in
+3|取決於|depend on
+3|結果是；最後變成|turn out
+3|參加|take part in
+3|適應|get used to

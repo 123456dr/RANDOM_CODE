@@ -1015,7 +1015,57 @@ s→c→d→b→t    瓶頸 5   累計 19
 <nav class="toc"><a href="#t-knapbfs" data-jump="knapbfs">0-1 Knapsack：Breadth-First</a><a href="#t-knapbest" data-jump="knapbest">0-1 Knapsack：Best-First</a><a href="#t-tsp" data-jump="tsp">TSP</a><a href="#t-job" data-jump="job">Job Assignment（去年期末考過）</a></nav>
 <section class="topic" id="t-knapbfs"><h2>0-1 Knapsack：Breadth-First</h2><div class="box key"><p>用 queue 一層一層展開。效能不一定比回溯好（17 個節點 vs 13 個）。</p></div><div class="lesson" data-lesson="knapbfs"></div></section>
 <section class="topic" id="t-knapbest"><h2>0-1 Knapsack：Best-First</h2><div class="box key"><p>用 priority queue，bound 最大的先展開；取出時再檢查一次 bound ≤ maxprofit。</p></div><div class="lesson" data-lesson="knapbest"></div></section>
-<section class="topic" id="t-tsp"><h2>TSP</h2><div class="box key"><p>bound = 已走長度 + 每個還沒離開的頂點的最短可走邊（下限）。</p></div><div class="lesson" data-lesson="tsp"></div></section>
+<section class="topic" id="t-tsp"><h2>TSP</h2><div class="box key"><p>bound = 已走長度 + 每個還沒離開的頂點的最短可走邊（下限）。</p></div>
+<details open><summary>從零看懂 TSP（先讀這裡，再按下面的動畫）</summary><div>
+<h3>1. 題目在問什麼</h3>
+<p>有 5 個城市 v1～v5。業務員從 <b>v1 出發</b>，每個城市<b>剛好去一次</b>，最後<b>回到 v1</b>。這樣一圈叫 <span class="term">tour</span>（旅程）。要找總距離最短的那一圈。</p>
+<h3>2. 先學會看距離表</h3>
+<p>第 i 列第 j 行 = 從 vᵢ 走到 vⱼ 的距離。例如第 v1 列、v3 行是 4，代表 v1→v3 要 4。注意<b>方向有差</b>：v1→v3 是 4，v3→v1 也剛好是 4，但 v1→v5 是 20、v5→v1 是 18。</p>
+<div class="tbl"><table><tr><th>從＼到</th><th>v1</th><th>v2</th><th>v3</th><th>v4</th><th>v5</th></tr><tr><th>v1</th><td class="dim">0</td><td>14</td><td>4</td><td>10</td><td>20</td></tr><tr><th>v2</th><td>14</td><td class="dim">0</td><td>7</td><td>8</td><td>7</td></tr><tr><th>v3</th><td>4</td><td>5</td><td class="dim">0</td><td>7</td><td>16</td></tr><tr><th>v4</th><td>11</td><td>7</td><td>9</td><td class="dim">0</td><td>2</td></tr><tr><th>v5</th><td>18</td><td>7</td><td>17</td><td>4</td><td class="dim">0</td></tr></table></div>
+<h3>3. 樹上的節點代表什麼</h3>
+<p>節點寫成 <code>[1, 3]</code>，意思是「目前已經走了 v1→v3」。根節點 <code>[1]</code> = 還在 v1、什麼都沒走。往下一層就是「下一站去哪」，所以 <code>[1]</code> 有 4 個孩子：[1,2]、[1,3]、[1,4]、[1,5]。</p>
+<h3>4. bound 的想法：最樂觀的估計</h3>
+<p>一圈裡，<b>每個城市都一定要「離開」一次</b>（走出去一條邊）。所以：</p>
+<div class="formula">bound = 已經走的距離 ＋ 每個「還沒離開過」的城市，離開時最短的那條「可以走」的邊</div>
+<p>跟工作指派一樣，這是「運氣最好也至少要這麼長」。如果連最好的情況都 ≥ 目前找到的最短旅程（<span class="term">minlength</span>），這條路就剪掉。</p>
+<h3>5. 什麼邊「可以走」？（最容易錯的地方）</h3>
+<ul class="walk">
+<li><span><b>不能走回自己</b>：對角線的 0 不算。</span></li>
+<li><span><b>不能走到已經走過的城市</b>（v1 例外，因為最後要回 v1）。</span></li>
+<li><span><b>目前站著的最後一個城市不能直接回 v1</b>：還有城市沒去，現在回去就太早了。</span></li>
+<li><span><b>其他還沒去的城市可以回 v1</b>：它們之中有一個會是最後一站，最後一站就要回 v1。</span></li>
+</ul>
+<h3>6. 跟著算三個節點</h3>
+<p><b>根節點 [1]</b>：還沒走任何邊，每一列取最小值（不算 0）。</p>
+<div class="formula">v1：14, 4, 10, 20 → 4
+v2：14, 7, 8, 7  → 7
+v3：4, 5, 7, 16  → 4
+v4：11, 7, 9, 2  → 2
+v5：18, 7, 17, 4 → 4
+bound = 4 + 7 + 4 + 2 + 4 = 21</div>
+<p><b>[1, 3]</b>：已經走 v1→v3 = 4。v1 已經離開過了，不用再算。</p>
+<div class="formula">v3（現在站的）：不能回 v1、不能回自己 → 5, 7, 16 → 5
+v2：不能去 v3（走過了）→ 14, 8, 7 → 7
+v4：不能去 v3 → 11, 7, 2 → 2
+v5：不能去 v3 → 18, 7, 4 → 4
+bound = 4 + 5 + 7 + 2 + 4 = 22</div>
+<p><b>[1, 4]</b>：已經走 v1→v4 = 10。</p>
+<div class="formula">v4（現在站的）：不能回 v1 → 7, 9, 2 → 2
+v2：不能去 v4 → 14, 7, 7 → 7
+v3：不能去 v4 → 4, 5, 16 → 4
+v5：不能去 v4 → 18, 7, 17 → 7
+bound = 10 + 2 + 7 + 4 + 7 = 30</div>
+<p>自己試試看 [1,2] 和 [1,5]，答案是 <b>31</b> 和 <b>42</b>。</p>
+<h3>7. 接下來怎麼走（best-first）</h3>
+<ul class="walk">
+<li><span>第一層四個 bound：[1,2]=31、[1,3]=22、[1,4]=30、[1,5]=42。<b>先展開最小的 [1,3]</b>。</span></li>
+<li><span>[1,3] 的孩子：[1,3,2]=22、[1,3,4]=27、[1,3,5]=39。priority queue 裡最小的是 [1,3,2]，展開它。</span></li>
+<li><span>只剩兩個城市沒去時，路線已經固定，直接算整圈長度。例如 v1→v3→v2→v5→v4→v1 = 4+5+7+4+11 = <b>31</b>，minlength 先變成 31。</span></li>
+<li><span>之後 bound ≥ minlength 的節點全部剪掉；bound 比它小的繼續展開。最後找到 <b>v1→v4→v5→v2→v3→v1 = 10+2+7+7+4 = 30</b>。</span></li>
+</ul>
+<div class="box exam"><h4>考卷上要寫的四件事</h4><p>① 一句話說明 bound 怎麼算（是<b>下限</b>）② 樹上每個節點寫出 bound <b>算式</b>，不是只寫數字 ③ 寫出展開順序（bound 小的先）④ 寫出最佳旅程和長度。</p></div>
+</div></details>
+<div class="lesson" data-lesson="tsp"></div></section>
 <section class="topic" id="t-job"><h2>Job Assignment（去年期末考過）</h2><div class="box key"><p>bound = 已指派成本 + 每個還沒指派的工人在剩下工作中最便宜的（下限）。</p></div><div class="lesson" data-lesson="job"></div></section>
 <h2>回溯 vs 分支界限</h2>
 <div class="tbl"><table>
@@ -1947,7 +1997,7 @@ function mountLesson(el){
   // find most recent viz (steps may omit viz to keep previous)
   const vizAt = i => { for(let j=i;j>=0;j--) if(L.steps[j].viz!==undefined) return viz(j); return ""; };
   function paper(upto){ const lines=[]; for(let j=0;j<=upto;j++){ const w=L.steps[j].write; if(w) lines.push(`<div class="lz-line ${j===upto?"new":""}">${w}</div>`); }
-    $p.innerHTML = lines.join("") || `<p class="lz-empty">（還沒寫任何東西）</p>`; const nw=$(".new",$p); if(nw) nw.scrollIntoView({block:"nearest"}); }
+    $p.innerHTML = lines.join("") || `<p class="lz-empty">（還沒寫任何東西）</p>`; const nw=$(".new",$p), box=$p.closest(".lz-paper"); if(nw&&box&&box.scrollHeight>box.clientHeight+2){ const a=box.getBoundingClientRect(), b=nw.getBoundingClientRect(); if(b.bottom>a.bottom) box.scrollTop+=b.bottom-a.bottom+8; else if(b.top<a.top) box.scrollTop-=a.top-b.top+8; } }
   function center(){ const t=$(".lz-tree",$v); if(t){ const cx=+t.dataset.cx; t.scrollLeft=Math.max(0,cx-t.clientWidth/2); } }
   function show(){
     const st=L.steps[k]; $c.textContent=`步驟 ${k+1} / ${N}`; $bar.style.width=((k+1)/N*100)+"%";
@@ -2164,11 +2214,11 @@ LESSONS.tsp = () => {
       write:"best-first B&amp;B；節點 [1, …] 表示已經走的路徑；bound 是旅程長度的<b>下限</b>。"},
     {viz:mat, say:"每個頂點都一定要「離開」一次，所以把每個頂點離開時最便宜的邊加起來，就是旅程長度的下限。已經走的邊照實際長度算。",
       write:`bound = 已走的長度 + Σ（每個還沒離開的頂點，離開時可走的最短邊）<br>可走：不能回到已經走過的點；最後一個點之前不能回 v1。<br>promising ⇔ bound &lt; minlength`},
-    {viz:tree(0)+qhtml([R.root]), say:`根節點 [1]：每一列取最小值（不含對角線 0）→ ${R.root.info.btxt}。`, write:`[1]：bound = ${R.root.info.btxt}`}];
+    {viz:tree(0)+qhtml([R.root])+mat, say:`根節點 [1]：每一列取最小值（不含對角線 0）→ ${R.root.info.btxt}。`, write:`[1]：bound = ${R.root.info.btxt}`}];
   let late=new Set();
   R.order.slice(1).forEach((n,ix)=>{ const i=ix+1;
     if(ev[i]){ const {P,queue,dis}=ev[i]; dis.forEach(x=>late.add(x)); const L2=new Set(late);
-      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue), say:(dis.length?`先取出 ${dis.map(nm).join("、")}，bound ≥ minlength，<span class="bad">丟掉</span>。<br>`:"")+`取出 bound 最小的 <b>${nm(P)}</b>（${P.info.bound}）展開。`,
+      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue)+mat, say:(dis.length?`先取出 ${dis.map(nm).join("、")}，bound ≥ minlength，<span class="bad">丟掉</span>。<br>`:"")+`取出 bound 最小的 <b>${nm(P)}</b>（${P.info.bound}）展開。`,
         write:dis.length?`取出 ${dis.map(nm).join("、")}：bound ≥ minlength，不展開`:"", ask:queue.length>1?LZ.ask("priority queue 裡下一個展開的是？",nm(P),queue.filter(x=>x!==P).map(nm),""):null}); }
     const st=n.info.status; const L2=new Set(late); const tour=n.info.len!==undefined;
     steps.push({viz:()=>tree(i,{late:L2})+mat,
@@ -2177,7 +2227,7 @@ LESSONS.tsp = () => {
       ask: !tour&&ix%2===0 ? LZ.ask(`${nm(n)} 的 bound 是多少？`, n.info.bound, [n.info.bound+2,n.info.bound-3,n.info.bound+5], "") : null});
   });
   rest.forEach(x=>late.add(x)); R.order.forEach(n=>{ if(n.info.lateDead) late.add(n); });
-  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true}), say:`最佳旅程 ${R.besttour.map(x=>"v"+(x+1)).join("→")}，長度 ${R.minlen}。`,
+  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true})+mat, say:`最佳旅程 ${R.besttour.map(x=>"v"+(x+1)).join("→")}，長度 ${R.minlen}。`,
     write:`<b>答：</b>${R.besttour.map(x=>"v"+(x+1)).join(" → ")}，minlength = ${R.minlen}；共 ${R.order.length} 個節點。`});
   return {title:"TSP：Best-First Branch-and-Bound", terms:["traveling salesperson problem","bound","best-first search"],
     q:{en:"Use the best-first search branch-and-bound algorithm to find an optimal tour starting at v1 for the adjacency matrix below. Show how the lower bound of each node is computed.",
@@ -2209,11 +2259,11 @@ LESSONS.job = () => {
      ask:LZ.ask("Greedy 得到 14。有沒有更便宜的指派？","有：13（B 做 J1、C 做 J3）",["沒有，14 就是最小","有：12","有：11"],"")},
     {viz:tab(), say:"第 (2) 小題：分支界限法。這是<b>最小化</b>問題，所以 bound 是下限。",
      write:`(2) bound = 已指派的成本 + Σ（每個還沒指派的工人，在還沒被選走的工作中最便宜的）<br>第 i 層決定第 i 個工人（A, B, C, D）做哪個工作；best-first，bound ≥ 目前最佳就剪掉。`},
-    {viz:tree(0)+qhtml([R.root]), say:`根節點：每個工人取自己最便宜的 → ${R.root.info.btxt}。`, write:`start：bound = 2 + 3 + 1 + 4 = 10`}];
+    {viz:tree(0)+qhtml([R.root])+tab(), say:`根節點：每個工人取自己最便宜的 → ${R.root.info.btxt}。`, write:`start：bound = 2 + 3 + 1 + 4 = 10`}];
   let late=new Set();
   R.order.slice(1).forEach((n,ix)=>{ const i=ix+1;
     if(ev[i]){ const {P,queue,dis}=ev[i]; dis.forEach(x=>late.add(x)); const L2=new Set(late); const nm=x=>x.parent?x.label:"start";
-      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue), say:(dis.length?`先取出 ${dis.map(nm).join("、")}，<span class="bad">bound ≥ 目前最佳，丟掉</span>。<br>`:"")+`展開 bound 最小的 <b>${P.parent?P.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、"):"start"}</b>：決定 ${Wk[P.info.as.length]} 做哪個工作。`,
+      steps.push({viz:()=>tree(i-1,{focus:P,late:L2,noCur:true})+qhtml(queue)+tab(), say:(dis.length?`先取出 ${dis.map(nm).join("、")}，<span class="bad">bound ≥ 目前最佳，丟掉</span>。<br>`:"")+`展開 bound 最小的 <b>${P.parent?P.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、"):"start"}</b>：決定 ${Wk[P.info.as.length]} 做哪個工作。`,
         write:dis.length?`取出 ${dis.map(x=>x.info.as.map((j,k)=>Wk[k]+J[j]).join("")).join("、")}：bound ≥ ${R.best}，不展開`:"",
         ask:queue.length>1?LZ.ask("priority queue 裡下一個展開哪一個？",(P.parent?P.info.as.map((j,k)=>Wk[k]+J[j].slice(1)).join(""):"start"),queue.filter(x=>x!==P).map(x=>x.parent?x.info.as.map((j,k)=>Wk[k]+J[j].slice(1)).join(""):"start"),""):null}); }
     const hl={}; n.info.as.forEach((j,k)=>hl[k+","+j]="background:var(--mark)"); const L2=new Set(late); const st=n.info.status;
@@ -2223,7 +2273,7 @@ LESSONS.job = () => {
       ask: n.info.as.length<4 ? LZ.ask(`${n.info.as.map((j,k)=>Wk[k]+"→"+J[j]).join("、")} 的 bound 是多少？`, n.info.bound, [n.info.bound-2,n.info.bound+3,n.info.bound+1], "") : null});
   });
   rest.forEach(x=>late.add(x)); R.order.forEach(n=>{ if(n.info.lateDead) late.add(n); });
-  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true}), say:`priority queue 裡剩下的 bound 都 ≥ 13，全部丟掉，結束。`,
+  steps.push({viz:()=>tree(R.order.length-1,{late,noCur:true})+tab(), say:`priority queue 裡剩下的 bound 都 ≥ 13，全部丟掉，結束。`,
     write:`<b>答：</b>A→Job2、B→Job1、C→Job3、D→Job4，最小總成本 = ${R.best}；共 ${R.order.length} 個節點。`});
   return {title:"工作指派：Greedy 反例＋Best-First B&B", terms:["greedy algorithm","counterexample","branch-and-bound","bound"],
     q:{en:"N workers and N jobs; each worker does exactly one job and each job is done by exactly one worker; minimize the total cost. Costs: A (9, 2, 7, 8), B (6, 4, 3, 7), C (5, 8, 1, 8), D (7, 6, 9, 4). (1) Can a greedy algorithm solve it? If not, give a counterexample. (2) Solve it with branch-and-bound and show the state space tree.",

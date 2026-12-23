@@ -1,0 +1,2 @@
+貓,狗,豬,羊,虎
+cat,dog,pig,goat,tiger
