@@ -57,6 +57,9 @@ class FloatDraw:
         self.drawing_mode = False
         self.panel_visible = False
         self.btn_pos = (100, 100)
+        self._closed = False
+        self._poll_job = None
+        self._hotkey_tid = None
 
         # ★v5：新工具需要的狀態
         self.tool = "pen"          # 目前工具：pen / select / erase
@@ -165,23 +168,22 @@ class FloatDraw:
             pass
 
     def start_global_hotkey(self):
-        if os.name != 'nt':            # 只有 Windows 能用這招
+        if os.name != 'nt':
             return
         self.hotkey_q = queue.Queue()
         threading.Thread(target=self._hotkey_thread, daemon=True).start()
-        self.root.after(100, self._poll_hotkey)
+        self._poll_job = self.root.after(100, self._poll_hotkey)
 
     def _hotkey_thread(self):
         import ctypes
         from ctypes import wintypes
         user32 = ctypes.windll.user32
+        self._hotkey_tid = ctypes.windll.kernel32.GetCurrentThreadId()
 
-        # 編號 1：開始 / 停止畫
         ok_draw = user32.RegisterHotKey(None, 1, HOTKEY_MODS, HOTKEY_VK)
         if not ok_draw:
-            self.hotkey_q.put("fail")      # 被別的程式搶先用掉了
+            self.hotkey_q.put("fail")
 
-        # ★v9：編號 2：顯示 / 隱藏工具列（一個一個試，成功就停）
         self.panel_hotkey_text = None
         for mods, vk, text in PANEL_HOTKEYS:
             if user32.RegisterHotKey(None, 2, mods, vk):
@@ -189,38 +191,85 @@ class FloatDraw:
                 break
 
         if not ok_draw and self.panel_hotkey_text is None:
-            return                         # 兩組都沒搶到，這條執行緒沒事做了
+            return
 
         msg = wintypes.MSG()
         WM_HOTKEY = 0x0312
-        # GetMessageW 會「卡住」直到有訊息進來，所以才要放在另一條執行緒
-        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
-            if msg.message == WM_HOTKEY:
-                # ★v9：wParam 就是註冊時給的編號，用它分辨是哪組快捷鍵
-                if msg.wParam == 1:
-                    self.hotkey_q.put("toggle")   # 只丟紙條進信箱，不直接動畫面
-                elif msg.wParam == 2:
-                    self.hotkey_q.put("panel")
-        user32.UnregisterHotKey(None, 1)
-        user32.UnregisterHotKey(None, 2)
+        try:
+            while not self._closed and user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                if msg.message == WM_HOTKEY:
+                    if msg.wParam == 1:
+                        self.hotkey_q.put("toggle")
+                    elif msg.wParam == 2:
+                        self.hotkey_q.put("panel")
+        finally:
+            user32.UnregisterHotKey(None, 1)
+            user32.UnregisterHotKey(None, 2)
 
     def _poll_hotkey(self):
-        """在主執行緒裡：每 0.1 秒看一次信箱"""
+        if self._closed:
+            return
         try:
             while True:
                 cmd = self.hotkey_q.get_nowait()
                 if cmd == "toggle":
                     self.hotkey_toggle()
-                elif cmd == "panel":               # ★v9
+                elif cmd == "panel":
                     self.toggle_panel_only()
         except queue.Empty:
             pass
-        self.root.after(100, self._poll_hotkey)
+        if not self._closed:
+            self._poll_job = self.root.after(100, self._poll_hotkey)
 
     def hotkey_toggle(self):
         if not self.panel_visible:     # 懸浮列收起來了 → 先叫出來
             self.show_panel()
         self.toggle_draw()             # 開始畫 / 停止畫
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+
+        if self._poll_job:
+            try:
+                self.root.after_cancel(self._poll_job)
+            except Exception:
+                pass
+            self._poll_job = None
+
+        if self._hint_job:
+            try:
+                self.root.after_cancel(self._hint_job)
+            except Exception:
+                pass
+            self._hint_job = None
+
+        if self.drawing_mode:
+            self.drawing_mode = False
+        self.clear_selection()
+
+        try:
+            self.save()
+        except Exception:
+            pass
+
+        if os.name == 'nt' and self._hotkey_tid:
+            try:
+                import ctypes
+                WM_QUIT = 0x0012
+                ctypes.windll.user32.PostThreadMessageW(self._hotkey_tid, WM_QUIT, 0, 0)
+            except Exception:
+                pass
+
+        for win in (getattr(self, "panel", None),
+                    getattr(self, "cap", None),
+                    getattr(self, "ink", None)):
+            if win is not None:
+                try:
+                    win.destroy()
+                except Exception:
+                    pass
 
     def bind_shortcuts(self, w):
         # 小寫 z = 一般情況；大寫 Z = 開了 Caps Lock
@@ -310,10 +359,15 @@ class FloatDraw:
 
     def hide_panel(self):
         if self.drawing_mode:
-            self.toggle_draw()
+            self.drawing_mode = False
+            self.clear_selection()
+            self.cap.withdraw()
+            self.ink.withdraw()
+            self.pen_btn.config(text="✎ 畫", bg="#333")
         self.panel.withdraw()
         self.panel_visible = False
         self.save()
+
 
     def toggle_panel(self):
         if self.panel_visible:
@@ -364,6 +418,8 @@ class FloatDraw:
             self.cap.withdraw()
             self.ink.withdraw()
             self.pen_btn.config(text="✎ 畫", bg="#333")
+            self.root.focus_force()
+
 
     def next_color(self):
         self.color_i = (self.color_i + 1) % len(DRAW_COLORS)
@@ -772,8 +828,8 @@ class CPTrackerApp:
         self.root.bind_all("<Button-1>", self.close_popup_on_click, add="+")
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
-        # ★ 新增：建立懸浮畫筆（show=False 可改成開啟時不自動跳出）
-        self.float_draw = FloatDraw(self.root, DB_FILE, show=True)
+        # ★ 新增：建立懸浮畫筆（★v18：要不要自動跳出，看右下角「自動開啟畫筆」的設定）
+        self.float_draw = FloatDraw(self.root, DB_FILE, show=self.auto_draw_var.get())
 
     def _contest_display_name(self, ctype, cdiv, cnum):
         cdiv = (cdiv or "").strip()
@@ -797,13 +853,57 @@ class CPTrackerApp:
                 y = int(parts[0])
                 if y < 1911:
                     y += 1911
-                return f"{y:04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+                return datetime(y, int(parts[1]), int(parts[2])).strftime("%Y-%m-%d")
             elif len(parts) == 2:
                 y = datetime.now().year
-                return f"{y:04d}-{int(parts[0]):02d}-{int(parts[1]):02d}"
-        except ValueError:
+                return datetime(y, int(parts[0]), int(parts[1])).strftime("%Y-%m-%d")
+        except ValueError:      # ★v16：2/31 這種不存在的日期也會走到這裡
             pass
         return ""
+
+    # ★v16：所有「輸入日期」共用這個函式，年份自動判斷，不再固定用今年
+    def _parse_date_input(self, raw, ref=None):
+        """把 MMDD / MM-DD / 民國年-MM-DD 轉成 '116-01-05'；不存在的日期回傳 None。
+        只有月日時：選「60 天前」之後最早的那一天（12 月輸入 0105 → 明年 1/5）。
+        ref 是這筆資料原本的日期；如果它是很久以前的舊紀錄，就選離它最近的年份。"""
+        raw = (raw or "").strip()
+        if raw.count("-") == 2:                     # 有寫年份 → 直接用
+            iso = self._tw_date_to_iso(raw)
+            if not iso:
+                return None
+            d = datetime.strptime(iso, "%Y-%m-%d").date()
+            return f"{d.year - 1911}-{d.strftime('%m-%d')}"
+
+        md = raw.replace("-", "")
+        if len(md) != 4 or not md.isdigit():
+            return None
+        limit = datetime.now().date() - timedelta(days=60)
+        ref_iso = self._tw_date_to_iso(ref)
+        ref_d = datetime.strptime(ref_iso, "%Y-%m-%d").date() if ref_iso else None
+        is_old = ref_d is not None and ref_d < limit
+        base = ref_d.year if is_old else datetime.now().year
+
+        days = []
+        for y in (base - 1, base, base + 1):
+            try:
+                days.append(datetime(y, int(md[:2]), int(md[2:])).date())
+            except ValueError:                      # 這一年沒有這天（例：2/29）
+                pass
+        if is_old:
+            d = min(days, key=lambda x: abs((x - ref_d).days), default=None)
+        else:
+            d = min((x for x in days if x >= limit), default=None)
+        return f"{d.year - 1911}-{d.strftime('%m-%d')}" if d else None
+
+    def _parse_time_input(self, raw):
+        """★v16：HHMM 或 HH:MM → 'HH:MM'；空白 → '00:00'；格式不對 → None（24:00 可以用）"""
+        raw = (raw or "").strip()
+        if not raw:
+            return "00:00"
+        t = raw.replace(":", "")
+        if len(t) != 4 or not t.isdigit() or int(t[2:]) > 59 or int(t) > 2400:
+            return None
+        return f"{t[:2]}:{t[2:]}"
 
     def init_db(self):
         conn = sqlite3.connect(DB_FILE)
@@ -1079,10 +1179,30 @@ class CPTrackerApp:
         tk.Button(bottom_frame, text=" ✎ ", font=("Arial", 10, "bold"), relief="flat", fg="gray",
                   cursor="hand2", command=lambda: self.float_draw.toggle_panel()).pack(side=tk.RIGHT)
 
+        # ★v18：切換「開啟程式時要不要自動跳出畫筆」，存進資料庫，下次開啟生效
+        self.auto_draw_var = tk.BooleanVar(value=self.get_auto_draw())
+        tk.Checkbutton(bottom_frame, text="auto open pen tool", variable=self.auto_draw_var,
+                       font=("Arial", 8), fg="gray", cursor="hand2",
+                       command=self.save_auto_draw).pack(side=tk.RIGHT)
+
         self.build_plan_area()
         self.render_hourly_timeline()
         self.render_checkin_panel()
         self._show_time()
+
+    # --- ★v18：畫筆自動開啟的設定（app_config 的 auto_open_draw：'1' 開、'0' 關） ---
+    def get_auto_draw(self):
+        conn = sqlite3.connect(DB_FILE)
+        row = conn.execute("SELECT value FROM app_config WHERE key='auto_open_draw'").fetchone()
+        conn.close()
+        return row is None or row[0] != '0'      # 還沒設定過 → 維持原本的「自動開啟」
+
+    def save_auto_draw(self):
+        value = '1' if self.auto_draw_var.get() else '0'
+        conn = sqlite3.connect(DB_FILE)
+        conn.execute("INSERT OR REPLACE INTO app_config (key, value) VALUES ('auto_open_draw', ?)", (value,))
+        conn.commit()
+        conn.close()
 
     # --- 每日打卡（一次一項） ---
     def done_var(self, plat):
@@ -1658,14 +1778,9 @@ class CPTrackerApp:
             cursor = conn.cursor()
 
             if field_name == '日期':
-                tw_year = datetime.now().year - 1911
-                if len(new_val) == 4 and new_val.isdigit():
-                    cdate = f"{tw_year}-{new_val[:2]}-{new_val[2:]}"
-                elif len(new_val) == 5 and '-' in new_val:
-                    cdate = f"{tw_year}-{new_val}"
-                elif len(new_val) >= 8 and '-' in new_val:
-                    cdate = new_val
-                else:
+                old = cursor.execute("SELECT date FROM contests WHERE id=?", (cid,)).fetchone()
+                cdate = self._parse_date_input(new_val, old[0] if old else None)
+                if not cdate:
                     messagebox.showerror("錯誤", "日期格式錯誤 (請輸入 MMDD，例: 0718)")
                     conn.close()
                     return
@@ -1674,13 +1789,8 @@ class CPTrackerApp:
                 if iso_due:
                     cursor.execute("UPDATE red_list SET due_date=? WHERE contest_id=?", (iso_due, cid))
             elif field_name == '時間':
-                if len(new_val) == 4 and new_val.isdigit():
-                    ctime = f"{new_val[:2]}:{new_val[2:]}"
-                elif len(new_val) == 5 and ':' in new_val:
-                    ctime = new_val
-                elif new_val == "":
-                    ctime = "00:00"
-                else:
+                ctime = self._parse_time_input(new_val)
+                if not ctime:
                     messagebox.showerror("錯誤", "時間格式錯誤 (請輸入 HHMM，例: 2235)")
                     conn.close()
                     return
@@ -1700,6 +1810,7 @@ class CPTrackerApp:
             conn.commit()
             conn.close()
             self.draw_calendar()
+            self.draw_study_calendar()      # ★v16：每日安排頁也有畫既定事項，要一起更新
             self.refresh_stats()
             if hasattr(self, 'red_chip_frame'):
                 self.render_red_chips()
@@ -1887,15 +1998,15 @@ class CPTrackerApp:
             if len(raw_date) != 4 or not raw_date.isdigit():
                 messagebox.showerror("錯誤", "日期格式錯誤 (例: 0718)")
                 return
-            if len(raw_time) != 4 and raw_time != "":
-                 if not raw_time.isdigit():
-                    messagebox.showerror("錯誤", "時間請留空或輸入 4 碼")
-                    return
-            elif raw_time == "": raw_time = "0000"
-            
-        tw_year = datetime.now().year - 1911
-        cdate = f"{tw_year}-{raw_date[:2]}-{raw_date[2:]}"
-        ctime = f"{raw_time[:2]}:{raw_time[2:]}"
+
+        cdate = self._parse_date_input(raw_date)
+        if not cdate:
+            messagebox.showerror("錯誤", "沒有這個日期")
+            return
+        ctime = self._parse_time_input(raw_time)
+        if not ctime:
+            messagebox.showerror("錯誤", "時間請留空或輸入 4 碼 (例: 2235)")
+            return
         
         if ctype == "CF" and cdiv:
             if not cdiv.lower().startswith("div"):
@@ -1924,6 +2035,7 @@ class CPTrackerApp:
             self.entry_cnum.delete(0, 'end')
             
         self.draw_calendar()
+        self.draw_study_calendar()
         self.refresh_stats()
 
         if sync_red:
@@ -1946,6 +2058,7 @@ class CPTrackerApp:
         conn.commit()
         conn.close()
         self.draw_calendar()
+        self.draw_study_calendar()
         self.refresh_stats()
         if hasattr(self, 'red_chip_frame'):
             self.render_red_chips()
@@ -2026,10 +2139,10 @@ class CPTrackerApp:
                 self.canvas.create_oval(x_center-12, 16, x_center+12, 40, fill=bg_color, outline="")
             self.canvas.create_text(x_center, 28, text=d.strftime("%d"), fill="white" if is_today else "gray", font=("Arial", 9, "bold"))
             
-            day_str = d.strftime("%m-%d")
+            day_str = f"{d.year - 1911}-{d.strftime('%m-%d')}"   # ★v16：連年份一起比，去年的才不會跑出來
             y_offset = 46
             for c in contests:
-                if c[2][-5:] == day_str:
+                if c[2] == day_str:
                     y_offset = self._draw_contest_box(self.canvas, c, x_center, col_width, y_offset)
 
         # ===== 下半部：清單（已經跳出 7 天的迴圈，只跑一次）=====
@@ -2209,14 +2322,9 @@ class CPTrackerApp:
             cursor = conn.cursor()
             
             if field_name == '日期':
-                tw_year = datetime.now().year - 1911
-                if len(new_val) == 4 and new_val.isdigit():
-                    sdate = f"{tw_year}-{new_val[:2]}-{new_val[2:]}"
-                elif len(new_val) == 5 and '-' in new_val:
-                    sdate = f"{tw_year}-{new_val}"
-                elif len(new_val) >= 8 and '-' in new_val:
-                    sdate = new_val
-                else:
+                old = cursor.execute("SELECT date FROM study_plan WHERE id=?", (plan_id,)).fetchone()
+                sdate = self._parse_date_input(new_val, old[0] if old else None)
+                if not sdate:
                     messagebox.showerror("錯誤", "日期格式錯誤 (請輸入 MMDD，例: 0718)")
                     conn.close()
                     return
@@ -2293,7 +2401,11 @@ class CPTrackerApp:
         )
 
         # 2) 今天的兩個項目若還沒長出來就補上（status=0 未完成、淺藍色不緊急）
-        for subj, content in self.DAILY_ITEMS:
+        # ★v16：一天只產生一次，這樣雙擊刪掉後重開程式也不會又長回來
+        cursor.execute("SELECT value FROM app_config WHERE key='daily_items_date'")
+        row = cursor.fetchone()
+        already = row is not None and row[0] == today_full
+        for subj, content in ([] if already else self.DAILY_ITEMS):
             cursor.execute(
                 "SELECT COUNT(*) FROM study_plan WHERE is_daily=1 AND date=? AND subject=?",
                 (today_full, subj)
@@ -2304,6 +2416,7 @@ class CPTrackerApp:
                     "VALUES (?, ?, ?, '淺藍色不緊急', 0, 1)",
                     (subj, today_full, content)
                 )
+        cursor.execute("INSERT OR REPLACE INTO app_config (key, value) VALUES ('daily_items_date', ?)", (today_full,))
 
         conn.commit()
         conn.close()
@@ -2357,11 +2470,11 @@ class CPTrackerApp:
                 self.study_canvas.create_oval(x_center-12, 16, x_center+12, 40, fill=bg_color, outline="")
             self.study_canvas.create_text(x_center, 28, text=d.strftime("%d"), fill="white" if is_today else "gray", font=("Arial", 9, "bold"))
 
-            day_str = d.strftime("%m-%d")
+            day_str = f"{d.year - 1911}-{d.strftime('%m-%d')}"   # ★v16：連年份一起比，去年的才不會跑出來
             y_offset = 46
 
-            day_contests = [c for c in contests if c[2][-5:] == day_str]
-            day_plans = sorted((p for p in plans if p[2][-5:] == day_str), key=plan_priority)
+            day_contests = [c for c in contests if c[2] == day_str]
+            day_plans = sorted((p for p in plans if p[2] == day_str), key=plan_priority)
 
             for want_done in (False, True):
                 for c in day_contests:
@@ -2509,8 +2622,10 @@ class CPTrackerApp:
             messagebox.showerror("錯誤", "日期格式錯誤 (例: 0718)")
             return
 
-        tw_year = datetime.now().year - 1911
-        sdate = f"{tw_year}-{raw_date[:2]}-{raw_date[2:]}"
+        sdate = self._parse_date_input(raw_date)
+        if not sdate:
+            messagebox.showerror("錯誤", "沒有這個日期")
+            return
 
         conn = sqlite3.connect(DB_FILE)
         cursor = conn.cursor()
@@ -2599,9 +2714,11 @@ class CPTrackerApp:
         for row in cursor.fetchall():
             c_id, c_type, c_date, c_div, c_probs, c_solved, c_up, c_num = row
             
-            current_month = c_date[-5:-3] 
+            current_month = (c_date or "")[-5:-3]
+            if not current_month.isdigit():      # ★v16：資料庫裡有壞日期也不要整個當掉
+                current_month = "0"
             if current_month != last_month:
-                self.tree.insert("", "end", values=('', f'--- {int(current_month)} 月 ---', '', '', '', ''), tags=('sep',))
+                self.tree.insert("", "end", values=('', f'--- {int(current_month)} 月 ---' if current_month != "0" else '--- 日期有誤 ---', '', '', '', ''), tags=('sep',))
                 last_month = current_month
             
             c_solved_clean = (c_solved or "").upper().replace(" ", "").replace(",", "")
@@ -2738,7 +2855,139 @@ class CPTrackerApp:
         self.render_red_chips()
         self.render_red_grid()
         self._red_prompted = set()   # 本次開啟期間，使用者已選「取消改期」的過期項目，不再重複追問
-        self.root.after(700, self.check_expired_red_items)
+        self.root.after(700, self.check_expired_red_safe)
+
+    # ★v14：過期提示共用的「修改 / 放棄」對話框，回傳 'modify' / 'abandon' / None（關掉視窗）
+    def _ask_modify_or_abandon(self, title, message):
+        choice = None
+        win = tk.Toplevel(self.root)
+        win.title(title)
+        win.attributes("-topmost", True)
+        win.resizable(False, False)
+
+        frame = tk.Frame(win, padx=18, pady=12)
+        frame.pack(expand=True, fill="both")
+        tk.Label(frame, text=message, font=("Microsoft JhengHei", 10),
+                 justify="center", wraplength=280).pack(pady=(4, 12))
+
+        def pick(value):
+            nonlocal choice
+            choice = value
+            win.destroy()
+
+        btns = tk.Frame(frame)
+        btns.pack()
+        tk.Button(btns, text="修改", width=8, bg="#3498db", fg="white",
+                  command=lambda: pick('modify')).pack(side=tk.LEFT, padx=6)
+        tk.Button(btns, text="放棄", width=8, bg="#e74c3c", fg="white",
+                  command=lambda: pick('abandon')).pack(side=tk.LEFT, padx=6)
+
+        win.protocol("WM_DELETE_WINDOW", lambda: pick(None))
+        win.bind("<Escape>", lambda e: pick(None))
+        win.update_idletasks()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        win.geometry(f"+{(win.winfo_screenwidth() - w) // 2}+{(win.winfo_screenheight() - h) // 2}")
+        # ★v17：主視窗沒顯示（例如最小化）時不能綁 transient，否則對話框會跟著隱形，
+        #        卻又用 grab 鎖住滑鼠，整個程式就點不動了
+        if self.root.winfo_viewable():
+            win.transient(self.root)
+        win.deiconify()
+        win.lift()
+        win.update_idletasks()     # 先讓視窗真的畫出來，才鎖定滑鼠
+        win.grab_set()
+        win.focus_force()
+        self.root.wait_window(win)
+        return choice
+
+    # ★v15：兩個頁面的過期檢查各自獨立 —— 各有自己的「檢查中」旗標，
+    #        一邊的對話框開著，不會擋住另一邊，也不會讓同一邊重複跳
+    def check_expired_red_safe(self):
+        if getattr(self, "_red_checking", False) or not hasattr(self, 'red_chip_frame'):
+            return
+        self._red_checking = True
+        try:
+            self.check_expired_red_items()
+        except Exception:
+            pass
+        finally:
+            self._red_checking = False
+
+    def check_expired_study_safe(self):
+        if getattr(self, "_study_checking", False) or not hasattr(self, 'study_canvas'):
+            return
+        self._study_checking = True
+        try:
+            self.check_expired_study_items()
+        except Exception:
+            pass
+        finally:
+            self._study_checking = False
+
+    # ★v15：既定事項只要過期就自動變灰，不跳提示
+    def auto_gray_expired_contests(self):
+        today = datetime.now().date()
+        today_tw = f"{today.year - 1911}-{today.strftime('%m-%d')}"
+        conn = sqlite3.connect(DB_FILE)
+        cur = conn.execute(
+            "UPDATE contests SET study_done=1 "
+            "WHERE COALESCE(study_done, 0)=0 AND date < ?", (today_tw,))
+        changed = cur.rowcount > 0
+        conn.commit()
+        conn.close()
+        return changed
+
+    # ★v14：每日安排 —— 日期已過、還沒完成的一般項目（不含每日自動項目）
+    def check_expired_study_items(self):
+        contests_changed = self.auto_gray_expired_contests()
+
+        today_iso = datetime.now().date().strftime("%Y-%m-%d")
+        prompted = getattr(self, "_study_prompted", set())
+        conn = sqlite3.connect(DB_FILE)
+        rows = conn.execute(
+            "SELECT id, subject, content, date FROM study_plan "
+            "WHERE COALESCE(status, 0)=0 AND COALESCE(is_daily, 0)=0").fetchall()
+        conn.close()
+
+        expired = []
+        for pid, subj, content, sdate in rows:
+            iso = self._tw_date_to_iso(sdate)
+            if iso and iso < today_iso and pid not in prompted:
+                expired.append((pid, subj, content, iso))
+        if not expired:
+            if contests_changed:
+                self.draw_study_calendar()
+            return
+
+        changed = False
+        for pid, subj, content, iso in expired:
+            dd = datetime.strptime(iso, "%Y-%m-%d").date()
+            name = f"{subj}｜{content}"
+            choice = self._ask_modify_or_abandon(
+                "安排過期",
+                f"「{name}」的日期 {dd.month}/{dd.day} 已經過了，還沒完成。\n\n"
+                f"要修改日期，還是放棄這個項目？\n（放棄會把它標成已完成、變灰）")
+            if choice == 'modify':
+                newdue = self._ask_new_due({"name": name}, "日期")
+                if newdue is not None:
+                    nd = datetime.strptime(newdue, "%Y-%m-%d").date()
+                    new_tw = f"{nd.year - 1911}-{nd.month:02d}-{nd.day:02d}"
+                    conn = sqlite3.connect(DB_FILE)
+                    conn.execute("UPDATE study_plan SET date=? WHERE id=?", (new_tw, pid))
+                    conn.commit(); conn.close()
+                    changed = True
+                else:
+                    prompted.add(pid)
+            elif choice == 'abandon':
+                # ★v15：放棄 = 標成已完成（跟雙擊變灰一樣），不刪除
+                conn = sqlite3.connect(DB_FILE)
+                conn.execute("UPDATE study_plan SET status=1 WHERE id=?", (pid,))
+                conn.commit(); conn.close()
+                changed = True
+            else:
+                prompted.add(pid)    # 直接關掉視窗 → 本次開啟期間先不再追問
+        self._study_prompted = prompted
+        if changed or contests_changed:
+            self.draw_study_calendar()
 
     def check_expired_red_items(self):
         today_str = datetime.now().date().strftime("%Y-%m-%d")
@@ -2754,11 +3003,13 @@ class CPTrackerApp:
                 dtxt = f"{dd.month}/{dd.day}"
             except Exception:
                 dtxt = it["due"]
-            yes = messagebox.askyesno(
+            choice = self._ask_modify_or_abandon(
                 "項目過期",
                 f"「{it['name']}」的到期日 {dtxt} 已經過了。\n\n"
-                f"要變更到期日嗎？\n（按『是』改日期，按『否』刪除這個項目）")
-            if yes:
+                f"要修改到期日，還是放棄這個項目？\n（放棄會刪除這個項目與它的打卡紀錄）")
+            if choice is None:
+                prompted.add(it["id"])   # 直接關掉視窗 → 本次開啟期間先不再追問
+            elif choice == 'modify':
                 newdue = self._ask_new_due(it)
                 if newdue is not None:
                     conn = sqlite3.connect(DB_FILE)
@@ -2778,10 +3029,10 @@ class CPTrackerApp:
             self.render_red_chips()
             self.render_red_grid()
 
-    def _ask_new_due(self, it):
+    def _ask_new_due(self, it, label="到期日"):
         while True:
-            raw = simpledialog.askstring("變更到期日",
-                                         f"「{it['name']}」\n輸入新的到期日（MMDD，例 1225）：",
+            raw = simpledialog.askstring(f"變更{label}",
+                                         f"「{it['name']}」\n輸入新的{label}（MMDD，例 1225）：",
                                          parent=self.root)
             if raw is None:
                 return None
@@ -3784,11 +4035,21 @@ class CPTrackerApp:
         self.update_today_accum_label()
 
     def on_close(self):
-        try: self.flush_record()
-        except Exception: pass
-        try: self.float_draw.save()
-        except Exception: pass
+        try:
+            self._cancel_timer_job()
+        except Exception:
+            pass
+        try:
+            self.flush_record()
+        except Exception:
+            pass
+        try:
+            if hasattr(self, "float_draw") and self.float_draw:
+                self.float_draw.close()
+        except Exception:
+            pass
         self.root.destroy()
+
 
     # --- 打卡邏輯 ---
     def handle_checkin(self, platform, auto_jump=True):
@@ -3846,13 +4107,14 @@ class CPTrackerApp:
         cpp_m_row = cursor.fetchone()
         cpp_manually_unchecked = cpp_m_row[0] if cpp_m_row else '2000-01-01'
 
-        if cpp_manually_unchecked != today:
-            cursor.execute("SELECT id FROM contests WHERE type='CF' AND date=?", (today_tw,))
-            if cursor.fetchone() and not self.cpp_done.get():
-                self.cpp_done.set(True)
-                self.handle_checkin('C++', auto_jump=False) 
-            
-        conn.close()
+        cursor.execute("SELECT COUNT(*) FROM contests WHERE type='CF' AND date=?", (today_tw,))
+        has_cf_today = cursor.fetchone()[0] > 0
+        conn.close()      # ★v16：先關掉連線再打卡，不然會 database is locked
+
+        if cpp_manually_unchecked != today and has_cf_today and not self.cpp_done.get():
+            self.cpp_done.set(True)
+            self.handle_checkin('C++', auto_jump=False)
+
         self.render_checkin_panel()
         self.update_target_default()
 
@@ -3903,6 +4165,7 @@ class CPTrackerApp:
             f"• {HOTKEY_TEXT}（任何地方）：開始 / 停止畫\n"
             f"• {panel_key}（任何地方）：顯示 / 隱藏工具列，不影響畫畫\n"
             "• 右下角 ✎ 按鈕：叫出 / 收起工具列\n"
+            "• 右下角「自動開啟畫筆」：取消勾選後，下次開程式不會自動跳出\n"
             "• 按住工具列左邊的 ≡ 可以拖動位置\n"
             "【工具】\n"
             "• 筆：畫線\n"
@@ -3951,8 +4214,10 @@ class CPTrackerApp:
             self.refresh_stats()
             self.update_today_accum_label()
             if hasattr(self, 'red_chip_frame'):
+                self.cal_ranges = self._calc_cal_ranges()   # ★v16：跨年後重算範圍，不然格子會變空白
                 self.render_red_chips()
                 self.render_red_grid()
+            self.draw_calendar()                            # ★v16：「今天」的紅圈也要換到新的一天
             # ★v13：跨日 → 補上今天的每日安排項目、清掉前天以上的，並重畫
             self.ensure_daily_study_items()
             if hasattr(self, 'study_canvas'):
@@ -3963,12 +4228,11 @@ class CPTrackerApp:
         if self.shift_timeline_if_needed():
             self.render_hourly_timeline()
 
-        # 即時檢查猛的赤榜是否有項目剛過期（不必重啟程式就會跳提醒）
-        if hasattr(self, 'red_chip_frame'):
-            try:
-                self.check_expired_red_items()
-            except Exception:
-                pass
+        # 即時檢查是否有項目剛過期（不必重啟程式就會跳提醒）；兩頁各自獨立檢查
+        # ★v17：不能用 after_idle —— 啟動時它會搶在主視窗顯示「之前」執行，
+        #        對話框一等待，主視窗就永遠不出來。改成過一下再檢查
+        self.root.after(700, self.check_expired_red_safe)
+        self.root.after(700, self.check_expired_study_safe)
 
         self.root.after(60000, self.check_cross_day)
 
@@ -4166,7 +4430,10 @@ class CPTrackerApp:
             p_val = ent_probs.get().upper().replace("~", "-")
             s_val = ent_solved.get().upper().replace(" ", "").replace(",", "")
             u_val = "".join([p for p, var in chk_vars.items() if var.get()])
-            new_date = ent_date.get().strip() 
+            new_date = self._parse_date_input(ent_date.get(), full_date)
+            if not new_date:      # ★v16：擋掉空白或錯誤日期，否則統計頁會壞掉、下次打不開
+                messagebox.showerror("錯誤", "日期格式錯誤 (例: 0718 或 115-07-18)", parent=self.upd_win)
+                return
             
             conn = sqlite3.connect(DB_FILE)
             cursor = conn.cursor()
@@ -4181,11 +4448,18 @@ class CPTrackerApp:
                 new_cnum = ent_cnum.get().strip()
                 cursor.execute("UPDATE contests SET probs=?, solved=?, up_done=?, c_num=?, date=? WHERE id=?", 
                                (p_val, s_val, u_val, new_cnum, new_date, cid))
+
+            if new_date != full_date:      # 日期有改 → 同步的赤榜項目也跟著改
+                cursor.execute("UPDATE red_list SET due_date=? WHERE contest_id=?",
+                               (self._tw_date_to_iso(new_date), cid))
                 
             conn.commit()
             conn.close()
             self.refresh_stats()
             self.draw_calendar()
+            self.draw_study_calendar()
+            self.render_red_chips()
+            self.render_red_grid()
             self.upd_win.destroy()
             
         tk.Button(self.upd_win, text="儲存", command=save_update, bg="#2ecc71", fg="white").pack(pady=10)
